@@ -450,7 +450,8 @@ const TRADUCCIONES = {
     alcFalta: "No te alcanza: te faltan {x}",
     alcDetalle: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Quedan {n} días (contando hoy).",
     alcDetalle1: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Queda 1 día (hoy).",
-    alcCobros: "Además te deben cobrar {c} este mes (no lo sumé a la cuenta).",
+    alcCobros: "Además contamos {c} que te deben pagar este mes.",
+    alcAviso: "Este mes lo pendiente supera lo que tenés. Revisá tus pendientes.",
     alcNota: "Los préstamos y las cuotas de meses próximos no están incluidos.",
     cambTitulo: "Esto cambió",
     cambMas: "Gastaste {x} más que en {m}.",
@@ -1133,7 +1134,8 @@ const TRADUCCIONES = {
     alcFalta: "Não dá: faltam {x}",
     alcDetalle: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Faltam {n} dias (contando hoje).",
     alcDetalle1: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Falta 1 dia (hoje).",
-    alcCobros: "Além disso, devem lhe pagar {c} este mês (não somei na conta).",
+    alcCobros: "Além disso, contamos {c} que devem lhe pagar este mês.",
+    alcAviso: "Este mês o que está pendente supera o que você tem. Revise seus pendentes.",
     alcNota: "Os empréstimos e as parcelas dos próximos meses não estão incluídos.",
     cambTitulo: "O que mudou",
     cambMas: "Você gastou {x} a mais do que em {m}.",
@@ -1829,7 +1831,8 @@ const TRADUCCIONES = {
     alcFalta: "It won't be enough: you're short {x}",
     alcDetalle: "Today you have {t} in your accounts and need to pay {d} by the end of the month. {n} days left (counting today).",
     alcDetalle1: "Today you have {t} in your accounts and need to pay {d} by the end of the month. 1 day left (today).",
-    alcCobros: "You are also owed {c} this month (not counted in this calculation).",
+    alcCobros: "We also counted {c} that you are owed this month.",
+    alcAviso: "This month, what is pending is more than what you have. Check your pending payments.",
     alcNota: "Loans and installments for later months are not included.",
     cambTitulo: "What changed",
     cambMas: "You spent {x} more than in {m}.",
@@ -4482,14 +4485,17 @@ function renderAlcanza() {
   const dias = ultimo.getDate() - hoy.getDate() + 1;
   const debo = sitSuma(sitDeudas().filter((m) => m.fecha_pago <= finISO));
   const cobrar = sitSuma(sitCobros().filter((m) => m.fecha_pago <= finISO));
-  const libre = tengoCalculo.total - debo;
+  // Lo que tengo − lo que falta pagar este mes + lo que falta cobrar este mes.
+  const libre = tengoCalculo.total - debo + cobrar;
   const porDia = libre / dias;
-  const ok = libre >= 0;
-  const frase = ok ? t("alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia))) : t("alcFalta").replace("{x}", formatoMonto(Math.ceil(-libre)));
+  const ok = libre > 0 && Math.floor(porDia) > 0;
+  // Si no hay margen, no se muestra un monto por día: solo un aviso claro.
+  const frase = ok ? t("alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia))) : t("alcAviso");
   const det = t(dias === 1 ? "alcDetalle1" : "alcDetalle").replace("{t}", formatoMonto(tengoCalculo.total)).replace("{d}", formatoMonto(debo)).replace("{n}", dias);
+  const falta = !ok && libre < 0 ? `<div class="alc-det">${escapeHTML(t("alcFalta").replace("{x}", formatoMonto(Math.ceil(-libre))))}</div>` : "";
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("alcTitulo"))}</div>
     <div class="alc-grande ${ok ? "alc-ok" : "alc-mal"}">${escapeHTML(frase)}</div>` +
-    alcDetalleHTML(`<div class="alc-det">${escapeHTML(det)}</div>
+    alcDetalleHTML(`${falta}<div class="alc-det">${escapeHTML(det)}</div>
     ${cobrar > 0 ? `<div class="alc-det">${escapeHTML(t("alcCobros").replace("{c}", formatoMonto(cobrar)))}</div>` : ""}
     <div class="alc-nota">${escapeHTML(t("alcNota"))}</div>`);
   card.hidden = false;
