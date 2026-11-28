@@ -4155,8 +4155,13 @@ function ajustarMes() {
   }
   // Si aun así no entra (letra del celu muy grande), el mes pasa a dos renglones en vez de cortarse.
   el.style.whiteSpace = "";
-  if (sobra()) { el.style.whiteSpace = "normal"; el.style.fontSize = ""; el.style.lineHeight = "1.1"; }
-  else el.style.lineHeight = "";
+  if (sobra()) {
+    el.style.whiteSpace = "normal"; el.style.fontSize = ""; el.style.lineHeight = "1.1";
+    // En dos renglones la palabra del mes sola puede no entrar: se achica hasta que entre.
+    fs = parseFloat(getComputedStyle(el).fontSize) || 15;
+    n = 0;
+    while (sobra() && fs > 10.5 && n++ < 24) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+  } else el.style.lineHeight = "";
   if (typeof ajustarFechaHoy === "function") ajustarFechaHoy();
 }
 // La línea "Hoy: vie, 27 nov": se achica y, si aun así no entra, queda solo "vie, 27 nov".

@@ -875,3 +875,7 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 .cat-monto small{color:var(--texto-suave);font-size:inherit}
 .modo-barras .analisis-barra-fondo{height:18px}
 .cat-aviso{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:14px;border-radius:14px;border:2px solid #f5c518;background:rgba(245,197,24,.12);margin-bottom:12px;font-weight:700;font-size:calc(16px * var(--letra,1))}
+
+/* v180 Análisis: las pestañas pasan a otro renglón en vez de cortarse a la derecha */
+#segmentadoVistaAnalisis,.analisis-selectores .segmentado-chico{flex-wrap:wrap;overflow-x:visible;}
+#segmentadoVistaAnalisis .segmentado-item,.analisis-selectores .segmentado-chico .segmentado-item{flex:1 1 auto;}
