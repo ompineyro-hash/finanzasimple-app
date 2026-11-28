@@ -794,6 +794,11 @@ const TRADUCCIONES = {
     vozToque: "Tocá el micrófono y hablá, o elegí abajo.",
     vozSolaPreg: "Tocá el micrófono y decilo todo junto. Por ejemplo: «Gasté 32 mil en el súper con la Visa, en 3 cuotas».",
     vozToqueSola: "Tocá el micrófono y hablá.",
+    vcDona: "Dona",
+    vcBarras: "Barras",
+    vcLista: "Lista",
+    vcAviso: "Tenés el {n}% de tus gastos sin clasificar.",
+    vcClasificar: "Clasificar",
     vozEscuchando: "🔴 Escuchando…",
     vozNoEntendi: "No pude interpretar el dato. Repetilo o escribilo.",
     vozFraseBtn: "🎙️ Decilo todo junto",
@@ -1485,6 +1490,11 @@ const TRADUCCIONES = {
     vozToque: "Toque no microfone e fale, ou escolha abaixo.",
     vozSolaPreg: "Toque no microfone e diga tudo junto. Por exemplo: «Gastei 32 mil no mercado com o Visa, em 3 parcelas».",
     vozToqueSola: "Toque no microfone e fale.",
+    vcDona: "Rosca",
+    vcBarras: "Barras",
+    vcLista: "Lista",
+    vcAviso: "Você tem {n}% dos gastos sem classificar.",
+    vcClasificar: "Classificar",
     vozEscuchando: "🔴 Ouvindo…",
     vozNoEntendi: "Não consegui interpretar. Repita ou digite.",
     vozFraseBtn: "🎙️ Diga tudo junto",
@@ -2176,6 +2186,11 @@ const TRADUCCIONES = {
     vozToque: "Tap the microphone and speak, or pick below.",
     vozSolaPreg: "Tap the microphone and say it all at once. For example: «I spent 32 thousand on groceries with the Visa, in 3 installments».",
     vozToqueSola: "Tap the microphone and speak.",
+    vcDona: "Donut",
+    vcBarras: "Bars",
+    vcLista: "List",
+    vcAviso: "{n}% of your expenses are uncategorized.",
+    vcClasificar: "Categorize",
     vozEscuchando: "🔴 Listening…",
     vozNoEntendi: "Couldn't read that. Say it again or type it.",
     vozFraseBtn: "🎙️ Say it all at once",
@@ -4329,9 +4344,23 @@ function renderCategoriasAnalisis(lista, tipo) {
     return `${colores[i % colores.length]} ${desde}% ${acumulado}%`;
   }).join(", ");
 
+  const modo = vistaCatGuardada();
+  const sinClasifT = entradas.filter(([c]) => /sin clasificar|sem classific|unclassified|uncategori/.test(normalizarTexto(c))).reduce((a, [, v]) => a + v, 0);
+  const aviso = esGasto && total > 0 && sinClasifT / total >= 0.2
+    ? `<div class="cat-aviso"><span>${escapeHTML(t("vcAviso").replace("{n}", Math.round((sinClasifT / total) * 100)))}</span><button type="button" class="boton boton-secundario" data-ir-clasificar>${escapeHTML(t("vcClasificar"))}</button></div>`
+    : "";
+  const totalHtml = `<div class="cat-total"><span>${escapeHTML(esGasto ? t("lblTotalGastos") : t("lblTotalIngresos"))}</span><b>${formatoMonto(total)}</b></div>`;
+
   const leyenda = entradas.map(([cat, monto], i) => {
     const pct = total > 0 ? (monto / total) * 100 : 0;
     const color = colores[i % colores.length];
+    if (modo === "lista") {
+      return `
+      <div class="cat-fila">
+        <span class="cat-nombre"><span class="analisis-swatch" style="background:${color}"></span>${escapeHTML(cat)}</span>
+        <span class="cat-monto">${formatoMonto(monto)} <small>(${pct.toFixed(0)}%)</small></span>
+      </div>`;
+    }
     return `
       <div class="analisis-item">
         <div class="analisis-fila">
@@ -4342,15 +4371,35 @@ function renderCategoriasAnalisis(lista, tipo) {
       </div>`;
   }).join("");
 
-  cont.innerHTML = `
+  const dona = `
     <div class="grafico-dona" style="background:conic-gradient(${segmentos})">
       <div class="grafico-dona-centro">
         <span class="grafico-dona-total">${formatoMonto(total)}</span>
         <span class="grafico-dona-label">${esGasto ? t("lblTotalGastos") : t("lblTotalIngresos")}</span>
       </div>
-    </div>
-    ${leyenda}`;
+    </div>`;
+  cont.className = "lista-analisis modo-" + modo;
+  cont.innerHTML = aviso + (modo === "dona" ? dona : totalHtml) + leyenda;
+  const bIr = cont.querySelector("[data-ir-clasificar]");
+  if (bIr) bIr.onclick = () => {
+    document.querySelector('.navbar-item[data-vista="vistaMovimientos"]').click();
+    setTimeout(() => { if ($("btnClasificar")) $("btnClasificar").click(); }, 350);
+  };
 }
+
+function vistaCatGuardada() { try { const v = localStorage.getItem("fs_vista_cat"); return ["dona", "barras", "lista"].includes(v) ? v : "dona"; } catch { return "dona"; } }
+document.querySelectorAll("#segmentadoVistaCat .segmentado-item").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    try { localStorage.setItem("fs_vista_cat", btn.dataset.vistaCat); } catch { /* ignorar */ }
+    pintarSelectorVistaCat();
+    renderCategoriasAnalisis(ultimaListaAnalisis, tipoAnalisis);
+  });
+});
+function pintarSelectorVistaCat() {
+  const v = vistaCatGuardada();
+  document.querySelectorAll("#segmentadoVistaCat .segmentado-item").forEach((b) => b.classList.toggle("activo", b.dataset.vistaCat === v));
+}
+pintarSelectorVistaCat();
 
 
 
