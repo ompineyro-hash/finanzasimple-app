@@ -703,6 +703,7 @@ Al crear una cuenta aceptás nuestros
 <!-- Primera vez: elegir la moneda de las cuentas -->
 <div id="pantallaMoneda" class="pantalla-moneda" hidden role="dialog" aria-modal="true">
 <div class="moneda-ini">
+<div id="pasoMoneda" class="paso-ini"></div>
 <h2 data-i18n="monedaIniTitulo">¡Hola! Te damos la bienvenida a Ingasto</h2>
 <p class="moneda-ini-preg" data-i18n="monedaIniPreg">Para empezar, ¿en qué moneda llevás tus cuentas?</p>
 <div id="monedaIniLista" class="moneda-ini-lista"></div>
@@ -711,6 +712,37 @@ Al crear una cuenta aceptás nuestros
 <div class="moneda-ini-pie">
 <button type="button" id="monedaIniSeguir" class="boton boton-primario boton-ancho" data-i18n="monedaIniSeguir">Continuar</button>
 <p class="texto-ayuda" data-i18n="monedaIniNota">Lo podés cambiar después en Ajustes.</p>
+</div>
+</div>
+</div>
+
+<!-- Primera vez, paso 2: en qué cuentas tiene su plata -->
+<div id="pantallaCuentas" class="pantalla-moneda" hidden role="dialog" aria-modal="true">
+<div class="moneda-ini">
+<div class="paso-ini-fila"><button type="button" id="cuentasIniAtras" class="boton boton-texto paso-ini-atras"><span data-ico="izq" aria-hidden="true"></span> <span data-i18n="cuIniAtras">Atrás</span></button></div>
+<div id="pasoCuentas" class="paso-ini"></div>
+<h2 data-i18n="cuIniTit">¿Dónde tenés tu plata?</h2>
+<p class="moneda-ini-preg" data-i18n="cuIniAyuda">Marcá todas las que uses. Así sabemos de dónde sale cada gasto.</p>
+<div id="cuentasIniLista" class="cuentas-ini-lista"></div>
+<p id="cuentasIniAviso" class="texto-ayuda" data-i18n="cuIniMin" hidden>Elegí al menos una.</p>
+<div class="moneda-ini-pie">
+<button type="button" id="cuentasIniSeguir" class="boton boton-primario boton-ancho" data-i18n="monedaIniSeguir">Continuar</button>
+</div>
+</div>
+</div>
+
+<!-- Primera vez, paso 3: primer gasto -->
+<div id="pantallaPrimero" class="pantalla-moneda" hidden role="dialog" aria-modal="true">
+<div class="moneda-ini">
+<div class="paso-ini-fila"><button type="button" id="primeroAtras" class="boton boton-texto paso-ini-atras"><span data-ico="izq" aria-hidden="true"></span> <span data-i18n="cuIniAtras">Atrás</span></button></div>
+<div id="pasoPrimero" class="paso-ini"></div>
+<h2 data-i18n="pgTit">Cargá tu primer gasto</h2>
+<p class="moneda-ini-preg" data-i18n="pgAyuda">Algo que hayas pagado hoy. Por ejemplo: «Gasté 5.000 en la panadería».</p>
+<button type="button" id="primeroVoz" class="primero-voz"><span class="primero-mic" data-ico="mic" aria-hidden="true"></span><span data-i18n="pgVoz">Tocá y decilo con tu voz</span></button>
+<div class="primero-o"><span data-i18n="pgO">o</span></div>
+<button type="button" id="primeroMano" class="primero-mano"><span data-ico="lapiz" aria-hidden="true"></span> <span data-i18n="pgMano">Escribirlo a mano</span></button>
+<div class="moneda-ini-pie">
+<button type="button" id="primeroDespues" class="boton boton-texto primero-despues" data-i18n="pgDespues">Lo hago después</button>
 </div>
 </div>
 </div>

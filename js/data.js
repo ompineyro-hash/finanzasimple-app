@@ -101,7 +101,7 @@ async function necesitaDatosIniciales(userId) {
   return !(ctas.length || cats.length);
 }
 
-async function sembrarDatosInicialesSiHaceFalta(userId, idioma, monedaCuenta) {
+async function sembrarDatosInicialesSiHaceFalta(userId, idioma, monedaCuenta, nombresCuentas) {
   const d = DATOS_INICIALES[idioma] || DATOS_INICIALES.es;
   const [ctas, cats] = await Promise.all([listarCuentas(userId), listarCategorias(userId)]);
   if (ctas.length || cats.length) return false;
@@ -109,9 +109,13 @@ async function sembrarDatosInicialesSiHaceFalta(userId, idioma, monedaCuenta) {
     ...d.gastos.map((nombre) => ({ user_id: userId, nombre, tipo: "Gasto" })),
     ...d.ingresos.map((nombre) => ({ user_id: userId, nombre, tipo: "Ingreso" })),
   ];
-  const filaCuenta = { user_id: userId, nombre: d.cuenta };
-  if (monedaCuenta) filaCuenta.moneda = monedaCuenta;
-  const { error: e1 } = await sbClient.from("cuentas").insert(filaCuenta);
+  const nombres = Array.isArray(nombresCuentas) && nombresCuentas.length ? nombresCuentas : [d.cuenta];
+  const filasCuenta = nombres.map((nombre) => {
+    const f = { user_id: userId, nombre };
+    if (monedaCuenta) f.moneda = monedaCuenta;
+    return f;
+  });
+  const { error: e1 } = await sbClient.from("cuentas").insert(filasCuenta);
   if (e1) throw e1;
   const { error: e2 } = await sbClient.from("categorias").insert(filasCat);
   if (e2) throw e2;

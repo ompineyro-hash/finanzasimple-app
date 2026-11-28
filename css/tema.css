@@ -828,3 +828,34 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{color:#ffd24a}
 .config-cuenta-plan.plan-prueba{background:#ffd24a;color:#2b1d00;}
 html[data-tema="oscuro"] .config-cuenta-plan.plan-ok{background:#1fb87e;color:#04140c;}
 html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;color:#2b1d00;}
+
+/* v174 Primer inicio: encabezado "Paso N de 3" */
+.paso-ini{margin-bottom:6px}
+.paso-ini-txt{font-size:calc(16px * var(--letra,1));color:var(--texto-suave);margin-bottom:8px;font-weight:600}
+.paso-ini-barras{display:flex;gap:6px}
+.paso-ini-barras span{flex:1;height:5px;border-radius:3px;background:var(--borde)}
+.paso-ini-barras span.on{background:#f59e0b}
+
+/* v174 Primer inicio, paso 2: cuentas */
+.paso-ini-fila{margin:-8px 0 0 -8px}
+.paso-ini-atras{padding:4px 8px;font-size:calc(16px * var(--letra,1));display:inline-flex;align-items:center;gap:4px}
+.paso-ini-atras .ico{width:20px;height:20px}
+.cuentas-ini-lista{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.cuenta-ini-op{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:110px;padding:14px;border:2px solid var(--borde);border-radius:16px;background:var(--papel-alto);color:var(--texto);font:inherit;text-align:left;cursor:pointer;}
+.cuenta-ini-op.activo{border-color:var(--primario);background:var(--ingreso-fondo);}
+.cuenta-ini-ico .ico{width:30px;height:30px}
+.cuenta-ini-nom{font-weight:800;font-size:calc(18px * var(--letra,1));line-height:1.15;overflow-wrap:anywhere}
+.cuenta-ini-tilde{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:7px;border:2px solid var(--borde);display:grid;place-items:center}
+.cuenta-ini-op.activo .cuenta-ini-tilde{background:var(--primario);border-color:var(--primario);color:#fff}
+.cuenta-ini-tilde .ico{width:18px;height:18px;stroke-width:3}
+.cuentas-ini-lista + .texto-ayuda{margin-top:10px}
+
+/* v174 Primer inicio, paso 3: primer gasto */
+.primero-voz{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;margin-top:8px;padding:22px 14px;border:0;border-radius:22px;background:linear-gradient(135deg,#0d5c46,#13765a);color:#fff;font:inherit;font-weight:800;font-size:calc(19px * var(--letra,1));cursor:pointer}
+.primero-mic{width:64px;height:64px;border-radius:50%;background:#f5c518;color:#1a1a1a;display:grid;place-items:center}
+.primero-mic .ico{width:32px;height:32px}
+.primero-o{display:flex;align-items:center;gap:12px;color:var(--texto-suave);margin:12px 0;font-size:calc(16px * var(--letra,1))}
+.primero-o::before,.primero-o::after{content:"";flex:1;height:1px;background:var(--borde)}
+.primero-mano{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:10px 14px;border:2px solid var(--primario);border-radius:16px;background:transparent;color:var(--primario);font:inherit;font-weight:800;font-size:calc(18px * var(--letra,1));cursor:pointer}
+.primero-mano .ico{width:22px;height:22px}
+.primero-despues{text-decoration:underline;font-size:calc(17px * var(--letra,1))}

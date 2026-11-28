@@ -511,6 +511,18 @@ const TRADUCCIONES = {
     anPerNota: "Se comparte una imagen solo con porcentajes, sin montos.",
     anPerTexto: "Mi año en Ingasto - ingasto.com",
     anPerErr: "No se pudo compartir. Probá sacarle una captura a la pantalla.",
+    iniPaso: "Paso {n} de {t}",
+    cuIniTit: "¿Dónde tenés tu plata?",
+    cuIniAyuda: "Marcá todas las que uses. Así sabemos de dónde sale cada gasto.",
+    cuIniAtras: "Atrás",
+    cuIniMin: "Elegí al menos una.",
+    cuIniNombres: ["Efectivo", "Mercado Pago", "Banco", "Tarjeta de crédito"],
+    pgTit: "Cargá tu primer gasto",
+    pgAyuda: "Algo que hayas pagado hoy. Por ejemplo: «Gasté 5.000 en la panadería».",
+    pgVoz: "Tocá y decilo con tu voz",
+    pgO: "o",
+    pgMano: "Escribirlo a mano",
+    pgDespues: "Lo hago después",
     alcOcultar: "Ocultar detalle",
     letraAyuda: "Elegí cómo querés ver las letras en Ingasto. Se guarda en este celular.",
     letraNormal: "Normal",
@@ -1175,6 +1187,18 @@ const TRADUCCIONES = {
     anPerNota: "Compartilha uma imagem só com porcentagens, sem valores.",
     anPerTexto: "Meu ano no Ingasto - ingasto.com",
     anPerErr: "Não foi possível compartilhar. Tente tirar uma captura de tela.",
+    iniPaso: "Passo {n} de {t}",
+    cuIniTit: "Onde você guarda seu dinheiro?",
+    cuIniAyuda: "Marque todas as que você usa. Assim sabemos de onde sai cada gasto.",
+    cuIniAtras: "Voltar",
+    cuIniMin: "Escolha pelo menos uma.",
+    cuIniNombres: ["Dinheiro", "Mercado Pago", "Banco", "Cartão de crédito"],
+    pgTit: "Registre seu primeiro gasto",
+    pgAyuda: "Algo que você pagou hoje. Por exemplo: «Gastei 5.000 na padaria».",
+    pgVoz: "Toque e diga com sua voz",
+    pgO: "ou",
+    pgMano: "Escrever à mão",
+    pgDespues: "Faço depois",
     alcOcultar: "Ocultar detalhe",
     letraAyuda: "Escolha como quer ver as letras no Ingasto. Fica guardado neste celular.",
     letraNormal: "Normal",
@@ -1852,6 +1876,18 @@ const TRADUCCIONES = {
     anPerNota: "Shares an image with percentages only, no amounts.",
     anPerTexto: "My year in Ingasto - ingasto.com",
     anPerErr: "Could not share. Try taking a screenshot instead.",
+    iniPaso: "Step {n} of {t}",
+    cuIniTit: "Where do you keep your money?",
+    cuIniAyuda: "Check all the ones you use. That way we know where each expense comes from.",
+    cuIniAtras: "Back",
+    cuIniMin: "Pick at least one.",
+    cuIniNombres: ["Cash", "Mercado Pago", "Bank", "Credit card"],
+    pgTit: "Add your first expense",
+    pgAyuda: "Something you paid for today. For example: «I spent 5,000 at the bakery».",
+    pgVoz: "Tap and say it out loud",
+    pgO: "or",
+    pgMano: "Type it in",
+    pgDespues: "I'll do it later",
     alcOcultar: "Hide details",
     letraAyuda: "Choose how you want to see the text in Ingasto. It is saved on this phone.",
     letraNormal: "Normal",
@@ -2778,11 +2814,17 @@ async function arrancarApp(usuarioYaObtenido) {
   // traen el nombre de categoría/cuenta como texto), así que las
   // pedimos en paralelo en vez de una detrás de la otra: reduce
   // bastante el tiempo de arranque, sobre todo con conexión lenta.
+  let primeraAccion = null;
   try {
-    let monedaIni = null;
+    let monedaIni = null, cuentasIni = null;
     if (await necesitaDatosIniciales(usuario.id)) {
       // Primera vez: se elige la moneda y queda como base de sus cuentas
-      monedaIni = await elegirMonedaInicial();
+      let paso = 1;
+      while (paso <= 3) {
+        if (paso === 1) { monedaIni = await elegirMonedaInicial(); paso = 2; }
+        else if (paso === 2) { const r = await elegirCuentasIniciales(); if (r) { cuentasIni = r; paso = 3; } else paso = 1; }
+        else { const r = await elegirPrimerGasto(); if (r) { primeraAccion = r; paso = 4; } else paso = 2; }
+      }
       const simboloIni = (CATALOGO_MONEDAS.find((m) => m.codigo === monedaIni) || {}).simbolo || monedaIni;
       try {
         await actualizarMonedaBase(usuario.id, monedaIni);
@@ -2791,10 +2833,18 @@ async function arrancarApp(usuarioYaObtenido) {
         $("inputMoneda").value = simboloIni;
       } catch {}
     }
-    await sembrarDatosInicialesSiHaceFalta(usuario.id, idiomaActual, monedaIni);
+    await sembrarDatosInicialesSiHaceFalta(usuario.id, idiomaActual, monedaIni, cuentasIni);
   } catch {}
   await Promise.all([cargarCuentasYCategorias(), cargarMesActual()]);
   generarFijosDelMes().catch(() => {});
+  if (primeraAccion) {
+    // Pasó por los 3 pasos del primer inicio: no se le muestra además la bienvenida larga
+    bienvenidaMarcarVista();
+    if (primeraAccion !== "despues") {
+      $("btnNuevo").click();
+      if (primeraAccion === "voz") setTimeout(() => $("btnCargarVoz").click(), 350);
+    }
+  }
   bienvenidaSiCorresponde();
   sondearComprobantes().then((ok) => { comprobantesDisponible = ok; fotoUI(); });
   suscribirActualizacionEnVivo();
@@ -3939,6 +3989,60 @@ function aplicarAjusteLeer(clave, on, boton) {
   if (b) b.addEventListener("click", () => aplicarAjusteLeer(clave, !ajusteLeer(clave), b));
 });
 
+// Encabezado "Paso N de 3" con barritas (primer inicio)
+function pintarPasosIni(el, n, total = 3) {
+  if (!el) return;
+  el.innerHTML = `<div class="paso-ini-txt">${escapeHTML(t("iniPaso").replace("{n}", n).replace("{t}", total))}</div>
+    <div class="paso-ini-barras" aria-hidden="true">${Array.from({ length: total }, (_, k) => `<span class="${k < n ? "on" : ""}"></span>`).join("")}</div>`;
+}
+
+// Paso 3: primer gasto. Devuelve "voz", "mano", "despues" o null si vuelve al paso 2
+function elegirPrimerGasto() {
+  return new Promise((resolve) => {
+    const cerrar = (r) => { $("pantallaPrimero").hidden = true; resolve(r); };
+    $("primeroAtras").onclick = () => cerrar(null);
+    $("primeroVoz").onclick = () => cerrar("voz");
+    $("primeroMano").onclick = () => cerrar("mano");
+    $("primeroDespues").onclick = () => cerrar("despues");
+    pintarPasosIni($("pasoPrimero"), 3);
+    $("pantallaPrimero").hidden = false;
+  });
+}
+
+let ultimaMonedaIni = null;
+// Paso 2: elige las cuentas que usa. Devuelve la lista de nombres, o null si vuelve al paso 1
+const CUENTAS_INI = [["billetera", true], ["movil", true], ["banco", false], ["tarjeta", true]];
+function elegirCuentasIniciales() {
+  return new Promise((resolve) => {
+    const nombres = t("cuIniNombres");
+    const marcadas = CUENTAS_INI.map(([, on]) => on);
+    const lista = $("cuentasIniLista"), seguir = $("cuentasIniSeguir"), aviso = $("cuentasIniAviso");
+    const pintar = () => {
+      lista.innerHTML = "";
+      CUENTAS_INI.forEach(([ico], k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cuenta-ini-op" + (marcadas[k] ? " activo" : "");
+        b.setAttribute("role", "checkbox");
+        b.setAttribute("aria-checked", marcadas[k] ? "true" : "false");
+        b.innerHTML = `<span class="cuenta-ini-ico">${svgIcono(ico)}</span><span class="cuenta-ini-nom"></span><span class="cuenta-ini-tilde" aria-hidden="true">${marcadas[k] ? svgIcono("tilde") : ""}</span>`;
+        b.querySelector(".cuenta-ini-nom").textContent = nombres[k];
+        b.onclick = () => { marcadas[k] = !marcadas[k]; pintar(); };
+        lista.appendChild(b);
+      });
+      const hay = marcadas.some(Boolean);
+      seguir.disabled = !hay;
+      aviso.hidden = hay;
+    };
+    const cerrar = () => { $("pantallaCuentas").hidden = true; };
+    $("cuentasIniAtras").onclick = () => { cerrar(); resolve(null); };
+    seguir.onclick = () => { cerrar(); resolve(nombres.filter((_, k) => marcadas[k])); };
+    pintarPasosIni($("pasoCuentas"), 2);
+    pintar();
+    $("pantallaCuentas").hidden = false;
+  });
+}
+
 // Primera vez: pregunta en qué moneda lleva sus cuentas y devuelve el código (ARS, USD, EUR, BRL...)
 function elegirMonedaInicial() {
   return new Promise((resolve) => {
@@ -3948,7 +4052,7 @@ function elegirMonedaInicial() {
     const simb = (c) => (CATALOGO_MONEDAS.find((m) => m.codigo === c) || {}).simbolo || c;
     const cods = ["ARS", "USD", "EUR"];
     if (!cods.includes(pref)) cods.unshift(pref);
-    let elegida = pref;
+    let elegida = ultimaMonedaIni || pref;
     const lista = $("monedaIniLista"), sel = $("monedaIniSelect");
     const pintar = () => {
       lista.innerHTML = "";
@@ -3970,8 +4074,9 @@ function elegirMonedaInicial() {
     $("monedaIniOtras").hidden = false;
     $("monedaIniOtras").onclick = () => { sel.hidden = false; sel.value = elegida; $("monedaIniOtras").hidden = true; sel.focus(); };
     sel.onchange = () => { elegida = sel.value; if (!cods.includes(elegida)) cods.push(elegida); pintar(); };
-    $("monedaIniSeguir").onclick = () => { $("pantallaMoneda").hidden = true; document.body.classList.remove("voz-abierta"); resolve(elegida); };
+    $("monedaIniSeguir").onclick = () => { $("pantallaMoneda").hidden = true; document.body.classList.remove("voz-abierta"); ultimaMonedaIni = elegida; resolve(elegida); };
     pintar();
+    pintarPasosIni($("pasoMoneda"), 1);
     $("pantallaMoneda").hidden = false;
   });
 }
