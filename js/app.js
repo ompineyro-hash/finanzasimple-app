@@ -2333,7 +2333,9 @@ function decimalesDe(n) {
 }
 function formatoMonto(n) {
   const d = decimalesDe(n);
-  return moneda() + "\u00A0" + Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  // Negativo: el signo va antes del símbolo (−$ 1.500), no "$ -1.500".
+  const neg = Number(n) < 0 && Math.abs(Number(n)) >= Math.pow(10, -d) / 2;
+  return (neg ? "\u2212" : "") + moneda() + "\u00A0" + Math.abs(Number(n)).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
 // ---------- Monedas ----------
@@ -3390,7 +3392,7 @@ function renderPendientes() {
   cont.innerHTML = `
     <div class="pend-cabecera">
       <div class="pend-textos">
-        <div class="pend-resumen"><div class="pend-l1">${linea1.join(" · ")}</div><div class="pend-l2">${linea2.join('<span class="pend-sep"> · </span>')}</div></div>
+        <div class="pend-resumen"><div class="pend-l1">${[...linea1, ...linea2].join('<span class="pend-sep">·</span>')}</div></div>
       </div>
       <button type="button" class="boton boton-texto" id="btnTogglePendientes">${escapeHTML(t(pendientesAbierto ? "pendOcultar" : "pendVer"))}</button>
     </div>

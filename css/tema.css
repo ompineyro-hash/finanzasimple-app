@@ -883,3 +883,7 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 /* v182 anuario: nombres de los meses debajo de las barras */
 .an-meses-n{display:flex;gap:5px;margin-top:6px}
 .an-meses-n span{flex:1;text-align:center;font-size:calc(13px * var(--letra,1));opacity:.8}
+
+/* v183 Pendientes: todo en una sola línea compacta (pasa de renglón solo si no entra) */
+.banner-pendientes .pend-l1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:calc(15px * min(var(--letra,1),1.15));}
+.banner-pendientes .pend-sep{display:inline;opacity:.7}
