@@ -792,3 +792,21 @@ html[data-contraste][data-tema="oscuro"]{--texto:#FFFFFF;--texto-suave:#D5E0DB;-
 .an-meses span.an-bm{background:#7ee0a8}
 .an-meses span.an-bi{background:#f4846f}
 .an-pantalla:has(.an-meses){justify-content:flex-start;padding-top:28px}
+
+/* v171 Anuario centrado en pantallas anchas */
+@media (min-width:700px){
+  .anuario{align-items:center}
+  .anuario>*{width:100%;max-width:520px}
+  .an-cerrar{align-self:flex-end;width:auto;margin-right:max(0px,calc((100% - 520px)/2))}
+}
+
+/* v172 Ajustes: íconos con más color y brillo, plan con color */
+.config-grupo{--gs:75%;}
+.config-lista .config-tarjeta-icono{background:hsl(var(--gh) var(--gs) 85%);color:hsl(var(--gh) 80% 24%);}
+html[data-tema="oscuro"] .config-lista .config-tarjeta-icono{background:hsl(var(--gh) 55% 32%);color:hsl(var(--gh) 95% 88%);}
+.config-lista .config-tarjeta-icono .ico{width:26px;height:26px;stroke-width:2.4;}
+.config-grupo:nth-of-type(6){--gs:12%;}
+.config-cuenta-plan.plan-ok{color:#0f7a4f;font-weight:700}
+.config-cuenta-plan.plan-prueba{color:#8a5a00;font-weight:700}
+html[data-tema="oscuro"] .config-cuenta-plan.plan-ok{color:#3ddc97}
+html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{color:#ffd24a}

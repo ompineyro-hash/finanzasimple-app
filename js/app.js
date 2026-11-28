@@ -500,6 +500,7 @@ const TRADUCCIONES = {
     anMejTit: "Tu mejor mes",
     anMejSub: "ahorraste el {n}%",
     anMejInt: "El más intenso",
+    anCatAviso: "Clasificá tus gastos en Movimientos para ver tu categoría estrella",
     alcOcultar: "Ocultar detalle",
     letraAyuda: "Elegí cómo querés ver las letras en Ingasto. Se guarda en este celular.",
     letraNormal: "Normal",
@@ -1153,6 +1154,7 @@ const TRADUCCIONES = {
     anMejTit: "Seu melhor mês",
     anMejSub: "você poupou {n}%",
     anMejInt: "O mais intenso",
+    anCatAviso: "Classifique seus gastos em Movimentos para ver sua categoria estrela",
     alcOcultar: "Ocultar detalhe",
     letraAyuda: "Escolha como quer ver as letras no Ingasto. Fica guardado neste celular.",
     letraNormal: "Normal",
@@ -1819,6 +1821,7 @@ const TRADUCCIONES = {
     anMejTit: "Your best month",
     anMejSub: "you saved {n}%",
     anMejInt: "The busiest one",
+    anCatAviso: "Classify your expenses in Movements to see your star category",
     alcOcultar: "Hide details",
     letraAyuda: "Choose how you want to see the text in Ingasto. It is saved on this phone.",
     letraNormal: "Normal",
@@ -2925,6 +2928,8 @@ function pintarCuentaAjustes() {
     txt = quedan <= 0 ? t("ajPruebaUltimo") : quedan === 1 ? t("ajPruebaQueda1") : t("ajPruebaQuedan").replace("{n}", quedan);
   }
   pl.textContent = txt;
+  pl.classList.toggle("plan-ok", planVigente());
+  pl.classList.toggle("plan-prueba", !planVigente());
 }
 function irAVista(id) {
   if (typeof detenerLectura === "function") detenerLectura();
@@ -2935,6 +2940,7 @@ function irAVista(id) {
   vistaActiva = id;
   $(vistaActiva).hidden = false;
   if (id === "vistaConfig") pintarCuentaAjustes();
+  if ($("btnOjo")) $("btnOjo").hidden = id === "vistaConfig";
   // En "Mi situación" y en Ajustes no corresponde el selector de mes ni el resumen del mes.
   $("app").classList.toggle("modo-situacion", id === "vistaSituacion" || id === "vistaConfig");
 }
@@ -4401,13 +4407,19 @@ function abrirAnuario(lista, anio, todos = []) {
   }
   const porCat = {};
   lista.forEach((m) => { if (m.tipo === "Gasto") porCat[m.categoria] = (porCat[m.categoria] || 0) + montoBase(m); });
-  const topCat = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (topCat.length && gasT > 0) {
+  const esSinClasif = (c) => /sin clasificar|sem classific|unclassified|uncategori/.test(normalizarTexto(c));
+  const sinClasifT = Object.entries(porCat).filter(([c]) => esSinClasif(c)).reduce((a, [, v]) => a + v, 0);
+  const topCat = Object.entries(porCat).filter(([c]) => !esSinClasif(c)).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (topCat.length && gasT > 0 && sinClasifT / gasT < 0.5) {
     const pc = (v) => Math.round((v / gasT) * 100);
     pantallas.push(`<div class="an-sub">${escapeHTML(t("anCatTit"))}</div>
      <div class="an-gran">${escapeHTML(topCat[0][0])}</div>
      <div class="an-sub">${escapeHTML(t("anCatLlevo").replace("{n}", pc(topCat[0][1])))}</div>
      <div class="an-lista">${topCat.map(([c, v], k) => `<div class="an-fila"><span>${escapeHTML(c)}</span><span>${pc(v)}%</span></div><div class="an-pista"><div class="an-rell ${k === 0 ? "an-rrojo" : "an-rapagado"}" style="width:${Math.min(100, pc(v))}%"></div></div>`).join("")}</div>`);
+  }
+  if (gasT > 0 && sinClasifT / gasT >= 0.5) {
+    pantallas.push(`<div class="an-sub">${escapeHTML(t("anCatTit"))}</div>
+     <div class="an-med">${escapeHTML(t("anCatAviso"))}</div>`);
   }
   const esCuotaGasto = (m) => m.tipo === "Gasto" && RE_CUOTA.test(String(m.detalle || ""));
   const cuoPag = lista.filter(esCuotaGasto).length;
