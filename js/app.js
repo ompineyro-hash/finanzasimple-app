@@ -501,6 +501,16 @@ const TRADUCCIONES = {
     anMejSub: "ahorraste el {n}%",
     anMejInt: "El más intenso",
     anCatAviso: "Clasificá tus gastos en Movimientos para ver tu categoría estrella",
+    anPerMarca: "ingasto · mi {a}",
+    anPerTit: "Mi año en números",
+    anPerAhorre: "Ahorré",
+    anPerTop: "Top gasto",
+    anPerCuotas: "Cuotas pagadas",
+    anPerPie: "¿Y vos en qué gastás? ingasto.com",
+    anPerBtn: "Compartir",
+    anPerNota: "Se comparte una imagen solo con porcentajes, sin montos.",
+    anPerTexto: "Mi año en Ingasto - ingasto.com",
+    anPerErr: "No se pudo compartir. Probá sacarle una captura a la pantalla.",
     alcOcultar: "Ocultar detalle",
     letraAyuda: "Elegí cómo querés ver las letras en Ingasto. Se guarda en este celular.",
     letraNormal: "Normal",
@@ -1155,6 +1165,16 @@ const TRADUCCIONES = {
     anMejSub: "você poupou {n}%",
     anMejInt: "O mais intenso",
     anCatAviso: "Classifique seus gastos em Movimentos para ver sua categoria estrela",
+    anPerMarca: "ingasto · meu {a}",
+    anPerTit: "Meu ano em números",
+    anPerAhorre: "Poupei",
+    anPerTop: "Maior gasto",
+    anPerCuotas: "Parcelas pagas",
+    anPerPie: "E você, com o que gasta? ingasto.com",
+    anPerBtn: "Compartilhar",
+    anPerNota: "Compartilha uma imagem só com porcentagens, sem valores.",
+    anPerTexto: "Meu ano no Ingasto - ingasto.com",
+    anPerErr: "Não foi possível compartilhar. Tente tirar uma captura de tela.",
     alcOcultar: "Ocultar detalhe",
     letraAyuda: "Escolha como quer ver as letras no Ingasto. Fica guardado neste celular.",
     letraNormal: "Normal",
@@ -1822,6 +1842,16 @@ const TRADUCCIONES = {
     anMejSub: "you saved {n}%",
     anMejInt: "The busiest one",
     anCatAviso: "Classify your expenses in Movements to see your star category",
+    anPerMarca: "ingasto · my {a}",
+    anPerTit: "My year in numbers",
+    anPerAhorre: "I saved",
+    anPerTop: "Top expense",
+    anPerCuotas: "Installments paid",
+    anPerPie: "And you, what do you spend on? ingasto.com",
+    anPerBtn: "Share",
+    anPerNota: "Shares an image with percentages only, no amounts.",
+    anPerTexto: "My year in Ingasto - ingasto.com",
+    anPerErr: "Could not share. Try taking a screenshot instead.",
     alcOcultar: "Hide details",
     letraAyuda: "Choose how you want to see the text in Ingasto. It is saved on this phone.",
     letraNormal: "Normal",
@@ -4373,6 +4403,44 @@ function renderAnio(lista) {
   card.hidden = false;
 }
 
+async function compartirPerfilAnuario(p) {
+  try {
+    try { await document.fonts.ready; } catch { /* sigue igual */ }
+    const W = 1080, H = 1350, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#0f1613"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#1fb87e"; x.lineWidth = 6; x.strokeRect(30, 30, W - 60, H - 60);
+    x.textBaseline = "alphabetic";
+    x.fillStyle = "#7ee0a8"; x.font = "700 52px Inter, sans-serif"; x.fillText(p.marca, 90, 170);
+    x.fillStyle = "#ffffff"; x.font = "800 96px Inter, sans-serif";
+    const palabras = p.tit.split(" "); let linea = "", y = 330;
+    palabras.forEach((w) => { const prueba = linea ? linea + " " + w : w; if (x.measureText(prueba).width > W - 180 && linea) { x.fillText(linea, 90, y); y += 110; linea = w; } else linea = prueba; });
+    x.fillText(linea, 90, y);
+    y += 150;
+    p.filas.forEach(([l, v]) => {
+      x.fillStyle = "#dfe7e2"; x.font = "600 54px Inter, sans-serif"; x.fillText(l, 90, y);
+      x.fillStyle = "#7ee0a8"; x.font = "800 64px Inter, sans-serif"; x.textAlign = "right"; x.fillText(v, W - 90, y); x.textAlign = "left";
+      x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(90, y + 36, W - 180, 3);
+      y += 160;
+    });
+    x.fillStyle = "#ffd24a"; x.font = "700 46px Inter, sans-serif"; x.fillText(t("anPerPie"), 90, H - 110);
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    const archivo = new File([blob], "mi-anio-ingasto.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      await navigator.share({ files: [archivo], text: t("anPerTexto") });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "mi-anio-ingasto.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return; // la persona cerró el menú de compartir
+    mostrarToast(t("anPerErr"));
+  }
+}
+
 // ---- Anuario (pantallas que se pasan con un toque) ----
 function abrirAnuario(lista, anio, todos = []) {
   const ov = $("anuario");
@@ -4449,6 +4517,19 @@ function abrirAnuario(lista, anio, todos = []) {
      <div class="an-meses">${barras}</div>
      ${intenso >= 0 && intenso !== mejor ? `<div class="an-abajo"><div class="an-sub">${escapeHTML(t("anMejInt"))}</div><div class="an-dato an-rojo">${escapeHTML(nombreMesLargo(intenso))}</div></div>` : ""}`);
   }
+  const filasPerfil = [];
+  if (ingT > 0 && gasT <= ingT) filasPerfil.push([t("anPerAhorre"), Math.round(100 - (gasT / ingT) * 100) + "%"]);
+  if (topCat.length && gasT > 0 && sinClasifT / gasT < 0.5) filasPerfil.push([t("anPerTop"), topCat[0][0]]);
+  if (cuoPag > 0) filasPerfil.push([t("anPerCuotas"), String(cuoPag)]);
+  const perfilComp = filasPerfil.length >= 2 ? { marca: t("anPerMarca").replace("{a}", anio), tit: t("anPerTit"), filas: filasPerfil } : null;
+  if (perfilComp) {
+    pantallas.push(`<div class="an-marca">${escapeHTML(perfilComp.marca)}</div>
+     <div class="an-gran">${escapeHTML(perfilComp.tit)}</div>
+     <div class="an-lista">${filasPerfil.map(([l, v]) => `<div class="an-fila an-fila-perfil"><span>${escapeHTML(l)}</span><span class="an-verde">${escapeHTML(v)}</span></div>`).join("")}</div>
+     <div class="an-abajo"><div class="an-sub">${escapeHTML(t("anPerPie"))}</div>
+     <button type="button" class="an-compartir">${escapeHTML(t("anPerBtn"))}</button>
+     <div class="an-nota">${escapeHTML(t("anPerNota"))}</div></div>`);
+  }
   let i = 0;
   const pintar = () => {
     ov.innerHTML = `<div class="an-barras">${pantallas.map((_, k) => `<span class="${k <= i ? "on" : ""}"></span>`).join("")}</div>
@@ -4456,6 +4537,8 @@ function abrirAnuario(lista, anio, todos = []) {
       <div class="an-pantalla">${pantallas[i]}</div>
       <div class="an-seguir">${escapeHTML(i < pantallas.length - 1 ? t("anSeguir") : t("anCerrar"))}</div>`;
     ov.querySelector(".an-cerrar").onclick = (e) => { e.stopPropagation(); cerrar(); };
+    const bc = ov.querySelector(".an-compartir");
+    if (bc) bc.onclick = (e) => { e.stopPropagation(); compartirPerfilAnuario(perfilComp); };
   };
   const cerrar = () => { ov.hidden = true; ov.innerHTML = ""; document.documentElement.classList.remove("an-abierto"); };
   ov.onclick = () => { if (i < pantallas.length - 1) { i++; pintar(); } else cerrar(); };

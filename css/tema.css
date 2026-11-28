@@ -810,3 +810,21 @@ html[data-tema="oscuro"] .config-lista .config-tarjeta-icono{background:hsl(var(
 .config-cuenta-plan.plan-prueba{color:#8a5a00;font-weight:700}
 html[data-tema="oscuro"] .config-cuenta-plan.plan-ok{color:#3ddc97}
 html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{color:#ffd24a}
+
+/* v173 Anuario pantalla perfil + compartir */
+.an-fila-perfil{font-size:calc(20px * var(--letra,1));padding:14px 0;border-bottom:1px solid rgba(255,255,255,.18);margin-top:0}
+.an-compartir{display:block;width:100%;margin-top:14px;padding:14px;border-radius:12px;border:0;background:#1fb87e;color:#06130d;font-weight:800;font-size:calc(18px * var(--letra,1));cursor:pointer}
+.an-nota{color:#c5d0c9;font-size:calc(14px * var(--letra,1));text-align:center;margin-top:8px}
+.an-pantalla:has(.an-compartir){justify-content:flex-start;padding-top:28px}
+
+/* v173 Atajos "Me prestaron plata" / "Presté plata": borde completo (el punteado se cortaba) y más chicos */
+.pr-atajo,.sit-unica .pr-atajo{border-style:solid !important;border-width:1.5px;min-height:34px;padding:3px 12px;font-size:calc(15px * min(var(--letra,1), 1.15));border-radius:18px;line-height:1.2;}
+.sit-unica .pr-atajo{margin:6px 16px 10px;}
+
+/* v173 Plan como etiqueta con fondo */
+.config-cuenta-textos{display:flex;flex-direction:column;align-items:flex-start;}
+.config-cuenta-plan{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:999px;font-weight:800;}
+.config-cuenta-plan.plan-ok{background:#1fb87e;color:#04140c;}
+.config-cuenta-plan.plan-prueba{background:#ffd24a;color:#2b1d00;}
+html[data-tema="oscuro"] .config-cuenta-plan.plan-ok{background:#1fb87e;color:#04140c;}
+html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;color:#2b1d00;}
