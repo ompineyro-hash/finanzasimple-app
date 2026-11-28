@@ -879,3 +879,7 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 /* v180 Análisis: las pestañas pasan a otro renglón en vez de cortarse a la derecha */
 #segmentadoVistaAnalisis,.analisis-selectores .segmentado-chico{flex-wrap:wrap;overflow-x:visible;}
 #segmentadoVistaAnalisis .segmentado-item,.analisis-selectores .segmentado-chico .segmentado-item{flex:1 1 auto;}
+
+/* v182 anuario: nombres de los meses debajo de las barras */
+.an-meses-n{display:flex;gap:5px;margin-top:6px}
+.an-meses-n span{flex:1;text-align:center;font-size:calc(13px * var(--letra,1));opacity:.8}

@@ -475,6 +475,8 @@ const TRADUCCIONES = {
     anVer: "Ver mi año",
     anCerrar: "Cerrar",
     anListo: "Tu año ya está listo",
+    anListoHoy: "Tu año, hasta hoy",
+    anCuoCasilla: "Cada casilla = {k} cuotas",
     anTitulo: "Tu {a} en Ingasto",
     anMovs: "{n} movimientos",
     anMeses: "registrados en {k} meses",
@@ -484,11 +486,11 @@ const TRADUCCIONES = {
     anSalioMas: "Salió más de lo que entró",
     anIng: "Ingresos",
     anGas: "Gastos",
-    anAhorro: "Ahorraste",
-    anDeTodo: "de todo lo que ganaste",
+    anAhorro: "Te quedó",
+    anDeTodo: "de lo que entró",
     anGastaste: "Gastaste",
     anMasQue: "más de lo que ganaste",
-    anCatTit: "Tu categoría estrella",
+    anCatTit: "Donde más gastaste",
     anCatLlevo: "se llevó {n} de cada 100 que gastaste",
     anCuoTit: "El año de las cuotas",
     anCuoN: "{n} cuotas",
@@ -499,12 +501,12 @@ const TRADUCCIONES = {
     anCuoQ1: "Te queda {n} cuota por pagar",
     anCuoAg: "Ingasto ya las tiene agendadas",
     anMejTit: "Tu mejor mes",
-    anMejSub: "ahorraste el {n}%",
+    anMejSub: "te quedó el {n}%",
     anMejInt: "El más intenso",
-    anCatAviso: "Clasificá tus gastos en Movimientos para ver tu categoría estrella",
+    anCatAviso: "Clasificá tus gastos en Movimientos para ver dónde gastaste más",
     anPerMarca: "ingasto · mi {a}",
     anPerTit: "Mi año en números",
-    anPerAhorre: "Ahorré",
+    anPerAhorre: "Me quedó",
     anPerTop: "Top gasto",
     anPerCuotas: "Cuotas pagadas",
     anPerPie: "¿Y vos en qué gastás? ingasto.com",
@@ -1159,6 +1161,8 @@ const TRADUCCIONES = {
     anVer: "Ver meu ano",
     anCerrar: "Fechar",
     anListo: "Seu ano está pronto",
+    anListoHoy: "Seu ano, até hoje",
+    anCuoCasilla: "Cada casinha = {k} parcelas",
     anTitulo: "Seu {a} no Ingasto",
     anMovs: "{n} movimentos",
     anMeses: "registrados em {k} meses",
@@ -1168,11 +1172,11 @@ const TRADUCCIONES = {
     anSalioMas: "Saiu mais do que entrou",
     anIng: "Receitas",
     anGas: "Gastos",
-    anAhorro: "Você poupou",
-    anDeTodo: "de tudo o que ganhou",
+    anAhorro: "Sobrou",
+    anDeTodo: "do que entrou",
     anGastaste: "Você gastou",
     anMasQue: "a mais do que ganhou",
-    anCatTit: "Sua categoria estrela",
+    anCatTit: "Onde você mais gastou",
     anCatLlevo: "levou {n} de cada 100 que você gastou",
     anCuoTit: "O ano das parcelas",
     anCuoN: "{n} parcelas",
@@ -1183,12 +1187,12 @@ const TRADUCCIONES = {
     anCuoQ1: "Falta {n} parcela para pagar",
     anCuoAg: "O Ingasto já deixou tudo agendado",
     anMejTit: "Seu melhor mês",
-    anMejSub: "você poupou {n}%",
+    anMejSub: "sobrou {n}%",
     anMejInt: "O mais intenso",
-    anCatAviso: "Classifique seus gastos em Movimentos para ver sua categoria estrela",
+    anCatAviso: "Classifique seus gastos em Movimentos para ver onde você mais gastou",
     anPerMarca: "ingasto · meu {a}",
     anPerTit: "Meu ano em números",
-    anPerAhorre: "Poupei",
+    anPerAhorre: "Sobrou",
     anPerTop: "Maior gasto",
     anPerCuotas: "Parcelas pagas",
     anPerPie: "E você, com o que gasta? ingasto.com",
@@ -1856,6 +1860,8 @@ const TRADUCCIONES = {
     anVer: "See my year",
     anCerrar: "Close",
     anListo: "Your year is ready",
+    anListoHoy: "Your year so far",
+    anCuoCasilla: "Each box = {k} installments",
     anTitulo: "Your {a} in Ingasto",
     anMovs: "{n} entries",
     anMeses: "recorded over {k} months",
@@ -1865,11 +1871,11 @@ const TRADUCCIONES = {
     anSalioMas: "More went out than came in",
     anIng: "Income",
     anGas: "Spending",
-    anAhorro: "You saved",
-    anDeTodo: "of everything you earned",
+    anAhorro: "You kept",
+    anDeTodo: "of what came in",
     anGastaste: "You spent",
     anMasQue: "more than you earned",
-    anCatTit: "Your star category",
+    anCatTit: "Where you spent the most",
     anCatLlevo: "took {n} of every 100 you spent",
     anCuoTit: "The year of installments",
     anCuoN: "{n} installments",
@@ -1880,12 +1886,12 @@ const TRADUCCIONES = {
     anCuoQ1: "You have {n} installment left to pay",
     anCuoAg: "Ingasto already has them scheduled",
     anMejTit: "Your best month",
-    anMejSub: "you saved {n}%",
+    anMejSub: "you kept {n}%",
     anMejInt: "The busiest one",
-    anCatAviso: "Classify your expenses in Movements to see your star category",
+    anCatAviso: "Classify your expenses in Movements to see where you spent the most",
     anPerMarca: "ingasto · my {a}",
     anPerTit: "My year in numbers",
-    anPerAhorre: "I saved",
+    anPerAhorre: "I kept",
     anPerTop: "Top expense",
     anPerCuotas: "Installments paid",
     anPerPie: "And you, what do you spend on? ingasto.com",
@@ -2327,7 +2333,7 @@ function decimalesDe(n) {
 }
 function formatoMonto(n) {
   const d = decimalesDe(n);
-  return moneda() + " " + Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return moneda() + "\u00A0" + Number(n).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
 // ---------- Monedas ----------
@@ -4547,7 +4553,10 @@ function renderAnio(lista) {
   const loc = LOCALES_POR_IDIOMA[idiomaActual] || "es-AR";
   let ing = 0, gas = 0;
   const filas = [];
-  for (let i = 0; i < 12; i++) {
+  const conDatos = Array.from({ length: 12 }, (_, k) => k).filter((k) => porMes[anio + "-" + String(k + 1).padStart(2, "0")]);
+  const desde = conDatos.length ? conDatos[0] : 0;
+  const hasta = anio === new Date().getFullYear() ? Math.max(new Date().getMonth(), conDatos.length ? conDatos[conDatos.length - 1] : 0) : 11;
+  for (let i = desde; i <= hasta; i++) {
     const clave = anio + "-" + String(i + 1).padStart(2, "0");
     const d = porMes[clave];
     let nombre = new Date(anio, i, 1).toLocaleDateString(loc, { month: "short" }).replace(".", "");
@@ -4621,7 +4630,7 @@ function abrirAnuario(lista, anio, todos = []) {
   const pantallas = [
     `<div class="an-marca">ingasto</div>
      <div class="an-centro">
-       <div class="an-sub">${escapeHTML(t("anListo"))}</div>
+       <div class="an-sub">${escapeHTML(t(anio === new Date().getFullYear() ? "anListoHoy" : "anListo"))}</div>
        <div class="an-gran">${escapeHTML(t("anTitulo").replace("{a}", anio))}</div>
        <div class="an-dato">${escapeHTML(t("anMovs").replace("{n}", lista.length.toLocaleString(loc)))}</div>
        <div class="an-sub">${escapeHTML(t("anMeses").replace("{k}", meses))}</div>
@@ -4664,15 +4673,19 @@ function abrirAnuario(lista, anio, todos = []) {
   const cuoPag = lista.filter(esCuotaGasto).length;
   const cuoPend = todos.filter((m) => esCuotaGasto(m) && esPendiente(m)).length;
   if (cuoPag > 0) {
-    const cuadros = (n, clase, max) => Array.from({ length: Math.min(n, max) }, () => `<span class="${clase}"></span>`).join("");
+    // Una casilla por cuota; si son muchas, cada casilla vale varias y se avisa.
+    const kCas = Math.max(1, Math.ceil((cuoPag + cuoPend) / 36));
+    const cuadros = (n, clase) => Array.from({ length: Math.ceil(n / kCas) }, () => `<span class="${clase}"></span>`).join("");
     pantallas.push(`<div class="an-sub">${escapeHTML(t("anCuoTit"))}</div>
      <div class="an-gran">${escapeHTML(t(cuoPag === 1 ? "anCuoN1" : "anCuoN").replace("{n}", cuoPag.toLocaleString(loc)))}</div>
      <div class="an-sub">${escapeHTML(t(cuoPag === 1 ? "anCuoSub1" : "anCuoSub").replace("{a}", anio))}</div>
-     <div class="an-cuadros">${cuadros(cuoPag, "an-cp", 24)}${cuadros(cuoPend, "an-cq", 12)}</div>
+     <div class="an-cuadros">${cuadros(cuoPag, "an-cp")}${cuadros(cuoPend, "an-cq")}</div>
+     ${kCas > 1 ? `<div class="an-nota">${escapeHTML(t("anCuoCasilla").replace("{k}", kCas))}</div>` : ""}
      ${cuoPend > 0 ? `<div class="an-abajo"><div class="an-dato">${escapeHTML(t(cuoPend === 1 ? "anCuoQ1" : "anCuoQ").replace("{n}", cuoPend.toLocaleString(loc)))}</div><div class="an-sub">${escapeHTML(t("anCuoAg"))}</div></div>` : ""}`);
   }
   const pm = agruparPorMes(lista);
   const nombreMesLargo = (k) => { const n = new Date(anio, k, 1).toLocaleDateString(loc, { month: "long" }); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const letraMes = (k) => new Date(anio, k, 1).toLocaleDateString(loc, { month: "short" }).replace(".", "").charAt(0).toUpperCase();
   const datos = Array.from({ length: 12 }, (_, k) => pm[anio + "-" + String(k + 1).padStart(2, "0")] || null);
   let mejor = -1, mejorP = 0, intenso = -1, intensoG = 0;
   datos.forEach((d, k) => {
@@ -4686,6 +4699,7 @@ function abrirAnuario(lista, anio, todos = []) {
      <div class="an-gran an-verde">${escapeHTML(nombreMesLargo(mejor))}</div>
      <div class="an-sub">${escapeHTML(t("anMejSub").replace("{n}", Math.round(mejorP * 100)))}</div>
      <div class="an-meses">${barras}</div>
+     <div class="an-meses-n">${datos.map((_, k) => `<span>${escapeHTML(letraMes(k))}</span>`).join("")}</div>
      ${intenso >= 0 && intenso !== mejor ? `<div class="an-abajo"><div class="an-sub">${escapeHTML(t("anMejInt"))}</div><div class="an-dato an-rojo">${escapeHTML(nombreMesLargo(intenso))}</div></div>` : ""}`);
   }
   const filasPerfil = [];
