@@ -792,6 +792,8 @@ const TRADUCCIONES = {
     vozListoTitulo: "¡Todo cargado!",
     vozListoPreg: "Revisá y guardá",
     vozToque: "Tocá el micrófono y hablá, o elegí abajo.",
+    vozSolaPreg: "Tocá el micrófono y decilo todo junto. Por ejemplo: «Gasté 32 mil en el súper con la Visa, en 3 cuotas».",
+    vozToqueSola: "Tocá el micrófono y hablá.",
     vozEscuchando: "🔴 Escuchando…",
     vozNoEntendi: "No pude interpretar el dato. Repetilo o escribilo.",
     vozFraseBtn: "🎙️ Decilo todo junto",
@@ -1481,6 +1483,8 @@ const TRADUCCIONES = {
     vozListoTitulo: "Tudo preenchido!",
     vozListoPreg: "Revise e salve",
     vozToque: "Toque no microfone e fale, ou escolha abaixo.",
+    vozSolaPreg: "Toque no microfone e diga tudo junto. Por exemplo: «Gastei 32 mil no mercado com o Visa, em 3 parcelas».",
+    vozToqueSola: "Toque no microfone e fale.",
     vozEscuchando: "🔴 Ouvindo…",
     vozNoEntendi: "Não consegui interpretar. Repita ou digite.",
     vozFraseBtn: "🎙️ Diga tudo junto",
@@ -2170,6 +2174,8 @@ const TRADUCCIONES = {
     vozListoTitulo: "All filled in!",
     vozListoPreg: "Review and save",
     vozToque: "Tap the microphone and speak, or pick below.",
+    vozSolaPreg: "Tap the microphone and say it all at once. For example: «I spent 32 thousand on groceries with the Visa, in 3 installments».",
+    vozToqueSola: "Tap the microphone and speak.",
     vozEscuchando: "🔴 Listening…",
     vozNoEntendi: "Couldn't read that. Say it again or type it.",
     vozFraseBtn: "🎙️ Say it all at once",
@@ -6296,7 +6302,30 @@ function fsVozValorMostrado(id) {
 // Se pasa a "ya cargado" solo lo que el usuario realmente dijo/eligió en esta pantalla.
 let fsVozHecho = {};
 
+// Carga por voz: una sola frase. Lo que no se entiende se completa en el formulario.
 function fsVozDibujar() {
+  const hecho = (id) => !!fsVozHecho[id];
+  const lista = $("vozLista");
+  lista.innerHTML = "";
+  fsVozPasos().filter(hecho).forEach((id) => {
+    const fila = document.createElement("div");
+    fila.className = "voz-item hecho";
+    fila.innerHTML = '<span class="voz-marca">✓</span><span class="voz-textos"><span class="voz-nombre"></span><span class="voz-valor"></span></span>';
+    fila.querySelector(".voz-nombre").textContent = fsVozNombrePaso(id);
+    fila.querySelector(".voz-valor").textContent = fsVozValorMostrado(id) || "—";
+    lista.appendChild(fila);
+  });
+  const hayMonto = hecho("movMonto");
+  $("vozPregunta").textContent = hayMonto ? t("vozListoPreg") : t("vozSolaPreg");
+  $("vozMic").hidden = false;
+  $("vozFin").hidden = !hayMonto;
+  $("vozAddDif").hidden = true;
+  $("vozAddCuotas").hidden = true;
+  $("vozDeshacer").hidden = true;
+  if (!hayMonto) { $("vozEscuchado").textContent = ""; if (!$("vozEstado").textContent) $("vozEstado").textContent = t("vozToqueSola"); }
+}
+// (versión anterior, por pasos, ya no se usa)
+function fsVozDibujarPorPasos() {
   const pasos = fsVozPasos();
   const fin = fsVozIdx >= pasos.length;
   const total = pasos.length;
@@ -6471,6 +6500,7 @@ function fsVozDeshacer() {
 
 function fsVozAbrir() {
   fsVozHecho = {}; fsVozUltimo = null; fsVozIdx = 0; fsVozFiltro = null;
+  $("vozEstado").textContent = "";
   $("vozPantalla").hidden = false;
   document.body.classList.add("voz-abierta");
   fsVozDibujar();
@@ -6489,7 +6519,7 @@ function fsVozPrepararNuevo() {
   b.hidden = false;
   b.onclick = fsVozAbrir;
   $("vozCerrar").onclick = fsVozCerrar;
-  $("vozMic").onclick = fsVoiceEscuchar;
+  $("vozMic").onclick = fsVoiceFrase;
   $("vozFrase").onclick = fsVoiceFrase;
   $("vozDeshacer").onclick = fsVozDeshacer;
   $("vozGuardar").onclick = () => { fsVozCerrar(); $("formMovimiento").requestSubmit(); };

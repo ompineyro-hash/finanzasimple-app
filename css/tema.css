@@ -859,3 +859,7 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 .primero-mano{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:10px 14px;border:2px solid var(--primario);border-radius:16px;background:transparent;color:var(--primario);font:inherit;font-weight:800;font-size:calc(18px * var(--letra,1));cursor:pointer}
 .primero-mano .ico{width:22px;height:22px}
 .primero-despues{text-decoration:underline;font-size:calc(17px * var(--letra,1))}
+
+/* v175 Voz: solo la frase completa (se sacaron los 5 pasos) */
+.voz-pantalla .voz-progreso,.voz-pantalla #vozPaso,.voz-pantalla #vozFrase,.voz-pantalla .voz-tarjeta>small.texto-ayuda{display:none !important}
+.voz-pantalla #vozPregunta{font-size:calc(18px * var(--letra,1));line-height:1.35}
