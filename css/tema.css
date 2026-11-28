@@ -887,3 +887,8 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 /* v183 Pendientes: todo en una sola línea compacta (pasa de renglón solo si no entra) */
 .banner-pendientes .pend-l1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:calc(15px * min(var(--letra,1),1.15));}
 .banner-pendientes .pend-sep{display:inline;opacity:.7}
+
+/* v184 Ajustes: valor elegido a la derecha; chevrons de línea */
+.config-tarjeta-valor{flex:0 1 auto;color:var(--texto-suave);font-size:calc(16px * min(var(--letra,1),1.12));font-weight:600;text-align:right;margin-left:auto;max-width:45%;overflow-wrap:anywhere}
+.config-lista a.config-tarjeta{text-decoration:none}
+.sit-ver .ico,.alc-toggle .ico,.an-abrir .ico{width:1em;height:1em;vertical-align:-.15em;stroke-width:2.8}

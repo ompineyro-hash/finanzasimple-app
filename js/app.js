@@ -67,6 +67,8 @@ const SVG_ICONOS = {
   mascota: `<circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />`,
   regalo: `<path d="M12 7v14" /> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /> <rect x="3" y="7" width="18" height="4" rx="1" />`,
   sueldo: `<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" />`,
+  factura: `<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />`,
+  mail: `<rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />`,
   venta: `<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />`,
   otro: `<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" />`,
 };
@@ -74,6 +76,11 @@ const SVG_ICONOS = {
 // Tarjetas de Ajustes: los emojis se cambian por íconos de línea (si falla, queda el emoji).
 function pintarIconosAjustes() {
   document.querySelectorAll("[data-ico]").forEach((el) => { const s = svgIcono(el.dataset.ico); if (s) el.innerHTML = s; });
+}
+// Texto con "›" al final -> el texto y un chevron de línea (no el carácter).
+function conChevron(txt, clave) {
+  const limpio = String(txt).replace(/\s*[›‹]\s*$/, "");
+  return escapeHTML(limpio) + " " + svgIcono(clave || "der");
 }
 function svgIcono(clave) {
   const d = SVG_ICONOS[clave];
@@ -334,9 +341,12 @@ const TRADUCCIONES = {
     ajGrpAyuda: "Ayuda",
     ajGrpCuenta: "Mi cuenta",
     ajPlanActivo: "Plan activo",
+    ajPlanMensual: "Plan mensual · $ 4.000 · Pago activo hasta el {f}",
+    ajEscribinos: "Escribinos",
+    ajTerminos: "Términos y Privacidad",
     ajPlanActivoHasta: "Plan activo hasta el {f}",
-    ajPruebaQuedan: "Prueba gratis: te quedan {n} días",
-    ajPruebaQueda1: "Prueba gratis: te queda 1 día",
+    ajPruebaQuedan: "Prueba gratis · quedan {n} días",
+    ajPruebaQueda1: "Prueba gratis · queda 1 día",
     ajPruebaUltimo: "Prueba gratis: hoy es el último día",
     tengoTotal: "Total en tus cuentas",
     tengoSinCotiz: "No suma al total: falta la cotización de {m} (se guarda al cargar un movimiento en esa moneda).",
@@ -1321,6 +1331,9 @@ const TRADUCCIONES = {
     ajGrpAyuda: "Ajuda",
     ajGrpCuenta: "Minha conta",
     ajPlanActivo: "Plano ativo",
+    ajPlanMensual: "Plano mensal · ARS 4.000 · Pagamento ativo até {f}",
+    ajEscribinos: "Fale conosco",
+    ajTerminos: "Termos e Privacidade",
     ajPlanActivoHasta: "Plano ativo até {f}",
     ajPruebaQuedan: "Teste grátis: restam {n} dias",
     ajPruebaQueda1: "Teste grátis: resta 1 dia",
@@ -2020,6 +2033,9 @@ const TRADUCCIONES = {
     ajGrpAyuda: "Help",
     ajGrpCuenta: "My account",
     ajPlanActivo: "Active plan",
+    ajPlanMensual: "Monthly plan · ARS 4,000 · Payment active until {f}",
+    ajEscribinos: "Write to us",
+    ajTerminos: "Terms and Privacy",
     ajPlanActivoHasta: "Active plan until {f}",
     ajPruebaQuedan: "Free trial: {n} days left",
     ajPruebaQueda1: "Free trial: 1 day left",
@@ -3024,6 +3040,14 @@ function volverUnPaso(nombre) {
 
 
 // Encabezado de Ajustes: el mail de la cuenta y cómo está el plan (prueba o pago).
+// Valor elegido a la derecha de cada fila de Preferencias (Idioma, Moneda, Apariencia, Tamaño de letra).
+function pintarValoresAjustes() {
+  const nombres = { es: "Español", pt: "Português", en: "English" };
+  const tema = { auto: "temaAuto", claro: "temaClaro", oscuro: "temaOscuro" }[temaGuardado()] || "temaAuto";
+  const letra = { normal: "letraNormal", grande: "letraGrande", muy: "letraMuy" }[letraGuardada()] || "letraNormal";
+  const v = { idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
+  document.querySelectorAll("[data-valor]").forEach((el) => { el.textContent = v[el.dataset.valor] || ""; });
+}
 function pintarCuentaAjustes() {
   const m = $("configCuentaMail"), pl = $("configCuentaPlan");
   if (!m || !pl) return;
@@ -3034,12 +3058,14 @@ function pintarCuentaAjustes() {
       const f = new Date(perfil.plan_vence).toLocaleDateString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { day: "numeric", month: "long", year: "numeric" });
       txt = t("ajPlanActivoHasta").replace("{f}", f);
     } else txt = t("ajPlanActivo");
+    if (perfil && perfil.plan_vence) txt = t("ajPlanMensual").replace("{f}", new Date(perfil.plan_vence).toLocaleDateString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { day: "2-digit", month: "2-digit" }));
   } else if (usuario && usuario.created_at) {
     const creado = Math.max(new Date(usuario.created_at).getTime(), REINICIO_PRUEBA);
     const quedan = Math.ceil(DIAS_DE_PRUEBA - (Date.now() - creado) / 86400000);
     txt = quedan <= 0 ? t("ajPruebaUltimo") : quedan === 1 ? t("ajPruebaQueda1") : t("ajPruebaQuedan").replace("{n}", quedan);
   }
   pl.textContent = txt;
+  pintarValoresAjustes();
   pl.classList.toggle("plan-ok", planVigente());
   pl.classList.toggle("plan-prueba", !planVigente());
 }
@@ -3061,6 +3087,7 @@ function volverAlMenuConfig() {
   document.querySelectorAll(".config-panel").forEach((p) => (p.hidden = true));
   const menu = $("configMenu");
   if (menu) menu.hidden = false;
+  pintarValoresAjustes();
 }
 
 window.addEventListener("popstate", () => {
@@ -3215,7 +3242,7 @@ function sitCabecera(titulo, ruta) {
 }
 function sitTarjeta(vista, id, etq, ver, grande, sub, claseGrande) {
   return `<button type="button" class="sit-card" data-sit-ir="${vista}"${id ? ` data-sit-id="${escapeHTML(id)}"` : ""}>
-    <div class="sit-etq"><span>${escapeHTML(etq)}</span><span class="sit-ver">${escapeHTML(ver)}</span></div>
+    <div class="sit-etq"><span>${escapeHTML(etq)}</span><span class="sit-ver">${conChevron(ver)}</span></div>
     <div class="sit-grande ${claseGrande || ""}">${escapeHTML(grande)}</div>${sub ? `<div class="sit-sub">${sub}</div>` : ""}</button>`;
 }
 function sitFila(m) {
@@ -3262,7 +3289,7 @@ function renderSituacion() {
       const subCobrar = lineaPr(prC, "me_deben");
       // Una sola tarjeta: arriba "Cuánto tengo realmente" (Tengo + Me deben − Debo) y debajo las tres filas.
       const fila = (vista, etq, grande, sub, clase) => `<button type="button" class="sit-fila" data-sit-ir="${vista}">
-        <div class="sit-etq"><span>${escapeHTML(etq)}</span><span class="sit-ver">${escapeHTML(t("sitVerDetalle"))}</span></div>
+        <div class="sit-etq"><span>${escapeHTML(etq)}</span><span class="sit-ver">${conChevron(t("sitVerDetalle"))}</span></div>
         <div class="sit-medio ${clase}">${escapeHTML(grande)}</div>${sub ? `<div class="sit-sub">${sub}</div>` : ""}</button>`;
       const realmente = tengoDisponible && tengoCalculo ? tengoCalculo.total + totCobrar - totDebo : null;
       h += `<div class="sit-card sit-unica">`;
@@ -3282,7 +3309,7 @@ function renderSituacion() {
         const tot = (k) => sitSuma(sitFuturos().filter((m) => m.tipo === "Gasto" && mesClave(m.fecha_pago) === k));
         const max = Math.max(1, ...meses.map(tot));
         const barras = meses.map((k, idx) => `<div class="sit-barra${idx === 0 ? " prox" : ""}"><span>${escapeHTML(sitNombreMes(k).split(" ")[0].slice(0, 3))}</span><span class="sit-riel"><i style="width:${Math.max(4, Math.round(tot(k) / max * 100))}%"></i></span><span>${escapeHTML(formatoMonto(tot(k)))}</span></div>`).join("");
-        h += `<button type="button" class="sit-card" data-sit-ir="viene"><div class="sit-etq"><span>${escapeHTML(t("sitSeViene"))}</span><span class="sit-ver">${escapeHTML(t("sitVerMeses"))}</span></div><div class="sit-barras">${barras}</div></button>`;
+        h += `<button type="button" class="sit-card" data-sit-ir="viene"><div class="sit-etq"><span>${escapeHTML(t("sitSeViene"))}</span><span class="sit-ver">${conChevron(t("sitVerMeses"))}</span></div><div class="sit-barras">${barras}</div></button>`;
       }
     }
   } else if (s.v === "tengo") {
@@ -4471,7 +4498,7 @@ function renderFrase() {
 
 // Tarjetas de Análisis compactas: se ve solo la frase principal; el detalle se abre con "Ver detalle".
 function alcDetalleHTML(inner) {
-  return `<div class="alc-mas" hidden>${inner}</div><button type="button" class="alc-toggle" aria-expanded="false">${escapeHTML(t("alcVer"))} ›</button>`;
+  return `<div class="alc-mas" hidden>${inner}</div><button type="button" class="alc-toggle" aria-expanded="false">${conChevron(t("alcVer"))}</button>`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".alc-toggle");
@@ -4479,7 +4506,7 @@ document.addEventListener("click", (e) => {
   const mas = b.previousElementSibling;
   mas.hidden = !mas.hidden;
   b.setAttribute("aria-expanded", mas.hidden ? "false" : "true");
-  b.textContent = (mas.hidden ? t("alcVer") + " ›" : t("alcOcultar") + " ‹");
+  b.innerHTML = mas.hidden ? conChevron(t("alcVer")) : conChevron(t("alcOcultar"), "izq");
 });
 
 // ¿Me alcanza hasta fin de mes? (Análisis): lo que hay en las cuentas menos lo que hay que pagar hasta el último día, repartido por día.
@@ -4576,7 +4603,7 @@ function renderAnio(lista) {
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("anioTitulo").replace("{a}", anio))}</div>` +
     (frase ? `<div class="alc-grande ${resAnio < 0 ? "alc-mal" : "alc-ok"}">${escapeHTML(frase)}</div>` : "") +
     `<div class="alc-nota">${escapeHTML(t("anioNota"))}</div>` + filas.join("") +
-    `<button type="button" class="an-abrir">${escapeHTML(t("anVer"))} ›</button>`;
+    `<button type="button" class="an-abrir">${conChevron(t("anVer"))}</button>`;
   card.querySelector(".an-abrir").onclick = async () => {
     let todos = [];
     try { todos = await listarTodosLosMovimientos(usuario.id); } catch { /* sin cuotas pendientes */ }
@@ -7229,7 +7256,8 @@ const ICONOS_CATEGORIA = [
   ["ocio", /\b(salida|saidas|ocio|lazer|leisure|going out|entreten)/],
   ["mascota", /\b(mascota|animais|animal|pet\b|pets\b|veterinar)/],
   ["regalo", /\b(regalo|presente|gift)/],
-  ["sueldo", /\b(sueldo|salario|salary|honorario|trabajo|trabalho)/],
+  ["factura", /\b(honorario|fee\b|fees\b|factura|fatura|invoice)/],
+  ["sueldo", /\b(sueldo|salario|salary|trabajo|trabalho)/],
   ["venta", /\b(venta|vendas|sales)/],
   ["otro", /\b(otro|outra|outro|other)/],
 ];
