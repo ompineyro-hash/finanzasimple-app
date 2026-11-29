@@ -4449,8 +4449,13 @@ pintarSelectorVistaCat();
 // "Tu mes en una frase" + botón "Escuchar mi mes" (lee la frase en voz alta con la voz del propio celular).
 let fraseHablada = "";
 function textoParaVoz(txt) {
-  const palabra = { es: { ARS: "pesos", USD: "dólares", BRL: "reales", EUR: "euros" }, pt: { ARS: "pesos", USD: "dólares", BRL: "reais", EUR: "euros" }, en: { ARS: "pesos", USD: "dollars", BRL: "reais", EUR: "euros" } }[idiomaActual] || {};
-  return txt.replace(/\b(ARS|USD|BRL|EUR)\s(-?\d[\d.,]*\d|-?\d)/g, (m, c, n) => n + " " + (palabra[c] || c)).replace(/%/g, idiomaActual === "en" ? " percent" : " por ciento");
+  // El "$" lo leería el navegador como "dólares": se dice la moneda con palabras.
+  const palabra = { es: { ARS: "pesos", UYU: "pesos uruguayos", USD: "dólares", BRL: "reales", EUR: "euros" }, pt: { ARS: "pesos", UYU: "pesos uruguaios", USD: "dólares", BRL: "reais", EUR: "euros" }, en: { ARS: "pesos", UYU: "Uruguayan pesos", USD: "dollars", BRL: "reais", EUR: "euros" } }[idiomaActual] || {};
+  const porSimbolo = { "US$": "USD", "R$": "BRL", "$U": "UYU", "€": "EUR", "$": "ARS" };
+  const menos = idiomaActual === "en" ? "minus " : "menos ";
+  return txt
+    .replace(/(\u2212|-)?(ARS|USD|BRL|EUR|UYU|US\$|R\$|\$U|€|\$)[\s\u00A0]?(\d[\d.,]*\d|\d)/g, (m, neg, c, n) => (neg ? menos : "") + n + " " + (palabra[porSimbolo[c] || c] || c))
+    .replace(/%/g, idiomaActual === "en" ? " percent" : " por ciento");
 }
 function detenerLectura() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} const b = $("btnEscucharMes"); if (b) { botonAcceso(b, "altavoz", t("fraEscuchar")); b.dataset.hablando = ""; } }
 function leerFrase() {

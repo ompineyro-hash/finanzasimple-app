@@ -892,3 +892,9 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 .config-tarjeta-valor{flex:0 1 auto;color:var(--texto-suave);font-size:calc(16px * min(var(--letra,1),1.12));font-weight:600;text-align:right;margin-left:auto;max-width:45%;overflow-wrap:anywhere}
 .config-lista a.config-tarjeta{text-decoration:none}
 .sit-ver .ico,.alc-toggle .ico,.an-abrir .ico{width:1em;height:1em;vertical-align:-.15em;stroke-width:2.8}
+
+/* v185 Análisis: Dona, Barras y Lista con la misma letra (nombre y monto en negrita, 16 px) */
+.analisis-fila{font-size:calc(16px * var(--letra,1));}
+.cat-fila{font-size:calc(16px * var(--letra,1));}
+.cat-monto{font-weight:700;}
+.cat-monto small{font-weight:600;}
