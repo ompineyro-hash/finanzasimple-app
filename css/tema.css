@@ -918,3 +918,23 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 .banner-pendientes .pend-l2 > *{white-space:nowrap;}
 .banner-pendientes #btnTogglePendientes{grid-column:2;grid-row:1;}
 .banner-pendientes .pend-l1.pend-l2{font-size:calc(13.5px * min(var(--letra,1),1.1));}
+
+/* v190 PC y notebook: la cabecera sigue el ancho del contenido y las flechas del mes quedan a los dos lados del título */
+@media (min-width:700px){
+  .topbar .topbar-fila{max-width:1100px;margin-left:auto;margin-right:auto;width:100%;gap:14px;}
+  .topbar .mes-selector{flex:1 1 auto;justify-content:center;gap:18px;overflow:visible;}
+  .topbar .mes-centro{flex:0 0 auto;overflow:visible;}
+  .topbar .mes-centro #etiquetaMes{font-size:calc(17px * min(var(--letra,1), 1.12));}
+  .topbar .linea-previsto{max-width:1100px;margin-left:auto;margin-right:auto;width:100%;}
+}
+/* El monto de Gastos de arriba (modo oscuro), en el mismo coral que la lista */
+html[data-tema="oscuro"] .topbar #valorGastos,html[data-tema="oscuro"] .flecha-resumen.gasto{color:#FFB09A;}
+
+/* v190 Ajustes con letra grande: el valor elegido va debajo del nombre (no se parte) y el plan entra en su cartel */
+.config-lista .config-tarjeta:has(.config-tarjeta-valor){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;row-gap:1px;align-items:center;}
+.config-lista .config-tarjeta:has(.config-tarjeta-valor) .config-tarjeta-icono{grid-column:1;grid-row:1 / span 2;}
+.config-lista .config-tarjeta:has(.config-tarjeta-valor) .config-tarjeta-titulo{grid-column:2;grid-row:1;align-self:end;}
+.config-lista .config-tarjeta:has(.config-tarjeta-valor) .config-tarjeta-valor{grid-column:2;grid-row:2;align-self:start;margin:0;max-width:none;text-align:left;white-space:normal;overflow-wrap:break-word;font-size:calc(15px * min(var(--letra,1),1.15));color:var(--texto-suave);}
+.config-lista .config-tarjeta:has(.config-tarjeta-valor)::after{grid-column:3;grid-row:1 / span 2;}
+.config-cuenta-textos{min-width:0;max-width:100%;}
+.config-cuenta-plan{display:block;width:fit-content;max-width:100%;border-radius:16px;padding:5px 14px;line-height:1.25;white-space:normal;overflow-wrap:break-word;font-size:calc(14.5px * min(var(--letra,1),1.15));}
