@@ -901,3 +901,20 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 
 /* v188 Lista de categorías: el porcentaje con el mismo color que el monto (blanco en oscuro) */
 .cat-monto small{color:var(--texto);}
+
+/* v189 Guía "¡Bien hecho!": las tarjetas se ven tocables (flecha) */
+.guia-fila{width:100%;}
+.guia-fila > span:nth-child(2){flex:1;min-width:0;}
+.guia-der{display:flex;align-items:center;flex:0 0 auto;color:var(--texto-suave);}
+.guia-der svg{width:22px;height:22px;stroke-width:2.6;}
+.guia-fila{min-height:60px;}
+
+/* v189 Pendientes en 2 renglones: arriba la cantidad y "Ver"; abajo Por pagar y Por cobrar */
+.banner-pendientes .pend-cabecera{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;}
+.banner-pendientes .pend-textos,.banner-pendientes .pend-resumen{display:contents;}
+.banner-pendientes .pend-l1{grid-column:1;grid-row:1;}
+.banner-pendientes .pend-l2{grid-column:1 / -1;grid-row:2;gap:0 12px;}
+.banner-pendientes .pend-l2 .pend-sep{display:none;}
+.banner-pendientes .pend-l2 > *{white-space:nowrap;}
+.banner-pendientes #btnTogglePendientes{grid-column:2;grid-row:1;}
+.banner-pendientes .pend-l1.pend-l2{font-size:calc(13.5px * min(var(--letra,1),1.1));}

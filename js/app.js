@@ -271,7 +271,7 @@ const TRADUCCIONES = {
     presUsarReal: "Usar mis ingresos del mes",
     tituloFijos: "Gastos e ingresos fijos",
     tituloGuia: "Guía rápida",
-    guiaTitulo: "¡Bien hecho, ya empezaste! 🎉",
+    guiaTitulo: "¡Bien hecho, ya empezaste!",
     btnVolver: "← Volver",
     pasarAIngreso: "↔️ Pasar a Ingreso",
     pasarAGasto: "↔️ Pasar a Gasto",
@@ -518,7 +518,7 @@ const TRADUCCIONES = {
     anPerMarca: "ingasto · mi {a}",
     anPerTit: "Mi año en números",
     anPerAhorre: "Me quedó",
-    anPerTop: "Top gasto",
+    anPerTop: "Lo que más gasté",
     anPerCuotas: "Cuotas pagadas",
     anPerPie: "¿Y vos en qué gastás? ingasto.com",
     anPerBtn: "Compartir",
@@ -974,7 +974,7 @@ const TRADUCCIONES = {
     presUsarReal: "Usar minhas receitas do mês",
     tituloFijos: "Despesas e receitas fixas",
     tituloGuia: "Guia rápido",
-    guiaTitulo: "Muito bem, você já começou! 🎉",
+    guiaTitulo: "Muito bem, você já começou!",
     btnVolver: "← Voltar",
     pasarAIngreso: "↔️ Passar para Receita",
     pasarAGasto: "↔️ Passar para Despesa",
@@ -1205,7 +1205,7 @@ const TRADUCCIONES = {
     anPerMarca: "ingasto · meu {a}",
     anPerTit: "Meu ano em números",
     anPerAhorre: "Sobrou",
-    anPerTop: "Maior gasto",
+    anPerTop: "O que mais gastei",
     anPerCuotas: "Parcelas pagas",
     anPerPie: "E você, com o que gasta? ingasto.com",
     anPerBtn: "Compartilhar",
@@ -1677,7 +1677,7 @@ const TRADUCCIONES = {
     presUsarReal: "Use my income for the month",
     tituloFijos: "Fixed expenses and income",
     tituloGuia: "Quick guide",
-    guiaTitulo: "Well done, you have started! 🎉",
+    guiaTitulo: "Well done, you have started!",
     btnVolver: "← Back",
     pasarAIngreso: "↔️ Switch to Income",
     pasarAGasto: "↔️ Switch to Expense",
@@ -1908,7 +1908,7 @@ const TRADUCCIONES = {
     anPerMarca: "ingasto · my {a}",
     anPerTit: "My year in numbers",
     anPerAhorre: "I kept",
-    anPerTop: "Top expense",
+    anPerTop: "What I spent the most on",
     anPerCuotas: "Installments paid",
     anPerPie: "And you, what do you spend on? ingasto.com",
     anPerBtn: "Share",
@@ -3422,7 +3422,7 @@ function renderPendientes() {
   cont.innerHTML = `
     <div class="pend-cabecera">
       <div class="pend-textos">
-        <div class="pend-resumen"><div class="pend-l1">${[...linea1, ...linea2].join('<span class="pend-sep">·</span>')}</div></div>
+        <div class="pend-resumen"><div class="pend-l1">${linea1.join('<span class="pend-sep">·</span>')}</div><div class="pend-l1 pend-l2">${linea2.join('<span class="pend-sep">·</span>')}</div></div>
       </div>
       <button type="button" class="boton boton-texto" id="btnTogglePendientes">${escapeHTML(t(pendientesAbierto ? "pendOcultar" : "pendVer"))}</button>
     </div>
