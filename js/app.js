@@ -457,6 +457,7 @@ const TRADUCCIONES = {
     letraContrasteDet: "Textos más oscuros y bordes más marcados",
     alcTitulo: "¿Me alcanza hasta fin de mes?",
     alcPorDia: "Podés gastar unos {x} por día",
+    alcHoy: "Hoy podés gastar hasta {x}",
     alcFalta: "No te alcanza: te faltan {x}",
     alcDetalle: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Quedan {n} días (contando hoy).",
     alcDetalle1: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Queda 1 día (hoy).",
@@ -1143,6 +1144,7 @@ const TRADUCCIONES = {
     letraContrasteDet: "Textos mais escuros e bordas mais marcadas",
     alcTitulo: "Dá para chegar ao fim do mês?",
     alcPorDia: "Você pode gastar uns {x} por dia",
+    alcHoy: "Hoje você pode gastar até {x}",
     alcFalta: "Não dá: faltam {x}",
     alcDetalle: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Faltam {n} dias (contando hoje).",
     alcDetalle1: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Falta 1 dia (hoje).",
@@ -1845,6 +1847,7 @@ const TRADUCCIONES = {
     letraContrasteDet: "Darker text and stronger borders",
     alcTitulo: "Will I make it to the end of the month?",
     alcPorDia: "You can spend about {x} per day",
+    alcHoy: "Today you can spend up to {x}",
     alcFalta: "It won't be enough: you're short {x}",
     alcDetalle: "Today you have {t} in your accounts and need to pay {d} by the end of the month. {n} days left (counting today).",
     alcDetalle1: "Today you have {t} in your accounts and need to pay {d} by the end of the month. 1 day left (today).",
@@ -4523,14 +4526,15 @@ function renderAlcanza() {
   const ultimo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
   const finISO = ultimo.getFullYear() + "-" + String(ultimo.getMonth() + 1).padStart(2, "0") + "-" + String(ultimo.getDate()).padStart(2, "0");
   const dias = ultimo.getDate() - hoy.getDate() + 1;
-  const debo = sitSuma(sitDeudas().filter((m) => m.fecha_pago <= finISO));
+  // Lo pendiente sin fecha de pago se cuenta como a pagar (por precaución); los cobros sin fecha no se cuentan.
+  const debo = sitSuma(sitDeudas().filter((m) => !m.fecha_pago || m.fecha_pago <= finISO));
   const cobrar = sitSuma(sitCobros().filter((m) => m.fecha_pago <= finISO));
   // Lo que tengo − lo que falta pagar este mes + lo que falta cobrar este mes.
   const libre = tengoCalculo.total - debo + cobrar;
   const porDia = libre / dias;
   const ok = libre > 0 && Math.floor(porDia) > 0;
   // Si no hay margen, no se muestra un monto por día: solo un aviso claro.
-  const frase = ok ? t("alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia))) : t("alcAviso");
+  const frase = ok ? t(dias === 1 ? "alcHoy" : "alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia))) : t("alcAviso");
   const det = t(dias === 1 ? "alcDetalle1" : "alcDetalle").replace("{t}", formatoMonto(tengoCalculo.total)).replace("{d}", formatoMonto(debo)).replace("{n}", dias);
   const falta = !ok && libre < 0 ? `<div class="alc-det">${escapeHTML(t("alcFalta").replace("{x}", formatoMonto(Math.ceil(-libre))))}</div>` : "";
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("alcTitulo"))}</div>
