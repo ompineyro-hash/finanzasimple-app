@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Ingasto — Tus gastos e ingresos, claros y simples</title>
+<meta name="description" content="Ingasto: anotá lo que gastás en segundos, mirá cuánto te queda a fin de mes y seguí tus cuotas. 25 días gratis, sin tarjeta.">
+<link rel="stylesheet" href="css/fuentes.css">
+<style>
+:root{--bg:#0E1513;--card:#16201D;--borde:#22302B;--texto:#EEF3F0;--suave:#A9B9B3;--verde:#6FD3B4;--amarillo:#F2C230;--amarillo-t:#1A1606;--marca-a:#24705C;--marca-b:#163F35;--ingreso:#8EE3C6;--gasto:#FFB09A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--texto);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;font-variant-numeric:tabular-nums}
+a{color:inherit}
+svg.i{width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.legal-top{background:#121A17;border-bottom:1px solid var(--borde);font-size:15px;text-align:center;padding:8px 20px}
+.legal-top a{color:var(--verde);margin:0 10px}
+header{position:sticky;top:0;z-index:10;background:rgba(14,21,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--borde)}
+.idiomas{display:flex;gap:2px;margin-right:6px}
+.idiomas a{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 8px;border-radius:10px;color:var(--suave);text-decoration:none;font-size:15px;font-weight:600}
+.idiomas a .f{font-size:20px;line-height:1}
+.idiomas a[aria-current]{background:#16201D;color:var(--texto)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--verde);text-decoration:none}
+.logo span{width:36px;height:36px;border-radius:11px;background:var(--marca-a);display:grid;place-items:center;color:#F3EBDD;font-size:20px}
+nav{display:flex;align-items:center;gap:18px}
+nav a{text-decoration:none;color:var(--suave);font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:800;font-size:18px;text-decoration:none;border:1.5px solid transparent;cursor:pointer}
+.btn-amarillo{background:var(--amarillo);color:var(--amarillo-t)}
+.btn-borde{border-color:#2F5A4D;color:var(--verde);background:transparent}
+.btn-chico{min-height:44px;font-size:16px;padding:0 18px;border-color:#2F5A4D;color:var(--texto)}
+.hero{padding:44px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.pill{display:inline-block;background:#163A30;color:var(--verde);font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px;margin-bottom:18px}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.08;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--verde)}
+.lead{color:var(--suave);font-size:19px;margin:18px 0 26px;max-width:520px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.nota{color:var(--suave);font-size:16px;margin-top:16px}
+.tel{max-width:300px;margin:0 auto;background:#0B1110;border:2px solid var(--borde);border-radius:34px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.tel small{display:block;text-align:center;color:var(--suave);font-size:14px;margin-bottom:10px}
+.res{background:linear-gradient(135deg,var(--marca-a),var(--marca-b));border-radius:18px;padding:14px 16px}
+.res span{font-size:14px;opacity:.9}.res b{display:block;font-size:30px;line-height:1.15}
+.res .barra{height:7px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:10px;overflow:hidden}.res .barra i{display:block;height:100%;width:72%;background:var(--amarillo)}
+.mov{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--borde);border-radius:14px;padding:10px 12px;margin-top:9px;font-size:16px}
+.mov .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+.mov b{font-weight:700;flex:1;min-width:0}.mov .g,.mov .in{white-space:nowrap}.mov .g{color:var(--gasto);font-weight:700}.mov .in{color:var(--ingreso);font-weight:700}
+section{padding:56px 0;border-top:1px solid var(--borde)}
+h2{font-size:clamp(28px,4.5vw,38px);text-align:center;letter-spacing:-.01em;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:18px;padding:22px}
+.card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;margin-bottom:14px}
+.card h3{font-size:20px;margin-bottom:6px}.card p{color:var(--suave);font-size:16.5px}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.paso b.n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--amarillo);color:var(--amarillo-t);font-size:18px;margin-bottom:12px}
+.paso h3{font-size:20px;margin-bottom:4px}.paso p{color:var(--suave);font-size:16.5px}
+.datos{background:linear-gradient(135deg,#1F5B4A,#143A31);border-radius:22px;padding:30px;display:grid;grid-template-columns:1fr 1.4fr;gap:22px;align-items:center}
+.datos .tit{display:flex;flex-direction:column;gap:12px}
+.datos .tit svg{font-size:40px;color:var(--ingreso)}
+.datos h2{text-align:left;margin:0;font-size:clamp(26px,4vw,32px)}
+.datos ul{list-style:none;display:grid;gap:14px}
+.datos li{display:flex;gap:12px;font-size:17.5px}.datos li svg{color:var(--amarillo);font-size:22px;margin-top:2px}
+.datos li b{display:block}
+.plan{max-width:420px;margin:0 auto;background:var(--card);border:2px solid #3E8F77;border-radius:24px;padding:28px}
+.plan .pill{margin-bottom:10px}
+.precio{font-size:52px;font-weight:800;line-height:1.1}.precio small{font-size:18px;color:var(--suave);font-weight:500}
+.plan ul{list-style:none;margin:18px 0 22px;display:grid;gap:10px}
+.plan li{display:flex;align-items:center;gap:10px}.plan li svg{color:var(--verde);font-size:20px}
+.plan .btn{width:100%}
+.plan p{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--suave);font-size:15.5px;margin-top:14px}
+details{background:var(--card);border:1px solid var(--borde);border-radius:14px;margin:0 auto 10px;max-width:720px}
+summary{cursor:pointer;padding:18px 20px;font-weight:700;font-size:18px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary svg{color:var(--verde);font-size:22px;transition:transform .2s}
+details[open] summary svg{transform:rotate(45deg)}
+details p{padding:0 20px 18px;color:var(--suave);font-size:17px}
+.contacto{text-align:center;margin-top:24px;color:var(--suave)}
+.contacto a{color:var(--verde);font-weight:700}
+footer{border-top:1px solid var(--borde);padding:26px 0;color:var(--suave);font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer nav{flex-wrap:wrap;gap:8px 20px}footer a{color:var(--texto)}
+footer .aviso{flex-basis:100%;margin:6px 0 0;font-size:15px;line-height:1.5;max-width:70ch}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.datos{grid-template-columns:1fr}nav .ocultar{display:none}header .wrap{gap:6px}.idiomas{margin-right:0}.idiomas a{padding:0 5px;gap:3px;font-size:14px}.idiomas a .f{font-size:17px}.btn-chico{padding-left:12px;padding-right:12px}}
+@media(max-width:420px){.logo-t{display:none}}
+/* Modo claro: sigue el modo del teléfono o de la compu (igual que la app) */
+@media (prefers-color-scheme:light){
+:root{--bg:#F5F7F6;--card:#FFFFFF;--borde:#DCE5E1;--texto:#12201C;--suave:#4F605A;--verde:#1F6E58;--ingreso:#157A52;--gasto:#B3361F}
+.legal-top{background:#EAF0ED}
+header{background:rgba(245,247,246,.94)}
+.idiomas a[aria-current]{background:#FFFFFF;box-shadow:0 1px 4px rgba(18,32,28,.12)}
+.pill{background:#DDF0E7;color:#175846}
+.btn-borde{border-color:#8FB8A8;color:#175846}
+.btn-chico{border-color:#8FB8A8}
+.card .ic{background:#E4F2EB !important;color:#1F6E58 !important}
+.card{box-shadow:0 2px 10px rgba(18,32,28,.06)}
+.datos{--texto:#EEF3F0;--suave:#CFE3DA;--ingreso:#8EE3C6;color:#EEF3F0}
+.plan{border-color:#5FAE95}
+.precio small{color:#4F605A}
+.plan li svg{color:#1F6E58}
+summary svg{color:#1F6E58}
+.contacto a{color:#175846}
+.res .barra{background:rgba(255,255,255,.28)}
+.tel{--card:#16201D;--borde:#22302B;--texto:#EEF3F0;--suave:#A9B9B3;--ingreso:#8EE3C6;--gasto:#FFB09A;color:#EEF3F0}
+}
+.mov{gap:6px;padding:10px 9px}.mov .ico{width:30px;height:30px}.mov b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.precio{font-size:clamp(40px,12vw,52px)}.precio small{white-space:nowrap}.btn{text-align:center;line-height:1.25;padding-top:8px;padding-bottom:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary svg{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-flecha" viewBox="0 0 24 24"><path d="M12 3v18M7 7.5L12 3l5 4.5M7 16.5L12 21l5-4.5"/></symbol>
+<symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.5M9 20h.01M18 20h.01"/></symbol>
+<symbol id="i-maletin" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+<symbol id="i-nafta" viewBox="0 0 24 24"><path d="M4 20V5h10v15M3 20h12M14 9h3l2 2v6a1.5 1.5 0 0 1-3 0v-3h-2M7 8h4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-tarjeta" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></symbol>
+<symbol id="i-repetir" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+<symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-flechas" viewBox="0 0 24 24"><path d="M7 4v13M3 13l4 4 4-4M17 20V7M13 11l4-4 4 4"/></symbol>
+<symbol id="i-aparatos" viewBox="0 0 24 24"><path d="M3 5h13v9H3zM7 18h5M18 9h3v11h-3z"/></symbol>
+<symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-tilde" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-candado" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs>
+</svg>
+
+<div class="legal-top"><a href="solicitud.html?tipo=arrepentimiento">Botón de Arrepentimiento</a>·<a href="solicitud.html?tipo=baja">Botón de Baja</a></div>
+
+<header><div class="wrap">
+<a class="logo" href="#"><span><svg class="i"><use href="#i-flecha"/></svg></span><b class="logo-t">Ingasto</b></a>
+<nav><div class="idiomas" aria-label="Idioma"><a href="?lang=es" hreflang="es" aria-current="true" title="Español"><span class="f" aria-hidden="true">🇦🇷</span>ES</a><a href="?lang=pt" hreflang="pt" title="Português"><span class="f" aria-hidden="true">🇧🇷</span>PT</a><a href="?lang=en" hreflang="en" title="English"><span class="f" aria-hidden="true">🇺🇸</span>EN</a></div><a class="ocultar" href="#como">Cómo funciona</a><a class="ocultar" href="#precio">Precio</a><a class="btn btn-chico" href="antesala.html">Entrar</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+<div>
+<span class="pill">Probalo 25 días gratis</span>
+<h1>Sabé en qué se te va la plata, <em>sin planillas.</em></h1>
+<p class="lead">Anotá lo que gastás en segundos, mirá cuánto te queda a fin de mes y seguí tus cuotas sin cuentas a mano.</p>
+<div class="cta"><a class="btn btn-amarillo" href="antesala.html">Empezar gratis</a><a class="btn btn-borde" href="#como">Ver cómo funciona</a></div>
+<p class="nota">Sin tarjeta para empezar. Funciona en celular, notebook y PC.</p>
+</div>
+<div class="tel" aria-hidden="true">
+<small>Noviembre 2026</small>
+<div class="res"><span>Resultado del mes</span><b>$ 206.086</b><div class="barra"><i></i></div></div>
+<div class="mov"><span class="ico" style="background:#33230F;color:#FFB36B"><svg class="i"><use href="#i-carrito"/></svg></span><b>Supermercado</b><span class="g">− $ 32.450</span></div>
+<div class="mov"><span class="ico" style="background:#251C38;color:#C3A8FF"><svg class="i"><use href="#i-maletin"/></svg></span><b>Honorarios</b><span class="in">+ $ 400.000</span></div>
+<div class="mov"><span class="ico" style="background:#3A221B;color:#FF9A7E"><svg class="i"><use href="#i-nafta"/></svg></span><b>Combustible</b><span class="g">− $ 28.900</span></div>
+</div>
+</div></div>
+
+<section id="como"><div class="wrap">
+<h2>Todo lo que necesitás para ordenar tu plata</h2>
+<div class="grid">
+<div class="card"><div class="ic" style="background:#2E2612;color:#F2C230"><svg class="i"><use href="#i-mic"/></svg></div><h3>Decilo todo junto</h3><p>"Gasté 32 mil en el súper con la Visa, en 3 cuotas": Ingasto lo anota solo. También podés escribirlo o sacarle una foto al comprobante.</p></div>
+<div class="card"><div class="ic" style="background:#16283A;color:#7DB8FF"><svg class="i"><use href="#i-tarjeta"/></svg></div><h3>Tus cuotas, mes a mes</h3><p>Anotás la compra una vez y Ingasto te muestra cuánto pagás de cada cuota en los meses que vienen.</p></div>
+<div class="card"><div class="ic" style="background:#3A221B;color:#FF9A7E"><svg class="i"><use href="#i-repetir"/></svg></div><h3>Gastos fijos sin olvidos</h3><p>Alquiler, servicios, suscripciones: cargalos una vez y quedan anotados todos los meses.</p></div>
+<div class="card"><div class="ic" style="background:#173A31;color:#8EE3C6"><svg class="i"><use href="#i-grafico"/></svg></div><h3>Mirá a dónde va tu plata</h3><p>Gráficos simples por categoría y por mes, y un presupuesto 50/30/20 que podés ajustar.</p></div>
+<div class="card"><div class="ic" style="background:#271F3D;color:#C3A8FF"><svg class="i"><use href="#i-flechas"/></svg></div><h3>Importá y exportá</h3><p>Traé tus movimientos de Mercado Pago y descargá todos tus datos cuando quieras.</p></div>
+<div class="card"><div class="ic" style="background:#1E2A26;color:#C7D3CE"><svg class="i"><use href="#i-aparatos"/></svg></div><h3>En todos tus aparatos</h3><p>Usala en el celular, la notebook o la PC: tus datos se sincronizan solos.</p></div>
+</div></div></section>
+
+<section><div class="wrap">
+<h2>Empezás en 3 pasos</h2>
+<div class="pasos">
+<div class="paso"><b class="n">1</b><h3>Creá tu cuenta</h3><p>Solo con tu email. En un minuto estás adentro.</p></div>
+<div class="paso"><b class="n">2</b><h3>Contanos dónde tenés tu plata</h3><p>Efectivo, Mercado Pago, banco o tarjeta: elegís con un toque.</p></div>
+<div class="paso"><b class="n">3</b><h3>Cargá tu primer gasto</h3><p>Y desde ese momento ves tu mes con claridad.</p></div>
+</div></div></section>
+
+<section><div class="wrap">
+<div class="datos">
+<div class="tit"><svg class="i"><use href="#i-escudo"/></svg><h2>Tus datos son tuyos</h2></div>
+<ul>
+<li><svg class="i"><use href="#i-tilde"/></svg><span><b>Sin conexión con bancos</b>No te pedimos claves, tokens ni acceso a tus cuentas bancarias o tarjetas.</span></li>
+<li><svg class="i"><use href="#i-tilde"/></svg><span><b>Una cuenta para cada persona</b>Entrás con tu propio mail y tu clave.</span></li>
+<li><svg class="i"><use href="#i-tilde"/></svg><span><b>Siempre en tus manos</b>Podés exportar tus datos o borrar tu cuenta cuando quieras.</span></li>
+</ul>
+</div></div></section>
+
+<section id="precio"><div class="wrap">
+<h2>Un solo plan, todo incluido</h2>
+<div class="plan">
+<span class="pill">25 días gratis</span>
+<div class="precio">$ 4.000 <small>por mes</small></div>
+<ul>
+<li><svg class="i"><use href="#i-tilde"/></svg>Movimientos ilimitados</li>
+<li><svg class="i"><use href="#i-tilde"/></svg>Cuotas y gastos fijos</li>
+<li><svg class="i"><use href="#i-tilde"/></svg>Gráficos y presupuesto</li>
+<li><svg class="i"><use href="#i-tilde"/></svg>Importar y exportar</li>
+<li><svg class="i"><use href="#i-tilde"/></svg>Celular, notebook y PC</li>
+</ul>
+<a class="btn btn-amarillo" href="antesala.html">Empezar mis 25 días gratis</a>
+<p><svg class="i"><use href="#i-candado"/></svg>Pago seguro con Mercado Pago. Das de baja cuando quieras.</p>
+</div></div></section>
+
+<section><div class="wrap">
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Tengo que poner la tarjeta para probarlo?<svg class="i"><use href="#i-mas"/></svg></summary><p>No. Probás Ingasto 25 días sin cargar ninguna tarjeta. Si te gusta, seguís con la suscripción mensual de $ 4.000, que se paga con Mercado Pago.</p></details>
+<details><summary>¿Qué pasa cuando terminan los 25 días?<svg class="i"><use href="#i-mas"/></svg></summary><p>Podés ver cuántos días te quedan de prueba en Ajustes. Si querés seguir, activás el plan mensual. Si no, no pagás nada.</p></details>
+<details><summary>¿Cómo pago?<svg class="i"><use href="#i-mas"/></svg></summary><p>Con Mercado Pago, desde la app, cuando termina la prueba.</p></details>
+<details><summary>¿Cómo la instalo en el celular?<svg class="i"><use href="#i-mas"/></svg></summary><p>Entrá a ingasto.com desde el navegador del celular y elegí "Agregar a la pantalla de inicio". Queda con su ícono, como cualquier app.</p></details>
+<details><summary>¿Es seguro?<svg class="i"><use href="#i-mas"/></svg></summary><p>Cada persona entra con su propia cuenta y ve solamente lo suyo dentro de la app. Ingasto no se conecta a tu banco ni te pide claves bancarias, y los pagos los procesa Mercado Pago. Podés leer cómo cuidamos tu información en la Política de Privacidad.</p></details>
+<details><summary>¿Sirve si no sé nada de finanzas?<svg class="i"><use href="#i-mas"/></svg></summary><p>Sí. Solo anotás lo que gastás y lo que cobrás, y Ingasto te muestra cuánto te queda. Podés cargar hablando, sin escribir. Ingasto te ayuda a ordenar tus números, pero no da asesoramiento financiero: las decisiones son siempre tuyas.</p></details>
+<details><summary>¿Puedo cancelar cuando quiera?<svg class="i"><use href="#i-mas"/></svg></summary><p>Sí. Desde el Botón de Baja, que está arriba y al pie de esta página y en Ajustes dentro de la app. Seguís usando Ingasto hasta el fin del mes que ya pagaste. Si te arrepentís de la compra, tenés el Botón de Arrepentimiento durante los 10 días corridos que marca la ley.</p></details>
+<p class="contacto">¿Otra duda? Escribinos a <a href="mailto:ingastosoporte@gmail.com">ingastosoporte@gmail.com</a></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<span>© 2026 Ingasto</span>
+<nav><a href="solicitud.html?tipo=baja">Botón de Baja</a><a href="solicitud.html?tipo=arrepentimiento">Botón de Arrepentimiento</a><a href="terminos.html">Términos de Uso</a><a href="privacidad.html">Política de Privacidad</a></nav>
+<p class="aviso">Ingasto es una herramienta para registrar y organizar tus ingresos y gastos. No brinda asesoramiento financiero, contable ni legal. Cada usuario es responsable de la información que registra y de las decisiones que toma a partir de ella.</p>
+</div></footer>
+</body>
+</html>

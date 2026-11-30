@@ -153,3 +153,8 @@ No: conexión con bancos.
 - v176 (28/11): "Modo oscuro" pasa a llamarse "Apariencia" (clave `tituloTema`).
 - v177 (28/11): Análisis → Categorías: selector Dona · Barras · Lista (`#segmentadoVistaCat`, se guarda en `localStorage fs_vista_cat`) y aviso amarillo si ≥20% de los gastos está "Sin clasificar" (botón lleva a Movimientos con Clasificar activado). Idea siguiente: filtrar Análisis por cuenta o categoría, y más períodos (últimos 3 meses, desde–hasta).
 - v178 (28/11): ARREGLO. `sw.js` había quedado VACÍO desde la v166 (error al subir la versión con un script: nunca abrir el archivo en modo escritura antes de leerlo). Restaurado desde la v165. Antes de publicar, comprobar que `sw.js` no esté vacío y que `grep CACHE_NAME sw.js` muestre la versión nueva.
+
+## Novedades 30/11/2026 (sw.js v190)
+- v186–v190: "¿Me alcanza?" (último día: "Hoy podés gastar hasta"; pendientes sin fecha cuentan como a pagar), color fijo por categoría (`coloresDeCategorias()`), Pendientes en 2 renglones, guía "¡Bien hecho!" con flechas, Ajustes con valor debajo del nombre (probar SIEMPRE con letra Grande/Muy grande), PC: cabecera al ancho del contenido y flechas del mes a los dos lados.
+- `venta.html` publicada (30/11): Inter propia (`css/fuentes.css`), sigue el modo claro/oscuro del teléfono (`prefers-color-scheme`). Frases ajustadas para no prometer de más (sin "no pagás nada", sin "te avisamos"). La entrada de la app sigue pasando por `antesala.html` hasta que Edu decida el cambio. Faltan: banderas PT/EN (la página está solo en español) y nombre/CUIT en Términos.
+- Pendiente: Edu revisa en su cuenta de pruebas por qué le aparecieron movimientos en dólares (Ajustes → Cuentas / Moneda); la pantalla de moneda del primer inicio viene marcada según el idioma (en→USD).
