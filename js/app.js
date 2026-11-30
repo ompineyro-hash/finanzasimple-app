@@ -486,8 +486,12 @@ const TRADUCCIONES = {
     fraTitulo: "Tu mes, contado",
     fraIni: "Hola {n}, te cuento cómo te fue en {mes}.",
     fraIniSin: "Te cuento cómo te fue en {mes}.",
-    fraConIng: "{ini} Entraron {i} y gastaste {g}, o sea el {p}% de lo que ingresó. Lo que más pesó fue {c}, con {x}.",
-    fraSinIng: "{ini} Gastaste {g}. Lo que más pesó fue {c}, con {x}.",
+    fraConIng: "{ini} Entraron {i} y gastaste {g}, o sea {pp}. {fin}",
+    fraSinIng: "{ini} Gastaste {g}. {fin}",
+    fraPct: "el {p}% de lo que ingresó",
+    fraDoble: "más del doble de lo que ingresó",
+    fraTop: "Lo que más pesó fue {c}, con {x}.",
+    fraCasiSin: "Casi todo está sin clasificar, así que todavía no te puedo decir en qué se fue la plata. Clasificá tus gastos y te lo cuento mejor.",
     fraEscuchar: "Escuchar mi mes",
     fraDetener: "Detener",
     fraNoVoz: "Tu celular no puede leer en voz alta.",
@@ -1187,8 +1191,12 @@ const TRADUCCIONES = {
     fraTitulo: "Seu mês, contado",
     fraIni: "Oi {n}, vou te contar como foi {mes}.",
     fraIniSin: "Vou te contar como foi {mes}.",
-    fraConIng: "{ini} Entraram {i} e você gastou {g}, ou seja, {p}% do que entrou. O que mais pesou foi {c}, com {x}.",
-    fraSinIng: "{ini} Você gastou {g}. O que mais pesou foi {c}, com {x}.",
+    fraConIng: "{ini} Entraram {i} e você gastou {g}, ou seja, {pp}. {fin}",
+    fraSinIng: "{ini} Você gastou {g}. {fin}",
+    fraPct: "{p}% do que entrou",
+    fraDoble: "mais do dobro do que entrou",
+    fraTop: "O que mais pesou foi {c}, com {x}.",
+    fraCasiSin: "Quase tudo está sem classificar, então ainda não consigo dizer em que o dinheiro foi. Classifique seus gastos e eu te conto melhor.",
     fraEscuchar: "Ouvir meu mês",
     fraDetener: "Parar",
     fraNoVoz: "Seu celular não consegue ler em voz alta.",
@@ -1904,8 +1912,12 @@ const TRADUCCIONES = {
     fraTitulo: "Your month, told simply",
     fraIni: "Hi {n}, here's how {mes} went.",
     fraIniSin: "Here's how {mes} went.",
-    fraConIng: "{ini} You received {i} and spent {g}, which is {p}% of what came in. The biggest item was {c}, with {x}.",
-    fraSinIng: "{ini} You spent {g}. The biggest item was {c}, with {x}.",
+    fraConIng: "{ini} You received {i} and spent {g}, which is {pp}. {fin}",
+    fraSinIng: "{ini} You spent {g}. {fin}",
+    fraPct: "{p}% of what came in",
+    fraDoble: "more than double what came in",
+    fraTop: "The biggest item was {c}, with {x}.",
+    fraCasiSin: "Almost everything is uncategorized, so I can't yet tell you where the money went. Categorize your spending and I'll tell you better.",
     fraEscuchar: "Listen to my month",
     fraDetener: "Stop",
     fraNoVoz: "Your phone can't read aloud.",
@@ -4608,12 +4620,19 @@ function renderFrase() {
   if (!gas.length || totG <= 0) return;
   const porCat = {};
   gas.forEach((m) => { porCat[m.categoria] = (porCat[m.categoria] || 0) + montoBase(m); });
-  const [cat, monto] = Object.entries(porCat).sort((a, b) => b[1] - a[1])[0];
+  const esSinC = (c) => /sin clasificar|sem classific|unclassified|uncategori/.test(normalizarTexto(c));
+  const sinC = Object.entries(porCat).filter(([c]) => esSinC(c)).reduce((a, [, v]) => a + v, 0);
+  const conCat = Object.entries(porCat).filter(([c]) => !esSinC(c)).sort((a, b) => b[1] - a[1]);
+  const casiSin = sinC / totG >= 0.5 || !conCat.length;
+  const [cat, monto] = conCat[0] || ["", 0];
+  const pct = Math.round((totG / (ing || 1)) * 100);
   const mes = idiomaActual === "en" ? nombreMes(fechaVista) : nombreMes(fechaVista).toLowerCase();
   const nom = nombreUsuario();
   const ini = (nom ? t("fraIni").replace("{n}", nom) : t("fraIniSin")).replace("{mes}", mes);
   const frase = (ing > 0 ? t("fraConIng") : t("fraSinIng"))
-    .replace("{ini}", ini).replace("{i}", formatoMonto(ing)).replace("{g}", formatoMonto(totG))
+    .replace("{ini}", ini)
+    .replace("{pp}", pct >= 200 ? t("fraDoble") : t("fraPct").replace("{p}", pct))
+    .replace("{fin}", casiSin ? t("fraCasiSin") : t("fraTop")).replace("{i}", formatoMonto(ing)).replace("{g}", formatoMonto(totG))
     .replace("{p}", Math.round((totG / (ing || 1)) * 100)).replace("{c}", cat).replace("{x}", formatoMonto(monto));
   fraseHablada = frase;
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("fraTitulo"))}</div>
