@@ -4459,6 +4459,27 @@ function textoParaVoz(txt) {
     .replace(/%/g, idiomaActual === "en" ? " percent" : " por ciento");
 }
 function detenerLectura() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} const b = $("btnEscucharMes"); if (b) { botonAcceso(b, "altavoz", t("fraEscuchar")); b.dataset.hablando = ""; } }
+// Entre las voces del aparato, la que suena más natural: las "naturales/neuronales/Google" ganan a las robóticas.
+function elegirMejorVoz(lang) {
+  const voces = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+  const idioma = lang.slice(0, 2).toLowerCase();
+  const latam = /^es-(ar|us|mx|419|co|cl|uy|pe|ve)/i;
+  const puntaje = (x) => {
+    const l = (x.lang || "").replace("_", "-");
+    if (!l.toLowerCase().startsWith(idioma)) return -1;
+    let p = 0;
+    if (l.toLowerCase() === lang.toLowerCase()) p += 50;
+    else if (idioma === "es" && latam.test(l)) p += 35;
+    if (/natural|neural|online|enhanced|premium|wavenet|studio|multilingual/i.test(x.name)) p += 40;
+    if (/google/i.test(x.name)) p += 15;
+    if (/compact|espeak|robot/i.test(x.name)) p -= 30;
+    if (x.localService === false) p += 5;
+    return p;
+  };
+  let mejor = null, pm = -1;
+  voces.forEach((x) => { const p = puntaje(x); if (p > pm) { pm = p; mejor = x; } });
+  return mejor;
+}
 function leerFrase() {
   const b = $("btnEscucharMes");
   if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { mostrarToast(t("fraNoVoz")); return; }
@@ -4466,9 +4487,8 @@ function leerFrase() {
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(textoParaVoz(fraseHablada));
   const lang = { es: "es-AR", pt: "pt-BR", en: "en-US" }[idiomaActual] || "es-AR";
-  u.lang = lang; u.rate = 0.9;
-  const voces = window.speechSynthesis.getVoices();
-  const v = voces.find((x) => x.lang === lang) || voces.find((x) => x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+  u.lang = lang; u.rate = 1; u.pitch = 1.05;
+  const v = elegirMejorVoz(lang);
   if (v) u.voice = v;
   u.onend = u.onerror = detenerLectura;
   if (b) { botonAcceso(b, "detener", t("fraDetener")); b.dataset.hablando = "1"; }
