@@ -898,3 +898,6 @@ html[data-tema="oscuro"] .config-cuenta-plan.plan-prueba{background:#ffd24a;colo
 .cat-fila{font-size:calc(16px * var(--letra,1));}
 .cat-monto{font-weight:700;}
 .cat-monto small{font-weight:600;}
+
+/* v188 Lista de categorías: el porcentaje con el mismo color que el monto (blanco en oscuro) */
+.cat-monto small{color:var(--texto);}
