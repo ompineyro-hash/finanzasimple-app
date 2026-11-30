@@ -4510,13 +4510,25 @@ pintarSelectorVistaCat();
 
 // "Tu mes en una frase" + botón "Escuchar mi mes" (lee la frase en voz alta con la voz del propio celular).
 let fraseHablada = "";
+// "27.000,00" lo leen mal algunas voces (como 27): se pasa a un número limpio, sin puntos de miles ("27000"); los centavos, con palabras.
+function numeroParaVoz(n) {
+  const en = idiomaActual === "en";
+  const limpio = en ? n.replace(/,/g, "") : n.replace(/\./g, "").replace(",", ".");
+  const num = parseFloat(limpio);
+  if (!isFinite(num)) return [n, ""];
+  const ent = Math.floor(num + 1e-9), cent = Math.round((num - ent) * 100);
+  if (!cent) return [String(ent), ""];
+  const y = { es: " con ", pt: " e ", en: " and " }[idiomaActual] || " con ";
+  const cw = { es: " centavos", pt: " centavos", en: " cents" }[idiomaActual] || " centavos";
+  return [String(ent), y + cent + cw];
+}
 function textoParaVoz(txt) {
   // El "$" lo leería el navegador como "dólares": se dice la moneda con palabras.
   const palabra = { es: { ARS: "pesos", UYU: "pesos uruguayos", USD: "dólares", BRL: "reales", EUR: "euros" }, pt: { ARS: "pesos", UYU: "pesos uruguaios", USD: "dólares", BRL: "reais", EUR: "euros" }, en: { ARS: "pesos", UYU: "Uruguayan pesos", USD: "dollars", BRL: "reais", EUR: "euros" } }[idiomaActual] || {};
   const porSimbolo = { "US$": "USD", "R$": "BRL", "$U": "UYU", "€": "EUR", "$": "ARS" };
   const menos = idiomaActual === "en" ? "minus " : "menos ";
   return txt
-    .replace(/(\u2212|-)?(ARS|USD|BRL|EUR|UYU|US\$|R\$|\$U|€|\$)[\s\u00A0]?(\d[\d.,]*\d|\d)/g, (m, neg, c, n) => (neg ? menos : "") + n + " " + (palabra[porSimbolo[c] || c] || c))
+    .replace(/(\u2212|-)?(ARS|USD|BRL|EUR|UYU|US\$|R\$|\$U|€|\$)[\s\u00A0]?(\d[\d.,]*\d|\d)/g, (m, neg, c, n) => { const [e, cs] = numeroParaVoz(n); return (neg ? menos : "") + e + " " + (palabra[porSimbolo[c] || c] || c) + cs; })
     .replace(/%/g, idiomaActual === "en" ? " percent" : " por ciento");
 }
 function detenerLectura() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} const b = $("btnEscucharMes"); if (b) { botonAcceso(b, "altavoz", t("fraEscuchar")); b.dataset.hablando = ""; } }
