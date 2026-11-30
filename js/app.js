@@ -448,6 +448,12 @@ const TRADUCCIONES = {
     rapElegiCategoria: "Tocá una categoría antes de guardar.",
     tituloLetra: "Tamaño de letra",
     tituloVoz: "Voz",
+    tituloNombre: "Mi nombre",
+    nombreAyuda: "Cómo querés que te llame la app.",
+    nombrePlaceholder: "Tu nombre",
+    nombreGuardado: "Nombre guardado",
+    nombreError: "No se pudo guardar. Probá de nuevo.",
+    nombreVacio: "Sin nombre",
     vozAyuda: "Es la voz que lee \"Tu mes en una frase\". Cada aparato tiene sus propias voces. Tocá una para escucharla y elegirla.",
     vozAuto: "Automática",
     vozAutoDet: "La más natural de tu aparato",
@@ -1141,6 +1147,12 @@ const TRADUCCIONES = {
     rapElegiCategoria: "Toque em uma categoria antes de salvar.",
     tituloLetra: "Tamanho da letra",
     tituloVoz: "Voz",
+    tituloNombre: "Meu nome",
+    nombreAyuda: "Como você quer que o app te chame.",
+    nombrePlaceholder: "Seu nome",
+    nombreGuardado: "Nome salvo",
+    nombreError: "Não foi possível salvar. Tente de novo.",
+    nombreVacio: "Sem nome",
     vozAyuda: "É a voz que lê \"Seu mês em uma frase\". Cada aparelho tem suas próprias vozes. Toque em uma para ouvir e escolher.",
     vozAuto: "Automática",
     vozAutoDet: "A mais natural do seu aparelho",
@@ -1850,6 +1862,12 @@ const TRADUCCIONES = {
     rapElegiCategoria: "Tap a category before saving.",
     tituloLetra: "Text size",
     tituloVoz: "Voice",
+    tituloNombre: "My name",
+    nombreAyuda: "What you want the app to call you.",
+    nombrePlaceholder: "Your name",
+    nombreGuardado: "Name saved",
+    nombreError: "Could not save. Try again.",
+    nombreVacio: "No name",
     vozAyuda: "This is the voice that reads \"Your month in one sentence\". Each device has its own voices. Tap one to hear it and choose it.",
     vozAuto: "Automatic",
     vozAutoDet: "The most natural one on your device",
@@ -3067,14 +3085,19 @@ function pintarValoresAjustes() {
   const tema = { auto: "temaAuto", claro: "temaClaro", oscuro: "temaOscuro" }[temaGuardado()] || "temaAuto";
   const letra = { normal: "letraNormal", grande: "letraGrande", muy: "letraMuy" }[letraGuardada()] || "letraNormal";
   const vg = vozGuardada();
+  const vNombre = nombreUsuario() || t("nombreVacio");
   const vObj = vg ? ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).find((x) => vozId(x) === vg) : null;
-  const v = { voz: vObj ? nombreVozCorto(vObj) : t("vozAuto"), idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
+  const v = { nombre: vNombre, voz: vObj ? nombreVozCorto(vObj) : t("vozAuto"), idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
   document.querySelectorAll("[data-valor]").forEach((el) => { el.textContent = v[el.dataset.valor] || ""; });
+}
+function nombreUsuario() {
+  const n = usuario && usuario.user_metadata && usuario.user_metadata.nombre;
+  return n ? String(n).trim() : "";
 }
 function pintarCuentaAjustes() {
   const m = $("configCuentaMail"), pl = $("configCuentaPlan");
   if (!m || !pl) return;
-  m.textContent = (usuario && usuario.email) || "—";
+  m.textContent = nombreUsuario() || (usuario && usuario.email) || "—";
   let txt = "";
   if (planVigente()) {
     if (perfil && perfil.plan_vence) {
@@ -4516,6 +4539,16 @@ function vocesDelIdioma() {
   return { lang, voces: voces.sort((a, b) => (a.name > b.name ? 1 : -1)) };
 }
 function nombreVozCorto(x) { return String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google "); }
+$("btnGuardarNombre") && $("btnGuardarNombre").addEventListener("click", async () => {
+  const inp = $("inputNombre");
+  const nombre = inp.value.trim().slice(0, 40);
+  const { data, error } = await sbClient.auth.updateUser({ data: { nombre } });
+  if (error) { mostrarToast(t("nombreError")); return; }
+  if (data && data.user) usuario = data.user;
+  pintarCuentaAjustes();
+  mostrarToast(t("nombreGuardado"));
+});
+document.querySelectorAll('[data-config="configPanelNombre"]').forEach((b) => b.addEventListener("click", () => { $("inputNombre").value = nombreUsuario(); }));
 function renderVocesConfig() {
   const cont = $("vozOpciones");
   if (!cont) return;

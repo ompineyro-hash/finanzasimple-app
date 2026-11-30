@@ -343,6 +343,11 @@ Al crear una cuenta aceptás nuestros
 <div class="config-grupo">
 <h3 class="config-grupo-titulo" data-i18n="ajGrpPrefer">Preferencias</h3>
 <div class="config-lista">
+<button type="button" class="config-tarjeta" data-config="configPanelNombre">
+<span class="config-tarjeta-icono" data-ico="usuario">👤</span>
+<span class="config-tarjeta-titulo" data-i18n="tituloNombre">Mi nombre</span>
+<span class="config-tarjeta-valor" data-valor="nombre"></span>
+</button>
 <button type="button" class="config-tarjeta" data-config="configPanelIdioma">
 <span class="config-tarjeta-icono" data-ico="globe">🌐</span>
 <span class="config-tarjeta-titulo" data-i18n="tituloIdioma">Idioma</span>
@@ -479,6 +484,15 @@ Al crear una cuenta aceptás nuestros
 <button type="button" class="tema-opcion" data-tema-opcion="claro"><span class="tema-opcion-ic">☀️</span><span><span data-i18n="temaClaro">Claro</span><small data-i18n="temaClaroDet">Fondo claro, como siempre</small></span></button>
 <button type="button" class="tema-opcion" data-tema-opcion="oscuro"><span class="tema-opcion-ic">🌙</span><span><span data-i18n="temaOscuro">Oscuro</span><small data-i18n="temaOscuroDet">Fondo oscuro, descansa la vista de noche</small></span></button>
 </div>
+</div>
+
+<!-- Panel: Mi nombre -->
+<div id="configPanelNombre" class="config-panel" hidden>
+<button type="button" class="config-volver" data-i18n="btnVolver">← Volver</button>
+<h2 class="titulo-seccion" data-i18n="tituloNombre">Mi nombre</h2>
+<p class="texto-ayuda" data-i18n="nombreAyuda">Cómo querés que te llame la app.</p>
+<input type="text" id="inputNombre" maxlength="40" autocomplete="given-name" data-i18n-placeholder="nombrePlaceholder" placeholder="Tu nombre">
+<button type="button" class="btn-principal" id="btnGuardarNombre" data-i18n="btnGuardar">Guardar</button>
 </div>
 
 <!-- Panel: Voz -->
