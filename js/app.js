@@ -4379,15 +4379,13 @@ function renderCategoriasAnalisis(lista, tipo) {
       <div class="vacio">${esGasto ? t("analisisSinGastos") : t("analisisSinIngresos")}</div>`;
     return;
   }
-  const colores = esGasto
-    ? ["#FF8A6B", "#7DB8FF", "#F2C230", "#4C8DF6", "#A46BF5", "#FF5D8F", "#22B8CF", "#8BC34A"]
-    : ["#1FB58F", "#22B8CF", "#4C8DF6", "#F2B731", "#A46BF5", "#FF6B4A", "#8BC34A", "#FF5D8F"];
+  const colores = coloresDeCategorias(entradas.map(([c]) => c), esGasto);
   let acumulado = 0;
   const segmentos = entradas.map(([, monto], i) => {
     const pct = (monto / total) * 100;
     const desde = acumulado;
     acumulado += pct;
-    return `${colores[i % colores.length]} ${desde}% ${acumulado}%`;
+    return `${colores[i]} ${desde}% ${acumulado}%`;
   }).join(", ");
 
   const modo = vistaCatGuardada();
@@ -4399,7 +4397,7 @@ function renderCategoriasAnalisis(lista, tipo) {
 
   const leyenda = entradas.map(([cat, monto], i) => {
     const pct = total > 0 ? (monto / total) * 100 : 0;
-    const color = colores[i % colores.length];
+    const color = colores[i];
     if (modo === "lista") {
       return `
       <div class="cat-fila">
@@ -7271,6 +7269,51 @@ const ICONOS_CATEGORIA = [
   ["otro", /\b(otro|outra|outro|other)/],
 ];
 // Cada categoría tiene siempre el mismo color (se calcula con su nombre).
+// Un color fijo por categoría: el mismo en el mes, el año, la dona, las barras, la lista, el celular y la PC.
+// Sin violeta ni verde lima (se confunden con la paleta y con los ingresos).
+const COLORES_CAT_GASTO = ["#FF8A6B", "#F2C230", "#4C8DF6", "#FF5D8F", "#22B8CF", "#C9A66B"];
+const COLORES_CAT_INGRESO = ["#1FB58F", "#4C8DF6", "#F2B731", "#22B8CF", "#FF6B4A", "#FF5D8F"];
+const COLOR_CAT_GRIS = "#94A3B8";
+const COLORES_CAT_FIJOS = [
+  [/sin clasificar|sem classific|unclassified|uncategori/, COLOR_CAT_GRIS],
+  [/combustible|nafta|gasolina|fuel/, "#FF8A6B"],
+  [/supermercado|groceries/, "#F2C230"],
+  [/transporte|transport/, "#4C8DF6"],
+  [/\bropa|roupa|cloth/, "#FF5D8F"],
+  [/restaurant|salida|going out|lazer/, "#22B8CF"],
+  [/alimento|alimentac|\bfood/, "#C9A66B"],
+];
+const COLORES_CAT_FIJOS_ING = [
+  [/sin clasificar|sem classific|unclassified|uncategori/, COLOR_CAT_GRIS],
+  [/sueldo|salario|salary/, "#1FB58F"],
+  [/honorario|\bfee/, "#4C8DF6"],
+  [/otros ingresos|outras receitas|other income/, "#22B8CF"],
+];
+function coloresDeCategorias(nombres, esGasto) {
+  const paleta = esGasto ? COLORES_CAT_GASTO : COLORES_CAT_INGRESO;
+  const fijos = esGasto ? COLORES_CAT_FIJOS : COLORES_CAT_FIJOS_ING;
+  const usados = new Set();
+  const pedidos = nombres.map((nom) => {
+    const n = normalizarTexto(nom);
+    const f = fijos.find(([re]) => re.test(n));
+    if (f) return f[1];
+    let h = 0;
+    for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 997;
+    return paleta[h % paleta.length];
+  });
+  // Los colores fijos se respetan; si otra categoría cae en un color ya usado, toma uno libre.
+  const esFijo = nombres.map((nom) => fijos.some(([re]) => re.test(normalizarTexto(nom))));
+  pedidos.forEach((c, i) => { if (esFijo[i]) usados.add(c); });
+  return pedidos.map((c, i) => {
+    if (esFijo[i]) return c;
+    if (!usados.has(c)) { usados.add(c); return c; }
+    const libre = paleta.find((x) => !usados.has(x));
+    const el = libre || c;
+    usados.add(el);
+    return el;
+  });
+}
+
 function tonoCategoria(nombre) {
   const n = String(nombre || "").toLowerCase();
   let h = 0;
