@@ -363,6 +363,11 @@ Al crear una cuenta aceptás nuestros
 <span class="config-tarjeta-titulo" data-i18n="tituloLetra">Tamaño de letra</span>
 <span class="config-tarjeta-valor" data-valor="letra"></span>
 </button>
+<button type="button" class="config-tarjeta" data-config="configPanelVoz">
+<span class="config-tarjeta-icono" data-ico="altavoz">🔊</span>
+<span class="config-tarjeta-titulo" data-i18n="tituloVoz">Voz</span>
+<span class="config-tarjeta-valor" data-valor="voz"></span>
+</button>
 </div>
 </div>
 <div class="config-grupo">
@@ -474,6 +479,14 @@ Al crear una cuenta aceptás nuestros
 <button type="button" class="tema-opcion" data-tema-opcion="claro"><span class="tema-opcion-ic">☀️</span><span><span data-i18n="temaClaro">Claro</span><small data-i18n="temaClaroDet">Fondo claro, como siempre</small></span></button>
 <button type="button" class="tema-opcion" data-tema-opcion="oscuro"><span class="tema-opcion-ic">🌙</span><span><span data-i18n="temaOscuro">Oscuro</span><small data-i18n="temaOscuroDet">Fondo oscuro, descansa la vista de noche</small></span></button>
 </div>
+</div>
+
+<!-- Panel: Voz -->
+<div id="configPanelVoz" class="config-panel" hidden>
+<button type="button" class="config-volver" data-i18n="btnVolver">← Volver</button>
+<h2 class="titulo-seccion" data-i18n="tituloVoz">Voz</h2>
+<p class="texto-ayuda" data-i18n="vozAyuda">Es la voz que lee "Tu mes en una frase". Cada aparato tiene sus propias voces. Tocá una para escucharla y elegirla.</p>
+<div id="vozOpciones" class="tema-opciones"></div>
 </div>
 
 <!-- Panel: Tamaño de letra -->

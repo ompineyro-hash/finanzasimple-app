@@ -447,6 +447,12 @@ const TRADUCCIONES = {
     rapGuardarIngreso: "Guardar ingreso",
     rapElegiCategoria: "Tocá una categoría antes de guardar.",
     tituloLetra: "Tamaño de letra",
+    tituloVoz: "Voz",
+    vozAyuda: "Es la voz que lee \"Tu mes en una frase\". Cada aparato tiene sus propias voces. Tocá una para escucharla y elegirla.",
+    vozAuto: "Automática",
+    vozAutoDet: "La más natural de tu aparato",
+    vozMuestra: "Hola, así suena mi voz.",
+    vozNinguna: "Tu aparato no tiene voces para este idioma.",
     letraVistaTit: "Así se ve",
     letraExtraTit: "Para leer mejor",
     letraEjCat: "Supermercado",
@@ -1134,6 +1140,12 @@ const TRADUCCIONES = {
     rapGuardarIngreso: "Salvar receita",
     rapElegiCategoria: "Toque em uma categoria antes de salvar.",
     tituloLetra: "Tamanho da letra",
+    tituloVoz: "Voz",
+    vozAyuda: "É a voz que lê \"Seu mês em uma frase\". Cada aparelho tem suas próprias vozes. Toque em uma para ouvir e escolher.",
+    vozAuto: "Automática",
+    vozAutoDet: "A mais natural do seu aparelho",
+    vozMuestra: "Olá, é assim que minha voz soa.",
+    vozNinguna: "Seu aparelho não tem vozes para este idioma.",
     letraVistaTit: "Assim fica",
     letraExtraTit: "Para ler melhor",
     letraEjCat: "Supermercado",
@@ -1837,6 +1849,12 @@ const TRADUCCIONES = {
     rapGuardarIngreso: "Save income",
     rapElegiCategoria: "Tap a category before saving.",
     tituloLetra: "Text size",
+    tituloVoz: "Voice",
+    vozAyuda: "This is the voice that reads \"Your month in one sentence\". Each device has its own voices. Tap one to hear it and choose it.",
+    vozAuto: "Automatic",
+    vozAutoDet: "The most natural one on your device",
+    vozMuestra: "Hi, this is how my voice sounds.",
+    vozNinguna: "Your device has no voices for this language.",
     letraVistaTit: "How it looks",
     letraExtraTit: "Easier to read",
     letraEjCat: "Supermarket",
@@ -3048,7 +3066,9 @@ function pintarValoresAjustes() {
   const nombres = { es: "Español", pt: "Português", en: "English" };
   const tema = { auto: "temaAuto", claro: "temaClaro", oscuro: "temaOscuro" }[temaGuardado()] || "temaAuto";
   const letra = { normal: "letraNormal", grande: "letraGrande", muy: "letraMuy" }[letraGuardada()] || "letraNormal";
-  const v = { idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
+  const vg = vozGuardada();
+  const vObj = vg ? ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).find((x) => vozId(x) === vg) : null;
+  const v = { voz: vObj ? nombreVozCorto(vObj) : t("vozAuto"), idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
   document.querySelectorAll("[data-valor]").forEach((el) => { el.textContent = v[el.dataset.valor] || ""; });
 }
 function pintarCuentaAjustes() {
@@ -4460,9 +4480,17 @@ function textoParaVoz(txt) {
 }
 function detenerLectura() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} const b = $("btnEscucharMes"); if (b) { botonAcceso(b, "altavoz", t("fraEscuchar")); b.dataset.hablando = ""; } }
 // Entre las voces del aparato, la que suena más natural: las "naturales/neuronales/Google" ganan a las robóticas.
+function vozGuardada() { try { return localStorage.getItem("fs_voz") || ""; } catch (e) { return ""; } }
+function vozId(x) { return x.voiceURI || (x.name + "|" + x.lang); }
 function elegirMejorVoz(lang) {
   const voces = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
   const idioma = lang.slice(0, 2).toLowerCase();
+  // Si la persona eligió una voz en Ajustes → Voz y sigue disponible, se usa esa.
+  const elegida = vozGuardada();
+  if (elegida) {
+    const v = voces.find((x) => vozId(x) === elegida && (x.lang || "").toLowerCase().startsWith(idioma));
+    if (v) return v;
+  }
   const latam = /^es-(ar|us|mx|419|co|cl|uy|pe|ve)/i;
   const puntaje = (x) => {
     const l = (x.lang || "").replace("_", "-");
@@ -4480,6 +4508,39 @@ function elegirMejorVoz(lang) {
   voces.forEach((x) => { const p = puntaje(x); if (p > pm) { pm = p; mejor = x; } });
   return mejor;
 }
+// Ajustes → Voz: lista de las voces del aparato para el idioma actual; al tocar una, suena y queda elegida.
+function vocesDelIdioma() {
+  const lang = { es: "es-AR", pt: "pt-BR", en: "en-US" }[idiomaActual] || "es-AR";
+  const idioma = lang.slice(0, 2);
+  const voces = ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).filter((x) => (x.lang || "").toLowerCase().startsWith(idioma));
+  return { lang, voces: voces.sort((a, b) => (a.name > b.name ? 1 : -1)) };
+}
+function nombreVozCorto(x) { return String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google "); }
+function renderVocesConfig() {
+  const cont = $("vozOpciones");
+  if (!cont) return;
+  const { lang, voces } = vocesDelIdioma();
+  const sel = vozGuardada();
+  const fila = (id, nombre, det) => `<button type="button" class="tema-opcion${(sel || "") === id ? " activo" : ""}" data-voz-id="${escapeHTML(id)}"><span class="tema-opcion-ic" data-ico="altavoz"></span><span><span>${escapeHTML(nombre)}</span><small>${escapeHTML(det)}</small></span></button>`;
+  cont.innerHTML = fila("", t("vozAuto"), t("vozAutoDet")) + (voces.length ? voces.map((x) => fila(vozId(x), nombreVozCorto(x), x.lang)).join("") : `<p class="texto-ayuda">${escapeHTML(t("vozNinguna"))}</p>`);
+  pintarIconosAjustes();
+  cont.querySelectorAll("[data-voz-id]").forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.vozId;
+    try { localStorage.setItem("fs_voz", id); } catch (e) {}
+    renderVocesConfig();
+    pintarValoresAjustes();
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t("vozMuestra"));
+      u.lang = lang; u.rate = 1; u.pitch = 1.05;
+      const v = elegirMejorVoz(lang);
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }));
+}
+document.querySelectorAll('[data-config="configPanelVoz"]').forEach((b) => b.addEventListener("click", renderVocesConfig));
+if (window.speechSynthesis) window.speechSynthesis.addEventListener && window.speechSynthesis.addEventListener("voiceschanged", () => { const pn = $("configPanelVoz"); if (pn && !pn.hidden) renderVocesConfig(); });
 function leerFrase() {
   const b = $("btnEscucharMes");
   if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { mostrarToast(t("fraNoVoz")); return; }
