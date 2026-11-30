@@ -454,7 +454,7 @@ const TRADUCCIONES = {
     nombreGuardado: "Nombre guardado",
     nombreError: "No se pudo guardar. Probá de nuevo.",
     nombreVacio: "Sin nombre",
-    vozAyuda: "Es la voz que lee \"Tu mes en una frase\". Cada aparato tiene sus propias voces. Tocá una para escucharla y elegirla.",
+    vozAyuda: "Es la voz que lee \"Tu mes, contado\". Cada aparato tiene sus propias voces. Tocá una para escucharla y elegirla.",
     vozAuto: "Automática",
     vozAutoDet: "La más natural de tu aparato",
     vozMuestra: "Hola, así suena mi voz.",
@@ -483,9 +483,11 @@ const TRADUCCIONES = {
     cambSubio: "Subió: {c}, {x} más.",
     cambBajo: "Bajó: {c}, {x} menos.",
     cambNota: "Se compara con lo que ya pagaste en cada mes.",
-    fraTitulo: "Tu mes en una frase",
-    fraConIng: "En {mes} ingresaron {i} y gastaste {g}: el {p}% de lo que ingresó. Lo que más pesó fue {c}, con {x}.",
-    fraSinIng: "En {mes} gastaste {g}. Lo que más pesó fue {c}, con {x}.",
+    fraTitulo: "Tu mes, contado",
+    fraIni: "Hola {n}, te cuento cómo te fue en {mes}.",
+    fraIniSin: "Te cuento cómo te fue en {mes}.",
+    fraConIng: "{ini} Entraron {i} y gastaste {g}, o sea el {p}% de lo que ingresó. Lo que más pesó fue {c}, con {x}.",
+    fraSinIng: "{ini} Gastaste {g}. Lo que más pesó fue {c}, con {x}.",
     fraEscuchar: "Escuchar mi mes",
     fraDetener: "Detener",
     fraNoVoz: "Tu celular no puede leer en voz alta.",
@@ -1153,7 +1155,7 @@ const TRADUCCIONES = {
     nombreGuardado: "Nome salvo",
     nombreError: "Não foi possível salvar. Tente de novo.",
     nombreVacio: "Sem nome",
-    vozAyuda: "É a voz que lê \"Seu mês em uma frase\". Cada aparelho tem suas próprias vozes. Toque em uma para ouvir e escolher.",
+    vozAyuda: "É a voz que lê \"Seu mês, contado\". Cada aparelho tem suas próprias vozes. Toque em uma para ouvir e escolher.",
     vozAuto: "Automática",
     vozAutoDet: "A mais natural do seu aparelho",
     vozMuestra: "Olá, é assim que minha voz soa.",
@@ -1182,9 +1184,11 @@ const TRADUCCIONES = {
     cambSubio: "Subiu: {c}, {x} a mais.",
     cambBajo: "Baixou: {c}, {x} a menos.",
     cambNota: "Compara com o que você já pagou em cada mês.",
-    fraTitulo: "Seu mês em uma frase",
-    fraConIng: "Em {mes} entraram {i} e você gastou {g}: {p}% do que entrou. O que mais pesou foi {c}, com {x}.",
-    fraSinIng: "Em {mes} você gastou {g}. O que mais pesou foi {c}, com {x}.",
+    fraTitulo: "Seu mês, contado",
+    fraIni: "Oi {n}, vou te contar como foi {mes}.",
+    fraIniSin: "Vou te contar como foi {mes}.",
+    fraConIng: "{ini} Entraram {i} e você gastou {g}, ou seja, {p}% do que entrou. O que mais pesou foi {c}, com {x}.",
+    fraSinIng: "{ini} Você gastou {g}. O que mais pesou foi {c}, com {x}.",
     fraEscuchar: "Ouvir meu mês",
     fraDetener: "Parar",
     fraNoVoz: "Seu celular não consegue ler em voz alta.",
@@ -1868,7 +1872,7 @@ const TRADUCCIONES = {
     nombreGuardado: "Name saved",
     nombreError: "Could not save. Try again.",
     nombreVacio: "No name",
-    vozAyuda: "This is the voice that reads \"Your month in one sentence\". Each device has its own voices. Tap one to hear it and choose it.",
+    vozAyuda: "This is the voice that reads \"Your month, told simply\". Each device has its own voices. Tap one to hear it and choose it.",
     vozAuto: "Automatic",
     vozAutoDet: "The most natural one on your device",
     vozMuestra: "Hi, this is how my voice sounds.",
@@ -1897,9 +1901,11 @@ const TRADUCCIONES = {
     cambSubio: "Went up: {c}, {x} more.",
     cambBajo: "Went down: {c}, {x} less.",
     cambNota: "Compared with what you already paid in each month.",
-    fraTitulo: "Your month in one sentence",
-    fraConIng: "In {mes} you received {i} and spent {g}: {p}% of what came in. The biggest item was {c}, with {x}.",
-    fraSinIng: "In {mes} you spent {g}. The biggest item was {c}, with {x}.",
+    fraTitulo: "Your month, told simply",
+    fraIni: "Hi {n}, here's how {mes} went.",
+    fraIniSin: "Here's how {mes} went.",
+    fraConIng: "{ini} You received {i} and spent {g}, which is {p}% of what came in. The biggest item was {c}, with {x}.",
+    fraSinIng: "{ini} You spent {g}. The biggest item was {c}, with {x}.",
     fraEscuchar: "Listen to my month",
     fraDetener: "Stop",
     fraNoVoz: "Your phone can't read aloud.",
@@ -4546,6 +4552,7 @@ $("btnGuardarNombre") && $("btnGuardarNombre").addEventListener("click", async (
   if (error) { mostrarToast(t("nombreError")); return; }
   if (data && data.user) usuario = data.user;
   pintarCuentaAjustes();
+  if (typeof renderFrase === "function") renderFrase();
   mostrarToast(t("nombreGuardado"));
 });
 document.querySelectorAll('[data-config="configPanelNombre"]').forEach((b) => b.addEventListener("click", () => { $("inputNombre").value = nombreUsuario(); }));
@@ -4603,8 +4610,10 @@ function renderFrase() {
   gas.forEach((m) => { porCat[m.categoria] = (porCat[m.categoria] || 0) + montoBase(m); });
   const [cat, monto] = Object.entries(porCat).sort((a, b) => b[1] - a[1])[0];
   const mes = idiomaActual === "en" ? nombreMes(fechaVista) : nombreMes(fechaVista).toLowerCase();
+  const nom = nombreUsuario();
+  const ini = (nom ? t("fraIni").replace("{n}", nom) : t("fraIniSin")).replace("{mes}", mes);
   const frase = (ing > 0 ? t("fraConIng") : t("fraSinIng"))
-    .replace("{mes}", mes).replace("{i}", formatoMonto(ing)).replace("{g}", formatoMonto(totG))
+    .replace("{ini}", ini).replace("{i}", formatoMonto(ing)).replace("{g}", formatoMonto(totG))
     .replace("{p}", Math.round((totG / (ing || 1)) * 100)).replace("{c}", cat).replace("{x}", formatoMonto(monto));
   fraseHablada = frase;
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("fraTitulo"))}</div>
