@@ -170,3 +170,9 @@ No: conexión con bancos.
 - Saludo "Hola, nombre" en Movimientos: NO hecho (la barra de arriba está justa con letra grande). Decidir con Edu.
 - Pendiente de Edu: dólares en su cuenta de pruebas (Ajustes → Cuentas / Moneda; pantalla de moneda preselecciona según idioma); letras chicas 11–13 px a 14–16 px (propuesta sin aprobar); banderas PT/EN en la entrada; nombre/CUIT en Términos; panel sin datos opcional.
 - Limpieza pendiente: borrar `fsVozDibujarPorPasos` (sin uso) y el `app.js`/`styles.css` viejos de la raíz.
+
+## Novedades 1/12/2026
+- Marcelo reinició sus datos (Ajustes → Zona de riesgo → Reiniciar todos mis datos; no toca usuario, clave ni plan) para empezar diciembre de cero. Los 3 pasos del primer inicio funcionaron con cuenta real (moneda ARS, cuentas Efectivo/Mercado Pago/Banco, sin Tarjeta de crédito a propósito: la paga desde Banco/MP). Capturas guardadas en la carpeta `primer-inicio` (outputs).
+- Su plan figura "Plan mensual $ 4.000 · Pago activo hasta el 30/12": decidió seguir pagando por ahora. Pendiente: lugar sin cobro para dueños (dejar plan activo sin `plan_vence` en `profiles` desde Supabase; `planVigente()` lo acepta).
+- En Nuevo movimiento el botón "Otra…" solo abre la lista de categorías; no crea. Categorías nuevas: Ajustes → Categorías. Idea: que "Otra…" permita crear una categoría al momento.
+- Mañana/pendiente: guardar el primer ingreso (efectivo, alquiler), crear categoría "Alquileres", cargar gastos/ingresos fijos (alquileres, pagos habituales por MP).
