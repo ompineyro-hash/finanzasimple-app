@@ -475,6 +475,8 @@ const TRADUCCIONES = {
     alcDetalle: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Quedan {n} días (contando hoy).",
     alcDetalle1: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Queda 1 día (hoy).",
     alcCobros: "Además contamos {c} que te deben pagar este mes.",
+    alcNegDia: "Hoy tenés saldo negativo. Si cobrás los {c} que te deben, podrías gastar unos {x} por día.",
+    alcNegHoy: "Hoy tenés saldo negativo. Si cobrás los {c} que te deben, hoy podrías gastar hasta {x}.",
     alcAviso: "Este mes lo pendiente supera lo que tenés. Revisá tus pendientes.",
     alcNota: "Los préstamos y las cuotas de meses próximos no están incluidos.",
     cambTitulo: "Esto cambió",
@@ -1181,6 +1183,8 @@ const TRADUCCIONES = {
     alcDetalle: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Faltam {n} dias (contando hoje).",
     alcDetalle1: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Falta 1 dia (hoje).",
     alcCobros: "Além disso, contamos {c} que devem lhe pagar este mês.",
+    alcNegDia: "Hoje seu saldo está negativo. Se você receber os {c} que lhe devem, poderia gastar uns {x} por dia.",
+    alcNegHoy: "Hoje seu saldo está negativo. Se você receber os {c} que lhe devem, hoje poderia gastar até {x}.",
     alcAviso: "Este mês o que está pendente supera o que você tem. Revise seus pendentes.",
     alcNota: "Os empréstimos e as parcelas dos próximos meses não estão incluídos.",
     cambTitulo: "O que mudou",
@@ -1903,6 +1907,8 @@ const TRADUCCIONES = {
     alcDetalle: "Today you have {t} in your accounts and need to pay {d} by the end of the month. {n} days left (counting today).",
     alcDetalle1: "Today you have {t} in your accounts and need to pay {d} by the end of the month. 1 day left (today).",
     alcCobros: "We also counted {c} that you are owed this month.",
+    alcNegDia: "Your balance is negative today. If you collect the {c} you are owed, you could spend about {x} per day.",
+    alcNegHoy: "Your balance is negative today. If you collect the {c} you are owed, you could spend up to {x} today.",
     alcAviso: "This month, what is pending is more than what you have. Check your pending payments.",
     alcNota: "Loans and installments for later months are not included.",
     cambTitulo: "What changed",
@@ -4685,15 +4691,20 @@ function renderAlcanza() {
   const debo = sitSuma(sitDeudas().filter((m) => !m.fecha_pago || m.fecha_pago <= finISO));
   const cobrar = sitSuma(sitCobros().filter((m) => m.fecha_pago <= finISO));
   // Lo que tengo − lo que falta pagar este mes + lo que falta cobrar este mes.
+  // Si "Tengo" ya es negativo, se avisa y el monto por día solo vale SI se cobra lo que te deben.
+  const negativo = tengoCalculo.total < 0;
   const libre = tengoCalculo.total - debo + cobrar;
   const porDia = libre / dias;
   const ok = libre > 0 && Math.floor(porDia) > 0;
   // Si no hay margen, no se muestra un monto por día: solo un aviso claro.
-  const frase = ok ? t(dias === 1 ? "alcHoy" : "alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia))) : t("alcAviso");
+  let frase;
+  if (!ok) frase = t("alcAviso");
+  else if (negativo) frase = t(dias === 1 ? "alcNegHoy" : "alcNegDia").replace("{c}", formatoMonto(cobrar)).replace("{x}", formatoMonto(Math.floor(porDia)));
+  else frase = t(dias === 1 ? "alcHoy" : "alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia)));
   const det = t(dias === 1 ? "alcDetalle1" : "alcDetalle").replace("{t}", formatoMonto(tengoCalculo.total)).replace("{d}", formatoMonto(debo)).replace("{n}", dias);
   const falta = !ok && libre < 0 ? `<div class="alc-det">${escapeHTML(t("alcFalta").replace("{x}", formatoMonto(Math.ceil(-libre))))}</div>` : "";
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("alcTitulo"))}</div>
-    <div class="alc-grande ${ok ? "alc-ok" : "alc-mal"}">${escapeHTML(frase)}</div>` +
+    <div class="alc-grande ${ok && !negativo ? "alc-ok" : "alc-mal"}">${escapeHTML(frase)}</div>` +
     alcDetalleHTML(`${falta}<div class="alc-det">${escapeHTML(det)}</div>
     ${cobrar > 0 ? `<div class="alc-det">${escapeHTML(t("alcCobros").replace("{c}", formatoMonto(cobrar)))}</div>` : ""}
     <div class="alc-nota">${escapeHTML(t("alcNota"))}</div>`);
