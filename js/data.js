@@ -296,6 +296,19 @@ async function actualizarFijo(id, campos) {
   if (error) throw error;
 }
 
+// Al editar un fijo: cambia también el pendiente de ese mes que todavía no se pagó (los ya pagados no se tocan).
+// El movimiento no guarda de qué fijo salió, así que se busca por tipo, cuenta, categoría y detalle anteriores.
+async function actualizarPendienteDeFijo(userId, mes, viejo, nuevo) {
+  const { data, error } = await sbClient.from("movimientos")
+    .update({ detalle: nuevo.detalle, monto: nuevo.monto, fecha: nuevo.fecha, fecha_pago: nuevo.fecha, actualizado_en: new Date().toISOString() })
+    .eq("user_id", userId).eq("estado", "pendiente")
+    .eq("tipo", viejo.tipo || "Gasto").eq("cuenta", viejo.cuenta).eq("categoria", viejo.categoria).eq("detalle", viejo.detalle)
+    .gte("fecha", mes + "-01").lte("fecha", mes + "-31")
+    .select("id");
+  if (error) throw error;
+  return Array.isArray(data) ? data.length : 0;
+}
+
 async function borrarFijo(id) {
   const { error } = await sbClient.from("fijos").delete().eq("id", id);
   if (error) throw error;

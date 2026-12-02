@@ -326,6 +326,7 @@ const TRADUCCIONES = {
     eliminarConf1: "Vas a ELIMINAR TU CUENTA por completo: tu usuario, tu clave y todos tus datos (movimientos, cuentas, categorías).\n\nEsta acción no se puede deshacer.\n\n¿Continuar?",
     eliminarConf2: "Última confirmación: tu cuenta se va a borrar ahora mismo y no vas a poder recuperarla.\n\n¿Eliminar mi cuenta para siempre?",
     fijoToastAgregado: "Fijo guardado.",
+    fijoToastActualizadoPend: "Fijo guardado. También cambié el pendiente de este mes.",
     fijoToastGenerados: "Gastos fijos de este mes cargados en Pendientes: {n}.",
     fijoError: "Completá detalle, cuenta, categoría, un monto mayor a cero y un día entre 1 y 31.",
     fijoNotaMoneda: "Solo se pueden elegir cuentas en {m}.",
@@ -1047,6 +1048,7 @@ const TRADUCCIONES = {
     eliminarConf1: "Você vai EXCLUIR SUA CONTA por completo: seu usuário, sua senha e todos os seus dados (movimentos, contas, categorias).\n\nEsta ação não pode ser desfeita.\n\nContinuar?",
     eliminarConf2: "Última confirmação: sua conta será excluída agora e não poderá ser recuperada.\n\nExcluir minha conta para sempre?",
     fijoToastAgregado: "Fixo salvo.",
+    fijoToastActualizadoPend: "Fixo salvo. Também mudei o pendente deste mês.",
     fijoToastGenerados: "Gastos fixos deste mês em Pendentes: {n}.",
     fijoError: "Preencha detalhe, conta, categoria, um valor maior que zero e um dia entre 1 e 31.",
     fijoNotaMoneda: "Só é possível escolher contas em {m}.",
@@ -1768,6 +1770,7 @@ const TRADUCCIONES = {
     eliminarConf1: "You are about to DELETE YOUR ACCOUNT completely: your user, your password and all your data (transactions, accounts, categories).\n\nThis can't be undone.\n\nContinue?",
     eliminarConf2: "Last confirmation: your account will be deleted right now and can't be recovered.\n\nDelete my account forever?",
     fijoToastAgregado: "Fixed expense saved.",
+    fijoToastActualizadoPend: "Fixed expense saved. I also updated this month's pending item.",
     fijoToastGenerados: "Fixed expenses for this month added to Pending: {n}.",
     fijoError: "Fill in detail, account, category, an amount above zero and a day between 1 and 31.",
     fijoNotaMoneda: "Only accounts in {m} can be chosen.",
@@ -5744,7 +5747,18 @@ $("listaFijos").addEventListener("click", async (e) => {
     if (!r) return;
     const { dia, monto, detalle } = r;
     if (monto <= 0) return mostrarToast(t("fijoError"));
-    try { await actualizarFijo(f.id, { dia, monto, detalle }); await cargarFijos(); renderFijos(); mostrarToast(t("fijoToastAgregado")); }
+    try {
+      await actualizarFijo(f.id, { dia, monto, detalle });
+      // También el pendiente de este mes (si todavía no se pagó), para no tener que corregirlo a mano.
+      let movidos = 0;
+      if (monedaDeCuentaNombre(f.cuenta) === monedaBase()) {
+        const mes = hoyISO().slice(0, 7);
+        movidos = await actualizarPendienteDeFijo(usuario.id, mes, f, { detalle, monto, fecha: diaDelMesISO(mes, dia) }).catch(() => 0);
+      }
+      await cargarFijos(); renderFijos();
+      if (movidos) await cargarMesActual();
+      mostrarToast(movidos ? t("fijoToastActualizadoPend") : t("fijoToastAgregado"));
+    }
     catch (err) { mostrarToast(traducirErrorDatos(err)); }
     return;
   }
