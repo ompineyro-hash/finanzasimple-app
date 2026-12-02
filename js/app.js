@@ -4351,14 +4351,20 @@ function renderMovimientos() {
   const conTitulo = (x) => titDia(String(x.fecha)) + filaInterna(x);
   // Lo que ya pasó (hoy y antes) va arriba, de lo más nuevo a lo más viejo. Lo que viene (cuotas futuras) va abajo, bajo "Próximas".
   const hoyS = hoyISO();
-  const pas = visibles.filter((m) => String(m.fecha) <= hoyS);
-  const fut = visibles.filter((m) => String(m.fecha) > hoyS).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
+  // Día en que se ubica cada fila: si todavía no se pagó (o es la fila de origen de un pago diferido) y vence más adelante,
+  // va en "Próximas" en su fecha de vencimiento y no en la fecha de carga. La fila de origen de algo ya pagado no se repite.
+  const venceDespues = (m) => m.fecha_pago && String(m.fecha_pago) > hoyS && (esPendiente(m) || papelEnMes(m, clave) === "origen");
+  // Lo que se paga en el mes que se mira va en el día de pago, no en el día de la compra.
+  const diaDe = (m) => String(venceDespues(m) || papelEnMes(m, clave) === "pago" ? m.fecha_pago : m.fecha);
+  const lista = visibles.filter((m) => !(papelEnMes(m, clave) === "origen" && !esPendiente(m) && String(m.fecha_pago || "") <= hoyS));
+  const pas = lista.filter((m) => diaDe(m) <= hoyS);
+  const fut = lista.filter((m) => diaDe(m) > hoyS).sort((x, y) => diaDe(x).localeCompare(diaDe(y)));
   const trPas = pendTr.filter((x) => String(x.fecha) <= hoyS);
   const trFut = pendTr.filter((x) => String(x.fecha) > hoyS).reverse();
   const armar = (lista, trl, asc) => { diaActual = null; return lista.map((m) => {
     let antes = "";
-    while (trl.length && (asc ? String(trl[0].fecha) <= String(m.fecha) : String(trl[0].fecha) >= String(m.fecha))) antes += conTitulo(trl.shift());
-    antes += titDia(String(m.fecha));
+    while (trl.length && (asc ? String(trl[0].fecha) <= diaDe(m) : String(trl[0].fecha) >= diaDe(m))) antes += conTitulo(trl.shift());
+    antes += titDia(diaDe(m));
     const esGasto = m.tipo === "Gasto";
     const papel = papelEnMes(m, clave);
     const badge = badgeMovimiento(m, papel);
