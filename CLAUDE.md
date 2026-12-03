@@ -201,3 +201,9 @@ No: conexión con bancos.
 - v218 Movimientos sin datos del mes: se ocultan filtros, buscador y Clasificar (clase `sin-datos` en `#vistaMovimientos`).
 - v219 Inter también en `panel.html`; línea del gráfico 1,1 s; "reducir movimiento" apaga TODAS las animaciones (regla global en `css/tema.css`). El "latido" del botón + (3,2 s, repetido) se dejó: preguntar a Edu.
 - Abierto: nombre y CUIT en Términos (Edu); 22 vs 23 casillas del anuario (hace falta captura de Edu); probar ¿Me alcanza?/Tengo coral/"cubriendo" con cuenta en negativo; voz con micrófono e iPhone; Azure (decide Edu); aviso de fijos el día del vencimiento; colores Alquileres (rosa) y tonos marrones parecidos; frase "Si no, no pagás nada" en la FAQ de venta (Marcelo decide); revisar PT/EN con alguien que hable portugués.
+
+## Novedades 3/12/2026 (sw.js v220) — cierre del día
+- v220 venta (`antesala.html`): FAQ "¿Qué pasa cuando terminan los 25 días?" ahora dice "Si no activás el plan, la prueba termina y no se cobra nada." (es/pt/en). Elegido por Edu (opción 2), publicado.
+- Bitácora de Edu leída a las 19:23: sin notas nuevas; todo lo escrito ya está hecho.
+- Azure para voz igual en todos los aparatos: confirmado en la página de Azure que el plan F0 da 0,5 M caracteres/mes de voz neural (compartido entre todos los usuarios, ~1.000 escuchas de "Tu mes, contado"). Hace falta tope diario por usuario, actualizar Privacidad y Términos (el texto sale a Microsoft) y avisar a Marcelo. Cuenta puede pedir tarjeta. La clave se carga directo en Supabase, nunca por chat. SIN DECIDIR: quién crea la cuenta (Marcelo o Edu).
+- Para mañana: Azure (quién crea la cuenta); nombre y CUIT en Términos; captura del anuario (22 vs 23 casillas); probar con cuenta en negativo; voz con micrófono e iPhone; cargar en la cuenta de Marcelo los fijos de Mercado Pago, corregir totales de tarjetas, marcar cobros/pagos del 9 y 10/12 y el Lavadero 500.000/700.000.
