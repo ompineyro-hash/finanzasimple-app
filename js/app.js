@@ -205,6 +205,9 @@ const TRADUCCIONES = {
     diaHoy: "Hoy",
     diaAyer: "Ayer",
     barraGastoPct: "Gastaste el {p}% de tus ingresos del mes",
+    barraGastoMenos1: "Gastaste menos del 1% de tus ingresos del mes",
+    analisisVacioGastosMes: "Todavía no cargaste gastos este mes",
+    analisisVacioIngresosMes: "Todavía no cargaste ingresos este mes",
     barraGastoPasado: "Gastaste más de lo que ingresó este mes",
     barraSinIngresos: "Todavía no hay ingresos este mes",
     lblIngresos: "Ingresos",
@@ -931,6 +934,9 @@ const TRADUCCIONES = {
     diaHoy: "Hoje",
     diaAyer: "Ontem",
     barraGastoPct: "Você gastou {p}% da sua renda do mês",
+    barraGastoMenos1: "Você gastou menos de 1% da sua renda do mês",
+    analisisVacioGastosMes: "Você ainda não registrou despesas este mês",
+    analisisVacioIngresosMes: "Você ainda não registrou receitas este mês",
     barraGastoPasado: "Você gastou mais do que entrou este mês",
     barraSinIngresos: "Ainda não há receitas este mês",
     lblIngresos: "Receitas",
@@ -1657,6 +1663,9 @@ const TRADUCCIONES = {
     diaHoy: "Today",
     diaAyer: "Yesterday",
     barraGastoPct: "You've spent {p}% of this month's income",
+    barraGastoMenos1: "You've spent less than 1% of this month's income",
+    analisisVacioGastosMes: "You haven't added any expenses this month yet",
+    analisisVacioIngresosMes: "You haven't added any income this month yet",
     barraGastoPasado: "You've spent more than came in this month",
     barraSinIngresos: "No income yet this month",
     lblIngresos: "Income",
@@ -3635,7 +3644,8 @@ function renderBarraGasto(ing, gas) {
   const pct = Math.round((gas / ing) * 100);
   caja.classList.toggle("pasado", false);
   relleno.style.width = pct + "%";
-  texto.textContent = t("barraGastoPct").replace("{p}", pct);
+  // Con gastos muy chicos el redondeo daba "0%": se avisa "menos del 1%"
+  texto.textContent = (pct === 0 && gas > 0) ? t("barraGastoMenos1") : t("barraGastoPct").replace("{p}", pct);
 }
 
 function renderResumen() {
@@ -4539,9 +4549,11 @@ function renderCategoriasAnalisis(lista, tipo) {
   });
   const entradas = Object.entries(porCategoria).sort((a, b) => b[1] - a[1]);
   if (!entradas.length) {
-    cont.innerHTML = `
-      <div class="grafico-dona grafico-dona-vacio"></div>
-      <div class="vacio">${esGasto ? t("analisisSinGastos") : t("analisisSinIngresos")}</div>`;
+    // Sin datos no se dibuja el anillo gris vacío: solo el mensaje (en "Mes actual" dice "este mes")
+    const textoVacio = periodoAnalisis === "mes"
+      ? t(esGasto ? "analisisVacioGastosMes" : "analisisVacioIngresosMes")
+      : (esGasto ? t("analisisSinGastos") : t("analisisSinIngresos"));
+    cont.innerHTML = `<div class="vacio">${escapeHTML(textoVacio)}</div>`;
     return;
   }
   const colores = coloresDeCategorias(entradas.map(([c]) => c), esGasto);
