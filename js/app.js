@@ -3370,7 +3370,7 @@ function renderSituacion() {
         h += `<div class="sit-real"><div class="sit-etq"><span>${escapeHTML(t("sitRealmente"))}</span></div>
           <div class="sit-grande ${realmente !== null && realmente < 0 ? "sit-mal" : "sit-bien"}">${escapeHTML(realmente !== null ? formatoMonto(realmente) : "…")}</div>
           <div class="sit-sub">${escapeHTML(t("sitRealmenteCuenta"))}</div></div>`;
-        h += fila("tengo", t("sitTengo"), tengoCalculo ? formatoMonto(tengoCalculo.total) : "…", "", "sit-bien");
+        h += fila("tengo", t("sitTengo"), tengoCalculo ? formatoMonto(tengoCalculo.total) : "…", "", tengoCalculo && tengoCalculo.total < 0 ? "sit-mal" : "sit-bien");
       }
       h += fila("debo", t("sitDebo"), formatoMonto(totDebo), subDebo || `<span class="sit-nada">${escapeHTML(t("sitNadaPagar"))}</span>`, "sit-mal");
       if (prestamosDisponible !== false) h += `<button type="button" class="pr-atajo" data-pr-nuevo="debo">${escapeHTML(t("prAtajoDebo"))}</button>`;
