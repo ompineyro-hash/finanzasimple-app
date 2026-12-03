@@ -24,7 +24,7 @@ svg.i{width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-wi
 header{position:sticky;top:0;z-index:10;background:rgba(14,21,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--borde)}
 .idiomas{display:flex;gap:2px;margin-right:6px}
 .idiomas a{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 8px;border-radius:10px;color:var(--suave);text-decoration:none;font-size:15px;font-weight:600}
-.idiomas a .f{font-size:20px;line-height:1}
+.idiomas a .f{display:flex;line-height:0}.idiomas a .f svg{width:24px;height:16px;border-radius:3px;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
 .idiomas a[aria-current]{background:#16201D;color:var(--texto)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--verde);text-decoration:none}
@@ -86,7 +86,7 @@ footer{border-top:1px solid var(--borde);padding:26px 0;color:var(--suave);font-
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
 footer nav{flex-wrap:wrap;gap:8px 20px}footer a{color:var(--texto)}
 footer .aviso{flex-basis:100%;margin:6px 0 0;font-size:15px;line-height:1.5;max-width:70ch}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.datos{grid-template-columns:1fr}nav .ocultar{display:none}header .wrap{gap:6px}.idiomas{margin-right:0}.idiomas a{padding:0 5px;gap:3px;font-size:14px}.idiomas a .f{font-size:17px}.btn-chico{padding-left:12px;padding-right:12px}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.datos{grid-template-columns:1fr}nav .ocultar{display:none}header .wrap{gap:6px}.idiomas{margin-right:0}.idiomas a{padding:0 5px;gap:3px;font-size:14px}.idiomas a .f svg{width:20px;height:14px}.btn-chico{padding-left:12px;padding-right:12px}}
 @media(max-width:420px){.logo-t{display:none}}
 /* Modo claro: sigue el modo del teléfono o de la compu (igual que la app) */
 @media (prefers-color-scheme:light){
@@ -136,7 +136,7 @@ summary svg{color:#1F6E58}
 
 <header><div class="wrap">
 <a class="logo" href="#"><span><svg class="i"><use href="#i-flecha"/></svg></span><b class="logo-t">Ingasto</b></a>
-<nav><div class="idiomas" aria-label="Idioma"><a href="?lang=es" hreflang="es" aria-current="true" title="Español"><span class="f" aria-hidden="true">🇦🇷</span>ES</a><a href="?lang=pt" hreflang="pt" title="Português"><span class="f" aria-hidden="true">🇧🇷</span>PT</a><a href="?lang=en" hreflang="en" title="English"><span class="f" aria-hidden="true">🇺🇸</span>EN</a></div><a class="ocultar" href="#como">Cómo funciona</a><a class="ocultar" href="#precio">Precio</a><a class="btn btn-chico" href="./?entrar=1">Entrar</a></nav>
+<nav><div class="idiomas" aria-label="Idioma"><a href="?lang=es" hreflang="es" aria-current="true" title="Español"><span class="f" aria-hidden="true"><svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#74ACDF"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><circle cx="12" cy="8" r="2" fill="#F6B40E"/></svg></span>ES</a><a href="?lang=pt" hreflang="pt" title="Português"><span class="f" aria-hidden="true"><svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#009C3B"/><path d="M12 1.6 22 8 12 14.4 2 8Z" fill="#FFDF00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/></svg></span>PT</a><a href="?lang=en" hreflang="en" title="English"><span class="f" aria-hidden="true"><svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect y="0" width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="10.5" height="8.6" fill="#3C3B6E"/><g fill="#fff"><circle cx="2" cy="2" r=".6"/><circle cx="5.2" cy="2" r=".6"/><circle cx="8.4" cy="2" r=".6"/><circle cx="3.6" cy="4.3" r=".6"/><circle cx="6.8" cy="4.3" r=".6"/><circle cx="2" cy="6.6" r=".6"/><circle cx="5.2" cy="6.6" r=".6"/><circle cx="8.4" cy="6.6" r=".6"/></g></svg></span>EN</a></div><a class="ocultar" href="#como">Cómo funciona</a><a class="ocultar" href="#precio">Precio</a><a class="btn btn-chico" href="./?entrar=1">Entrar</a></nav>
 </div></header>
 
 <main>

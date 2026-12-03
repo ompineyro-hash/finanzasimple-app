@@ -745,3 +745,19 @@ html[data-tema="oscuro"] .mov-icono.gasto,html[data-tema="oscuro"] .mov-icono.in
 /* Idioma en la entrada: vuelve el selector desplegable chico, arriba a la izquierda */
 .login-idioma-sel{position:absolute;top:12px;left:12px;}
 .tarjeta-login .logo-login{margin-top:30px;}
+
+/* Selector de idioma con banderas SVG (Windows no dibuja las banderas emoji) */
+.idioma-pick{position:relative;display:inline-block;}
+.idioma-pick-login{position:absolute;top:12px;left:12px;z-index:6;}
+.idioma-btn{display:flex;align-items:center;gap:7px;border:1.5px solid var(--borde);background:var(--papel-alto);color:var(--texto);border-radius:10px;padding:6px 9px;font:inherit;font-size:calc(14px * var(--letra,1));font-weight:700;cursor:pointer;min-height:38px;}
+.idioma-flag{display:inline-flex;line-height:0;flex-shrink:0;}
+.idioma-flag svg{width:22px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(128,128,128,.4);}
+.idioma-flecha{flex-shrink:0;opacity:.8;}
+.idioma-lista{position:absolute;top:calc(100% + 4px);left:0;margin:0;padding:4px;list-style:none;min-width:100%;background:var(--papel-alto);border:1.5px solid var(--borde);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:60;}
+.idioma-lista[hidden]{display:none;}
+.idioma-op{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--texto);font:inherit;font-size:calc(15px * var(--letra,1));font-weight:600;cursor:pointer;text-align:left;white-space:nowrap;}
+.idioma-op:hover,.idioma-op:focus-visible{background:rgba(128,128,128,.18);}
+.idioma-lista li[aria-selected="true"] .idioma-op{font-weight:800;}
+.idioma-pick-top .idioma-btn{min-height:34px;padding:4px 7px;font-size:calc(clamp(11px, 3.3vw, 13px) * min(var(--letra,1), 1.12));gap:5px;}
+.idioma-pick-top .idioma-flag svg{width:18px;height:12px;}
+@media (max-width:640px){.idioma-pick-top .idioma-txt{display:none;}}

@@ -2356,6 +2356,7 @@ function aplicarIdioma(idioma) {
   document.querySelectorAll(".selector-idioma").forEach((sel) => {
     sel.value = idioma;
   });
+  if (typeof refrescarSelectoresIdioma === "function") refrescarSelectoresIdioma();
 
   actualizarTextosDinamicosIdioma();
 }
@@ -2624,9 +2625,63 @@ document.querySelectorAll(".btn-ojito").forEach((btn) => {
   });
 });
 
+
+// ---------- Selector de idioma con banderas dibujadas (SVG) ----------
+// Windows no muestra las banderas emoji (se ven como "AR", "BR", "US"). Se dibujan como imagen en todos los aparatos.
+var BANDERAS_SVG = {
+  es: '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#74ACDF"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><circle cx="12" cy="8" r="2" fill="#F6B40E"/></svg>',
+  pt: '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#009C3B"/><path d="M12 1.6 22 8 12 14.4 2 8Z" fill="#FFDF00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/></svg>',
+  en: '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect y="0" width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="10.5" height="8.6" fill="#3C3B6E"/><g fill="#fff"><circle cx="2" cy="2" r=".6"/><circle cx="5.2" cy="2" r=".6"/><circle cx="8.4" cy="2" r=".6"/><circle cx="3.6" cy="4.3" r=".6"/><circle cx="6.8" cy="4.3" r=".6"/><circle cx="2" cy="6.6" r=".6"/><circle cx="5.2" cy="6.6" r=".6"/><circle cx="8.4" cy="6.6" r=".6"/></g></svg>',
+};
+var selectoresIdioma = [];
+function montarSelectorIdioma(sel, claseExtra) {
+  if (!sel || sel.dataset.conBanderas) return;
+  sel.dataset.conBanderas = "1";
+  const opciones = Array.from(sel.options).map((o) => ({ valor: o.value, texto: o.textContent.replace(/^[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]\s*/, "").trim() }));
+  const caja = document.createElement("div");
+  caja.className = "idioma-pick " + claseExtra;
+  caja.innerHTML = `<button type="button" class="idioma-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+    <ul class="idioma-lista" role="listbox" hidden>${opciones.map((o) => `<li role="option" data-v="${o.valor}"><button type="button" class="idioma-op" data-v="${o.valor}"><span class="idioma-flag">${BANDERAS_SVG[o.valor] || ""}</span><span>${escapeHTML(o.texto)}</span></button></li>`).join("")}</ul>`;
+  sel.insertAdjacentElement("afterend", caja);
+  sel.style.display = "none";
+  const btn = caja.querySelector(".idioma-btn");
+  const lista = caja.querySelector(".idioma-lista");
+  const refrescar = () => {
+    const o = opciones.find((x) => x.valor === sel.value) || opciones[0];
+    btn.innerHTML = `<span class="idioma-flag">${BANDERAS_SVG[o.valor] || ""}</span><span class="idioma-txt">${escapeHTML(o.texto)}</span><svg class="idioma-flecha" viewBox="0 0 12 8" width="10" height="7" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    btn.setAttribute("aria-label", o.texto);
+    lista.querySelectorAll("li").forEach((li) => li.setAttribute("aria-selected", li.dataset.v === sel.value ? "true" : "false"));
+  };
+  const cerrar = () => { lista.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const abrir = lista.hidden;
+    document.querySelectorAll(".idioma-lista").forEach((l) => { l.hidden = true; });
+    document.querySelectorAll(".idioma-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    lista.hidden = !abrir;
+    btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+  });
+  lista.addEventListener("click", (e) => {
+    const b = e.target.closest(".idioma-op");
+    if (!b) return;
+    e.stopPropagation();
+    cerrar();
+    if (sel.value === b.dataset.v) return;
+    sel.value = b.dataset.v;
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    refrescar();
+  });
+  document.addEventListener("click", cerrar);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+  selectoresIdioma.push(refrescar);
+  refrescar();
+}
+function refrescarSelectoresIdioma() { (selectoresIdioma || []).forEach((f) => f()); }
+
 function marcarIdiomaLogin() {
   const s = $("selectIdiomaLogin");
   if (s) s.value = idiomaActual;
+  if (typeof refrescarSelectoresIdioma === "function") refrescarSelectoresIdioma();
 }
 if ($("selectIdiomaLogin")) {
   $("selectIdiomaLogin").addEventListener("change", (e) => {
@@ -2635,6 +2690,8 @@ if ($("selectIdiomaLogin")) {
     marcarIdiomaLogin();
   });
 }
+montarSelectorIdioma($("selectIdiomaLogin"), "idioma-pick-login");
+montarSelectorIdioma($("selectIdiomaTopbar"), "idioma-pick-top");
 marcarIdiomaLogin();
 
 $("formLogin").addEventListener("submit", async (e) => {
