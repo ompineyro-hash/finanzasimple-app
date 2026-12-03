@@ -3927,6 +3927,22 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "," || e.key === ".") { rapidoTecla(","); e.preventDefault(); }
   else if (e.key === "Backspace") { rapidoTecla("borrar"); e.preventDefault(); }
 });
+// En la compu también se puede pegar el importe (Ctrl+V): acepta "85800", "$ 85.800,50", "85800.5", etc.
+document.addEventListener("paste", (e) => {
+  if (!rapidoActivo() || $("modalFondo").hidden) return;
+  const el = document.activeElement;
+  if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.id !== "movMonto") return;
+  const txt = ((e.clipboardData && e.clipboardData.getData("text")) || "").replace(/[^\d.,]/g, "");
+  if (!/\d/.test(txt)) return;
+  e.preventDefault();
+  const ult = Math.max(txt.lastIndexOf(","), txt.lastIndexOf("."));
+  let ent = txt, dec = "";
+  if (ult >= 0 && /^\d{1,2}$/.test(txt.slice(ult + 1))) { ent = txt.slice(0, ult); dec = txt.slice(ult + 1); }
+  ent = ent.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12);
+  const inp = $("movMonto");
+  inp.value = formatearImporteEscrito(ent + (dec ? "," + dec : ""));
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+});
 // Antes de guardar en modo rápido: tiene que haber una categoría elegida a propósito
 $("formMovimiento").addEventListener("submit", (e) => {
   if (!rapidoActivo()) return;
