@@ -474,8 +474,9 @@ const TRADUCCIONES = {
     letraContraste: "Más contraste",
     letraContrasteDet: "Textos más oscuros y bordes más marcados",
     alcTitulo: "¿Me alcanza hasta fin de mes?",
-    alcPorDia: "Podés gastar unos {x} por día",
-    alcHoy: "Hoy podés gastar hasta {x}",
+    alcPorDia: "Con lo que tenés en tus cuentas, este mes podés gastar unos {x} por día",
+    alcCubre: "Este mes sale más de lo que entra: lo estás cubriendo con lo que tenías.",
+    alcHoy: "Con lo que tenés en tus cuentas, hoy podés gastar hasta {x}",
     alcFalta: "No te alcanza: te faltan {x}",
     alcDetalle: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Quedan {n} días (contando hoy).",
     alcDetalle1: "Hoy tenés {t} en tus cuentas y tenés que pagar {d} hasta el fin de mes. Queda 1 día (hoy).",
@@ -1187,8 +1188,9 @@ const TRADUCCIONES = {
     letraContraste: "Mais contraste",
     letraContrasteDet: "Textos mais escuros e bordas mais marcadas",
     alcTitulo: "Dá para chegar ao fim do mês?",
-    alcPorDia: "Você pode gastar uns {x} por dia",
-    alcHoy: "Hoje você pode gastar até {x}",
+    alcPorDia: "Com o que você tem nas suas contas, este mês pode gastar uns {x} por dia",
+    alcCubre: "Este mês sai mais do que entra: você está cobrindo com o que já tinha.",
+    alcHoy: "Com o que você tem nas suas contas, hoje pode gastar até {x}",
     alcFalta: "Não dá: faltam {x}",
     alcDetalle: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Faltam {n} dias (contando hoje).",
     alcDetalle1: "Hoje você tem {t} nas suas contas e precisa pagar {d} até o fim do mês. Falta 1 dia (hoje).",
@@ -1916,8 +1918,9 @@ const TRADUCCIONES = {
     letraContraste: "More contrast",
     letraContrasteDet: "Darker text and stronger borders",
     alcTitulo: "Will I make it to the end of the month?",
-    alcPorDia: "You can spend about {x} per day",
-    alcHoy: "Today you can spend up to {x}",
+    alcPorDia: "With what you have in your accounts, this month you can spend about {x} per day",
+    alcCubre: "This month more goes out than comes in: you're covering it with what you already had.",
+    alcHoy: "With what you have in your accounts, today you can spend up to {x}",
     alcFalta: "It won't be enough: you're short {x}",
     alcDetalle: "Today you have {t} in your accounts and need to pay {d} by the end of the month. {n} days left (counting today).",
     alcDetalle1: "Today you have {t} in your accounts and need to pay {d} by the end of the month. 1 day left (today).",
@@ -3425,7 +3428,7 @@ function renderSituacion() {
       const venc = sitSuma(deudas.filter((m) => sitGrupo(m) === "venc"));
       const sem = sitSuma(deudas.filter((m) => sitGrupo(m) === "sem"));
       const prD = prAbiertos("debo"), prC = prAbiertos("me_deben");
-      const lineaPr = (l, sentido) => l.length ? `<span class="sit-pres">${escapeHTML(t("prLinea"))} ${escapeHTML(formatoMonto(prSuma(sentido)))}</span>` : "";
+      const lineaPr = (l, sentido) => l.length ? `<span class="sit-pres${sentido === "debo" ? " sit-pres-debo" : ""}">${escapeHTML(t("prLinea"))} ${escapeHTML(formatoMonto(prSuma(sentido)))}</span>` : "";
       const subDebo = [deudas.length
         ? `${venc ? `<span class="sit-mal">${escapeHTML(t("sitVencido"))} ${escapeHTML(formatoMonto(venc))}</span> · ` : ""}${escapeHTML(t("sitProx7"))} ${escapeHTML(formatoMonto(sem))}` : "",
         lineaPr(prD, "debo")].filter(Boolean).join("<br>");
@@ -4861,8 +4864,13 @@ function renderAlcanza() {
   else frase = t(dias === 1 ? "alcHoy" : "alcPorDia").replace("{x}", formatoMonto(Math.floor(porDia)));
   const det = t(dias === 1 ? "alcDetalle1" : "alcDetalle").replace("{t}", formatoMonto(tengoCalculo.total)).replace("{d}", formatoMonto(debo)).replace("{n}", dias);
   const falta = !ok && libre < 0 ? `<div class="alc-det">${escapeHTML(t("alcFalta").replace("{x}", formatoMonto(Math.ceil(-libre))))}</div>` : "";
+  // Si el resultado del mes es negativo (sale más de lo que entra), se aclara que se cubre con lo que ya había en las cuentas
+  const claveHoy = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0");
+  const resMes = claveMesVista() === claveHoy ? calcularResumenLista(contablesDelMes(movimientos, claveHoy)) : null;
+  const cubre = ok && !negativo && resMes && resMes.ing - resMes.gas < 0
+    ? `<div class="alc-cubre">${escapeHTML(t("alcCubre"))}</div>` : "";
   card.innerHTML = `<div class="alc-titulo">${escapeHTML(t("alcTitulo"))}</div>
-    <div class="alc-grande ${ok && !negativo ? "alc-ok" : "alc-mal"}">${escapeHTML(frase)}</div>` +
+    <div class="alc-grande ${ok && !negativo ? "alc-ok" : "alc-mal"}">${escapeHTML(frase)}</div>${cubre}` +
     alcDetalleHTML(`${falta}<div class="alc-det">${escapeHTML(det)}</div>
     ${cobrar > 0 ? `<div class="alc-det">${escapeHTML(t("alcCobros").replace("{c}", formatoMonto(cobrar)))}</div>` : ""}
     <div class="alc-nota">${escapeHTML(t("alcNota"))}</div>`);

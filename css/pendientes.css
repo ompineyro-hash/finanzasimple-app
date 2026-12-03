@@ -168,3 +168,7 @@ html[data-tema="oscuro"]{--prestamo:#6FD3B4;--prestamo-fondo:#173028;}
 #modalPrestamo label.pr-check span{flex:1;}
 
 .foto-aviso{display:block;font-size:calc(15px * var(--letra,1));line-height:1.35;color:var(--texto-suave);margin:4px 0 8px;}
+
+/* Situación: "Préstamos" dentro de "Debo" es una deuda: en coral, no en verde (pedido de Edu 3/12) */
+.sit-pres.sit-pres-debo{color:var(--peligro);}
+html[data-tema="oscuro"] .sit-pres.sit-pres-debo{color:#FF8A78;}

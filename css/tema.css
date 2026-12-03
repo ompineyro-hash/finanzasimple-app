@@ -963,3 +963,6 @@ html[data-tema="oscuro"] .config-lista .config-tarjeta-peligro .config-tarjeta-i
 
 /* Celular, modo claro: el margen de las tarjetas se salía del bloque verde y dejaba una franja blanca bajo la fila del mes */
 .topbar.topbar-scroll .topbar-resumen{display:flow-root;}
+
+/* "¿Me alcanza?": aclaración cuando el mes sale negativo */
+.alc-cubre{margin-top:6px;font-size:calc(15px * var(--letra,1));font-weight:600;color:var(--texto-suave);line-height:1.35;}
