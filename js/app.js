@@ -3877,7 +3877,17 @@ function rapidoTecla(k) {
 $("rapTeclado").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) rapidoTecla(b.dataset.k); });
 $("movMonto").addEventListener("input", () => { if (rapidoActivo()) rapidoMostrarMonto(); });
 $("rapCats").addEventListener("click", (e) => {
-  if (e.target.closest("[data-cat-mas]")) { $("formMovimiento").classList.add("rapido-ver-cat"); $("movCategoria").focus(); return; }
+  if (e.target.closest("[data-cat-mas]")) {
+    $("formMovimiento").classList.add("rapido-ver-cat");
+    // Se muestra el desplegable de categorías y se sube hasta el medio de la pantalla (si no, queda tapado por el teclado)
+    const sel = $("movCategoria");
+    requestAnimationFrame(() => {
+      const lab = sel.closest("label") || sel;
+      lab.scrollIntoView({ block: "center", behavior: "smooth" });
+      try { sel.focus({ preventScroll: true }); } catch (_) { sel.focus(); }
+    });
+    return;
+  }
   const b = e.target.closest("[data-cat]");
   if (!b) return;
   $("movCategoria").value = b.dataset.cat;
