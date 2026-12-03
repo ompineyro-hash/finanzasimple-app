@@ -460,6 +460,7 @@ const TRADUCCIONES = {
     vozAutoDet: "La más natural de tu aparato",
     vozMuestra: "Hola, así suena mi voz.",
     vozNinguna: "Tu aparato no tiene voces para este idioma.",
+    vozMas: "Más voces",
     letraVistaTit: "Así se ve",
     letraExtraTit: "Para leer mejor",
     letraEjCat: "Supermercado",
@@ -1168,6 +1169,7 @@ const TRADUCCIONES = {
     vozAutoDet: "A mais natural do seu aparelho",
     vozMuestra: "Olá, é assim que minha voz soa.",
     vozNinguna: "Seu aparelho não tem vozes para este idioma.",
+    vozMas: "Mais vozes",
     letraVistaTit: "Assim fica",
     letraExtraTit: "Para ler melhor",
     letraEjCat: "Supermercado",
@@ -1892,6 +1894,7 @@ const TRADUCCIONES = {
     vozAutoDet: "The most natural one on your device",
     vozMuestra: "Hi, this is how my voice sounds.",
     vozNinguna: "Your device has no voices for this language.",
+    vozMas: "More voices",
     letraVistaTit: "How it looks",
     letraExtraTit: "Easier to read",
     letraEjCat: "Supermarket",
@@ -4678,13 +4681,44 @@ $("btnGuardarNombre") && $("btnGuardarNombre").addEventListener("click", async (
   mostrarToast(t("nombreGuardado"));
 });
 document.querySelectorAll('[data-config="configPanelNombre"]').forEach((b) => b.addEventListener("click", () => { $("inputNombre").value = nombreUsuario(); }));
+// País de la voz en palabras (es-AR → Argentina), en el idioma de la app
+function paisDeVoz(x) {
+  const reg = String(x.lang || "").replace("_", "-").split("-")[1];
+  if (!reg) return x.lang || "";
+  try { return new Intl.DisplayNames([idiomaActual || "es"], { type: "region" }).of(reg.toUpperCase()) || x.lang; } catch (e) { return x.lang; }
+}
+// Lista de voces: primero las recomendadas (es: Elena, Tomás de Argentina; Valentina, Mateo de Uruguay), el resto en "Más voces" por país.
+// Se esconden las voces viejas de Windows (Helena, Laura, Pablo) y Guinea Ecuatorial.
+function vocesParaLista(voces, lang) {
+  const region = (x) => String(x.lang || "").replace("_", "-").split("-")[1] || "";
+  const viejas = (x) => /\b(Helena|Laura|Pablo)\b/i.test(x.name || "") && !/online|natural/i.test(x.name || "");
+  const utiles = voces.filter((x) => region(x).toUpperCase() !== "GQ" && !viejas(x));
+  const regionPref = lang.split("-")[1];
+  const orden = [/Elena/i, /Tom[aá]s/i, /Valentina/i, /Mateo/i];
+  const rango = (x) => { const i = orden.findIndex((re) => re.test(x.name || "")); return i >= 0 ? i : 10; };
+  const esTop = (x) => (lang.startsWith("es")
+    ? (region(x).toUpperCase() === "AR" || (region(x).toUpperCase() === "UY" && rango(x) < 10))
+    : region(x).toUpperCase() === regionPref);
+  const principales = utiles.filter(esTop).sort((a, b) => rango(a) - rango(b) || (a.name > b.name ? 1 : -1));
+  const otras = utiles.filter((x) => !esTop(x)).sort((a, b) => paisDeVoz(a).localeCompare(paisDeVoz(b)) || (a.name > b.name ? 1 : -1));
+  return { principales, otras };
+}
 function renderVocesConfig() {
   const cont = $("vozOpciones");
   if (!cont) return;
   const { lang, voces } = vocesDelIdioma();
   const sel = vozGuardada();
   const fila = (id, nombre, det) => `<button type="button" class="tema-opcion${(sel || "") === id ? " activo" : ""}" data-voz-id="${escapeHTML(id)}"><span class="tema-opcion-ic" data-ico="altavoz"></span><span><span>${escapeHTML(nombre)}</span><small>${escapeHTML(det)}</small></span></button>`;
-  cont.innerHTML = fila("", t("vozAuto"), t("vozAutoDet")) + (voces.length ? voces.map((x) => fila(vozId(x), nombreVozCorto(x), x.lang)).join("") : `<p class="texto-ayuda">${escapeHTML(t("vozNinguna"))}</p>`);
+  const nuevas = vocesParaLista(voces, lang);
+  const filaVoz = (x) => fila(vozId(x), nombreVozCorto(x), paisDeVoz(x));
+  let html = fila("", t("vozAuto"), t("vozAutoDet"));
+  if (!nuevas.principales.length && !nuevas.otras.length) html += `<p class="texto-ayuda">${escapeHTML(t("vozNinguna"))}</p>`;
+  html += nuevas.principales.map(filaVoz).join("");
+  if (nuevas.otras.length) {
+    const abierto = nuevas.otras.some((x) => vozId(x) === sel);
+    html += `<details class="voz-mas"${abierto ? " open" : ""}><summary>${escapeHTML(t("vozMas"))}</summary>${nuevas.otras.map(filaVoz).join("")}</details>`;
+  }
+  cont.innerHTML = html;
   pintarIconosAjustes();
   cont.querySelectorAll("[data-voz-id]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.vozId;

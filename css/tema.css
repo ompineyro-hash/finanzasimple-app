@@ -944,3 +944,7 @@ html[data-tema="oscuro"] .topbar #valorGastos,html[data-tema="oscuro"] .flecha-r
 .cuota-fila .mov-icono.gasto,.cuota-fila .mov-icono.ingreso{background:color-mix(in srgb,var(--cat-c,#94A3B8) 20%,transparent);color:color-mix(in srgb,var(--cat-c,#94A3B8) 55%,#000);}
 html[data-tema="oscuro"] .lista-movimientos .mov-icono.gasto,html[data-tema="oscuro"] .lista-movimientos .mov-icono.ingreso,
 html[data-tema="oscuro"] .cuota-fila .mov-icono.gasto,html[data-tema="oscuro"] .cuota-fila .mov-icono.ingreso{background:color-mix(in srgb,var(--cat-c,#94A3B8) 22%,transparent);color:var(--cat-c,#94A3B8);}
+
+/* Ajustes → Voz: "Más voces" plegable */
+.voz-mas{margin-top:10px;display:flex;flex-direction:column;gap:10px;}
+.voz-mas>summary{cursor:pointer;font-weight:700;color:var(--primario);padding:12px 4px;font-size:calc(17px * var(--letra,1));}
