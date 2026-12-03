@@ -761,3 +761,7 @@ html[data-tema="oscuro"] .mov-icono.gasto,html[data-tema="oscuro"] .mov-icono.in
 .idioma-pick-top .idioma-btn{min-height:34px;padding:4px 7px;font-size:calc(clamp(11px, 3.3vw, 13px) * min(var(--letra,1), 1.12));gap:5px;}
 .idioma-pick-top .idioma-flag svg{width:18px;height:12px;}
 @media (max-width:640px){.idioma-pick-top .idioma-txt{display:none;}}
+
+/* Ícono de cada movimiento con el color fijo de su categoría (--cat-c) */
+.mov-icono.gasto,.mov-icono.ingreso{background:color-mix(in srgb,var(--cat-c,#94A3B8) 20%,transparent);color:color-mix(in srgb,var(--cat-c,#94A3B8) 55%,#000);}
+html[data-tema="oscuro"] .mov-icono.gasto,html[data-tema="oscuro"] .mov-icono.ingreso{background:color-mix(in srgb,var(--cat-c,#94A3B8) 22%,transparent);color:var(--cat-c,#94A3B8);}

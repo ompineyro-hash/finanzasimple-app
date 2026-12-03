@@ -4167,7 +4167,7 @@ async function renderCuotas() {
   cont.innerHTML = filas.map(({ g, actual, restan, pct }) => `
     <div class="cuota-tarjeta">
       <div class="cuota-fila">
-        <div class="mov-icono gasto" style="--cat-h:${tonoCategoria(g.categoria)}" aria-hidden="true">${iconoCategoria(g.categoria) || svgIcono("tarjeta")}</div>
+        <div class="mov-icono gasto" style="--cat-h:${tonoCategoria(g.categoria)};--cat-c:${colorDeCategoria(g.categoria, true)}" aria-hidden="true">${iconoCategoria(g.categoria) || svgIcono("tarjeta")}</div>
         <div class="cuota-txt">
           <b>${escapeHTML(g.base || g.categoria)}</b>
           <span>${escapeHTML(t("cuotaXdeN").replace("{k}", actual.k).replace("{n}", g.n))} · ${escapeHTML(g.cuenta || "")}</span>
@@ -4460,7 +4460,7 @@ function renderMovimientos() {
     const chk = modoClasificar ? `<input type="checkbox" class="clasif-chk" data-chk="${m.id}" ${clasifSel.has(m.id) ? "checked" : ""} aria-label="${escapeHTML(m.categoria)}">` : "";
     return antes + `
       <div class="${clases}${modoClasificar && clasifSel.has(m.id) ? " clasif-marcado" : ""}" data-id="${m.id}">${chk}
-        <div class="mov-icono ${esGasto ? "gasto" : "ingreso"}" style="--cat-h:${tonoCategoria(m.categoria)}" role="img" aria-label="${esGasto ? t("segGasto") : t("segIngreso")}">${iconoCategoria(m.categoria) || (esGasto ? "↓" : "↑")}</div>
+        <div class="mov-icono ${esGasto ? "gasto" : "ingreso"}" style="--cat-h:${tonoCategoria(m.categoria)};--cat-c:${colorDeCategoria(m.categoria, esGasto)}" role="img" aria-label="${esGasto ? t("segGasto") : t("segIngreso")}">${iconoCategoria(m.categoria) || (esGasto ? "↓" : "↑")}</div>
         <div class="mov-info">
           <div class="mov-categoria">${escapeHTML(m.categoria)}${m.comprobante ? " 📎" : ""}</div>
           <div class="mov-detalle">${escapeHTML(m.cuenta)}${m.detalle ? " · " + escapeHTML(m.detalle) : ""}</div>
@@ -4954,9 +4954,9 @@ function abrirAnuario(lista, anio, todos = []) {
   if (topCat.length && gasT > 0 && sinClasifT / gasT < 0.5) {
     const pc = (v) => Math.round((v / gasT) * 100);
     pantallas.push(`<div class="an-sub">${escapeHTML(t("anCatTit"))}</div>
-     <div class="an-gran">${escapeHTML(topCat[0][0])}</div>
+     <div class="an-gran" style="color:${colorDeCategoria(topCat[0][0], true)}">${escapeHTML(topCat[0][0])}</div>
      <div class="an-sub">${escapeHTML(t("anCatLlevo").replace("{n}", pc(topCat[0][1])))}</div>
-     <div class="an-lista">${topCat.map(([c, v], k) => `<div class="an-fila"><span>${escapeHTML(c)}</span><span>${pc(v)}%</span></div><div class="an-pista"><div class="an-rell ${k === 0 ? "an-rrojo" : "an-rapagado"}" style="width:${Math.min(100, pc(v))}%"></div></div>`).join("")}</div>`);
+     <div class="an-lista">${topCat.map(([c, v], k) => `<div class="an-fila"><span>${escapeHTML(c)}</span><span>${pc(v)}%</span></div><div class="an-pista"><div class="an-rell" style="width:${Math.min(100, pc(v))}%;background:${colorDeCategoria(c, true)}"></div></div>`).join("")}</div>`);
   }
   if (gasT > 0 && sinClasifT / gasT >= 0.5) {
     pantallas.push(`<div class="an-sub">${escapeHTML(t("anCatTit"))}</div>
@@ -7557,7 +7557,21 @@ const COLORES_CAT_FIJOS_ING = [
   [/honorario|\bfee/, "#4C8DF6"],
   [/otros ingresos|outras receitas|other income/, "#22B8CF"],
 ];
+// El color de una categoría se calcula sobre TODAS las categorías del usuario (ordenadas por nombre),
+// así es el mismo en Análisis, Movimientos y el Anuario, aunque en cada pantalla se vean pocas.
 function coloresDeCategorias(nombres, esGasto) {
+  const tipo = esGasto ? "Gasto" : "Ingreso";
+  const todas = new Set(categorias.filter((c) => (c.tipo || "Gasto") === tipo).map((c) => c.nombre));
+  nombres.forEach((n) => todas.add(n));
+  const orden = [...todas].sort((a, b) => normalizarTexto(a).localeCompare(normalizarTexto(b)));
+  const mapa = coloresDeCategoriasBase(orden, esGasto);
+  const por = new Map(orden.map((n, i) => [n, mapa[i]]));
+  return nombres.map((n) => por.get(n));
+}
+function colorDeCategoria(nombre, esGasto) {
+  return coloresDeCategorias([nombre], esGasto)[0];
+}
+function coloresDeCategoriasBase(nombres, esGasto) {
   const paleta = esGasto ? COLORES_CAT_GASTO : COLORES_CAT_INGRESO;
   const fijos = esGasto ? COLORES_CAT_FIJOS : COLORES_CAT_FIJOS_ING;
   const usados = new Set();
