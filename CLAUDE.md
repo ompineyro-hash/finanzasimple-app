@@ -192,3 +192,12 @@ No: conexión con bancos.
 - v211–v212 modo claro: arreglada la franja blanca del celular bajo la fila del mes (`.topbar-resumen{display:flow-root}`: el margen de las tarjetas se salía del bloque verde); tilde en la opción elegida (`.tema-opcion.activo::after`); ícono de Zona de riesgo en coral.
 - Lista de Edu que sigue abierta: nombre y CUIT en Términos (Edu); probar ¿Me alcanza?/Tengo coral con cuenta en negativo; voz con micrófono e iPhone; decisiones de Edu (Azure, voz por defecto, captura de pago); aviso de fijos el día del vencimiento; anillo vacío de Análisis y "Gastaste menos del 1%"; ícono violeta de la página de venta; 22 vs 23 casillas del anuario; cierre de primeros pasos (🎉, tarjetas tocables); panel sin datos oculta filtros; confirmar Inter en botones y campos; animaciones cortas y "reducir movimiento".
 - Confirmado por Edu: voz = solo "Decilo todo junto".
+
+## Novedades 3/12/2026 (sw.js v219) — v213 a v219
+- v213 Análisis: "Gastaste menos del 1%" (`barraGastoMenos1`), sin anillo si no hay datos; ícono violeta de la venta arreglado; Zona de riesgo en coral.
+- v214 Escanear QR siempre en la fila de arriba de Nuevo movimiento (`#rapQR2` oculto).
+- v215–v217 `antesala.html` (venta) en es/pt/en (diccionario en el mismo archivo, banderas, guarda `fs_idioma` y `fs_idioma_eleg`) y sigue el tema elegido en la app (`fs_tema` → `data-forzar` en html).
+- v216 "¿Me alcanza?": textos "Con lo que tenés en tus cuentas…" y línea `alcCubre` ("Este mes sale más de lo que entra…"). Préstamos en coral dentro de "Debo" (`sit-pres-debo`).
+- v218 Movimientos sin datos del mes: se ocultan filtros, buscador y Clasificar (clase `sin-datos` en `#vistaMovimientos`).
+- v219 Inter también en `panel.html`; línea del gráfico 1,1 s; "reducir movimiento" apaga TODAS las animaciones (regla global en `css/tema.css`). El "latido" del botón + (3,2 s, repetido) se dejó: preguntar a Edu.
+- Abierto: nombre y CUIT en Términos (Edu); 22 vs 23 casillas del anuario (hace falta captura de Edu); probar ¿Me alcanza?/Tengo coral/"cubriendo" con cuenta en negativo; voz con micrófono e iPhone; Azure (decide Edu); aviso de fijos el día del vencimiento; colores Alquileres (rosa) y tonos marrones parecidos; frase "Si no, no pagás nada" en la FAQ de venta (Marcelo decide); revisar PT/EN con alguien que hable portugués.
