@@ -955,3 +955,15 @@ html[data-tema="oscuro"] .cuota-fila .mov-icono.gasto,html[data-tema="oscuro"] .
 .voz-mas>summary::before{content:"";width:1em;height:1em;flex:0 0 1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s;}
 .voz-mas[open]>summary::before{transform:rotate(90deg);}
 .voz-mas>.tema-opcion{width:100%;box-sizing:border-box;}
+
+/* Opción elegida (Apariencia, Letra, Voz): borde, fondo suave y tilde a la derecha, para que no dependa solo del color del borde */
+.tema-opcion{position:relative;}
+.tema-opcion.activo:not([role="switch"]){background:color-mix(in srgb,var(--primario) 14%,var(--papel-alto));padding-right:52px;}
+.tema-opcion.activo:not([role="switch"])::after{content:"";position:absolute;right:16px;top:50%;width:24px;height:24px;margin-top:-12px;background:var(--primario);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;}
+
+/* Zona de riesgo: el ícono va en coral, igual que el texto (pedido de Edu) */
+.config-lista .config-tarjeta-peligro .config-tarjeta-icono,
+html[data-tema="oscuro"] .config-lista .config-tarjeta-peligro .config-tarjeta-icono{background:transparent;color:var(--peligro);}
+
+/* Celular, modo claro: el margen de las tarjetas se salía del bloque verde y dejaba una franja blanca bajo la fila del mes */
+.topbar.topbar-scroll .topbar-resumen{display:flow-root;}
