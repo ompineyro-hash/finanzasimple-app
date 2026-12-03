@@ -461,6 +461,7 @@ const TRADUCCIONES = {
     vozMuestra: "Hola, así suena mi voz.",
     vozNinguna: "Tu aparato no tiene voces para este idioma.",
     vozMas: "Más voces",
+    vozLatino: "Español latinoamericano",
     letraVistaTit: "Así se ve",
     letraExtraTit: "Para leer mejor",
     letraEjCat: "Supermercado",
@@ -1170,6 +1171,7 @@ const TRADUCCIONES = {
     vozMuestra: "Olá, é assim que minha voz soa.",
     vozNinguna: "Seu aparelho não tem vozes para este idioma.",
     vozMas: "Mais vozes",
+    vozLatino: "Espanhol latino-americano",
     letraVistaTit: "Assim fica",
     letraExtraTit: "Para ler melhor",
     letraEjCat: "Supermercado",
@@ -1895,6 +1897,7 @@ const TRADUCCIONES = {
     vozMuestra: "Hi, this is how my voice sounds.",
     vozNinguna: "Your device has no voices for this language.",
     vozMas: "More voices",
+    vozLatino: "Latin American Spanish",
     letraVistaTit: "How it looks",
     letraExtraTit: "Easier to read",
     letraEjCat: "Supermarket",
@@ -4669,7 +4672,7 @@ function vocesDelIdioma() {
   const voces = ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).filter((x) => (x.lang || "").toLowerCase().startsWith(idioma));
   return { lang, voces: voces.sort((a, b) => (a.name > b.name ? 1 : -1)) };
 }
-function nombreVozCorto(x) { return String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google "); }
+function nombreVozCorto(x) { return String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google ").replace(/\s+(de|do|of|from)\s+(Estados Unidos|United States|EE\.?\s?UU\.?|Espa[nñ]a|Spain|M[eé]xico|Argentina|Brasil|Brazil|Reino Unido|United Kingdom)\s*$/i, ""); }
 $("btnGuardarNombre") && $("btnGuardarNombre").addEventListener("click", async () => {
   const inp = $("inputNombre");
   const nombre = inp.value.trim().slice(0, 40);
@@ -4686,6 +4689,17 @@ function paisDeVoz(x) {
   const reg = String(x.lang || "").replace("_", "-").split("-")[1];
   if (!reg) return x.lang || "";
   try { return new Intl.DisplayNames([idiomaActual || "es"], { type: "region" }).of(reg.toUpperCase()) || x.lang; } catch (e) { return x.lang; }
+}
+// "Español · Estados Unidos": el idioma de la voz y su país, en palabras
+function idiomaYPaisDeVoz(x) {
+  const base = String(x.lang || "").replace("_", "-").split("-")[0];
+  // El español de Estados Unidos es el latino neutro: se dice así para que no parezca inglés
+  if (/^es[-_]us$/i.test(x.lang || "")) return t("vozLatino");
+  let idi = "";
+  try { idi = new Intl.DisplayNames([idiomaActual || "es"], { type: "language" }).of(base) || ""; } catch (e) {}
+  idi = idi ? idi.charAt(0).toUpperCase() + idi.slice(1) : "";
+  const pais = paisDeVoz(x);
+  return idi && pais && pais !== x.lang ? idi + " · " + pais : (idi || pais);
 }
 // Lista de voces: primero las recomendadas (es: Elena, Tomás de Argentina; Valentina, Mateo de Uruguay), el resto en "Más voces" por país.
 // Se esconden las voces viejas de Windows (Helena, Laura, Pablo) y Guinea Ecuatorial.
@@ -4710,7 +4724,7 @@ function renderVocesConfig() {
   const sel = vozGuardada();
   const fila = (id, nombre, det) => `<button type="button" class="tema-opcion${(sel || "") === id ? " activo" : ""}" data-voz-id="${escapeHTML(id)}"><span class="tema-opcion-ic" data-ico="altavoz"></span><span><span>${escapeHTML(nombre)}</span><small>${escapeHTML(det)}</small></span></button>`;
   const nuevas = vocesParaLista(voces, lang);
-  const filaVoz = (x) => fila(vozId(x), nombreVozCorto(x), paisDeVoz(x));
+  const filaVoz = (x) => fila(vozId(x), nombreVozCorto(x), idiomaYPaisDeVoz(x));
   let html = fila("", t("vozAuto"), t("vozAutoDet"));
   if (!nuevas.principales.length && !nuevas.otras.length) html += `<p class="texto-ayuda">${escapeHTML(t("vozNinguna"))}</p>`;
   html += nuevas.principales.map(filaVoz).join("");
