@@ -176,3 +176,11 @@ No: conexión con bancos.
 - Su plan figura "Plan mensual $ 4.000 · Pago activo hasta el 30/12": decidió seguir pagando por ahora. Pendiente: lugar sin cobro para dueños (dejar plan activo sin `plan_vence` en `profiles` desde Supabase; `planVigente()` lo acepta).
 - En Nuevo movimiento el botón "Otra…" solo abre la lista de categorías; no crea. Categorías nuevas: Ajustes → Categorías. Idea: que "Otra…" permita crear una categoría al momento.
 - Mañana/pendiente: guardar el primer ingreso (efectivo, alquiler), crear categoría "Alquileres", cargar gastos/ingresos fijos (alquileres, pagos habituales por MP).
+
+## Novedades 2/12/2026 (sw.js v199) — lista de Edu, puntos 5, 2 y 1
+- v197 Fijos: al editar un fijo (monto, día, nombre) también se actualiza el pendiente de este mes que no se pagó (`actualizarPendienteDeFijo` en `js/data.js`; el movimiento no guarda de qué fijo salió, se busca por tipo/cuenta/categoría/detalle anteriores). Probado en la cuenta de Marcelo.
+- v198 "¿Me alcanza?": con Tengo negativo dice "Hoy tenés saldo negativo. Si cobrás los $X que te deben, podrías gastar unos $Y por día" (en rojo). Idea de Marcelo: ellos pagan el último día y los cobros regularizan. Sin probar con un caso negativo real.
+- v199 Movimientos: lo que vence más adelante va en "Próximas" por su fecha de vencimiento; lo que se paga en el mes va en su día de pago; la fila "↪" de algo ya pagado no se repite. Probado en la cuenta de Marcelo.
+- SIN PUBLICAR (pendiente "sí" de Marcelo): Situación → "Tengo" en coral si es negativo (punto 8, una línea en `js/app.js`, sería v200; el cambio está en el árbol de trabajo, no commiteado).
+- Cuenta de Marcelo (diciembre): cargados saldos (BPN, Mercado Pago, USD), tarjetas como gasto provisorio "Tarjeta" (resumen final todavía no llegó: corregir el monto), cobro parcial del Lavadero ($1.000.000 cobrado, $1.200.000 pendiente 03/12). Falta ajustar el saldo de Mercado Pago ($1.625.777,87 pesos al 2/12 20:14; reservas $100.115,82 y US$23,26 aparte) y cargar pagos habituales.
+- Para Edu / pendientes: cargar montos con el teclado en la compu (hoy solo con los botones de pantalla; no deja pegar). La categoría "Otra…" abre la lista pero hay que mirar abajo del modal. Quedan de la lista de Edu: 3 (banderas SVG en Windows), 4, 6, 7, 9 y prioridad baja.
