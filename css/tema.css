@@ -966,3 +966,8 @@ html[data-tema="oscuro"] .config-lista .config-tarjeta-peligro .config-tarjeta-i
 
 /* "¿Me alcanza?": aclaración cuando el mes sale negativo */
 .alc-cubre{margin-top:6px;font-size:calc(15px * var(--letra,1));font-weight:600;color:var(--texto-suave);line-height:1.35;}
+
+/* Movimientos sin datos en el mes: sin filtros, Buscar ni Clasificar (pedido de Edu 3/12) */
+#vistaMovimientos.sin-datos #filaAccesosLista,
+#vistaMovimientos.sin-datos .searchBox,
+#vistaMovimientos.sin-datos #btnClasificar{display:none !important;}

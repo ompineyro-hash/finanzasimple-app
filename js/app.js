@@ -4416,6 +4416,9 @@ function renderMovimientos() {
   const hayBusqueda = !!($("textoBusqueda") && $("textoBusqueda").value.trim());
   const trVisibles = tipoFiltroActivo === "todo" && !hayBusqueda ? transferenciasMes : [];
 
+  // Sin movimientos en el mes: se esconden Todo/Ingresos/Gastos, Buscar y Clasificar (no sirven para nada todavía)
+  const vistaMov = $("vistaMovimientos");
+  if (vistaMov) vistaMov.classList.toggle("sin-datos", !movimientos.length && !transferenciasMes.length);
   if (!movimientos.length && !transferenciasMes.length) {
     cont.innerHTML = `<div class="vacio-lindo">
       <div class="vacio-lindo-ic" aria-hidden="true"><svg class="ic-linea" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/><path d="M6 6V5a2 2 0 0 1 2-2h9"/></svg></div>
