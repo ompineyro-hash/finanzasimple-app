@@ -948,3 +948,10 @@ html[data-tema="oscuro"] .cuota-fila .mov-icono.gasto,html[data-tema="oscuro"] .
 /* Ajustes → Voz: "Más voces" plegable */
 .voz-mas{margin-top:10px;display:flex;flex-direction:column;gap:10px;}
 .voz-mas>summary{cursor:pointer;font-weight:700;color:var(--primario);padding:12px 4px;font-size:calc(17px * var(--letra,1));}
+
+/* "Más voces": flecha de línea en vez del ▸ del navegador */
+.voz-mas>summary{list-style:none;display:flex;align-items:center;gap:8px;}
+.voz-mas>summary::-webkit-details-marker{display:none;}
+.voz-mas>summary::before{content:"";width:1em;height:1em;flex:0 0 1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s;}
+.voz-mas[open]>summary::before{transform:rotate(90deg);}
+.voz-mas>.tema-opcion{width:100%;box-sizing:border-box;}

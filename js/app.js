@@ -4672,7 +4672,12 @@ function vocesDelIdioma() {
   const voces = ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).filter((x) => (x.lang || "").toLowerCase().startsWith(idioma));
   return { lang, voces: voces.sort((a, b) => (a.name > b.name ? 1 : -1)) };
 }
-function nombreVozCorto(x) { return String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google ").replace(/\s+(de|do|of|from)\s+(Estados Unidos|United States|EE\.?\s?UU\.?|Espa[nñ]a|Spain|M[eé]xico|Argentina|Brasil|Brazil|Reino Unido|United Kingdom)\s*$/i, ""); }
+function nombreVozCorto(x) {
+  let n = String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+Online\s*\(Natural\)/i, "").replace(/^Tomas\b/, "Tom\u00e1s").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google ");
+  // Sin el país al final (ya se muestra abajo en palabras) y con la primera letra en mayúscula
+  n = n.replace(/\s+(de\s+|do\s+|of\s+|from\s+)?(Estados Unidos|United States|EE\.?\s?UU\.?|Espa[nñ]a|Spain|M[eé]xico|Mexico|Argentina|Brasil|Brazil|Portugal|Uruguay|Reino Unido|United Kingdom)\s*$/i, "").trim();
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
 $("btnGuardarNombre") && $("btnGuardarNombre").addEventListener("click", async () => {
   const inp = $("inputNombre");
   const nombre = inp.value.trim().slice(0, 40);
