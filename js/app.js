@@ -3332,7 +3332,7 @@ async function cerrarPendiente(id) {
   const m = pendientes.find((x) => x.id === id) || movimientos.find((x) => x.id === id);
   if (!m) return;
   try {
-    await marcarMovimientoPagado(id, hoyISO());
+    await marcarMovimientoPagado(id, hoyISO(), m.fecha);
     await cargarMesActual();
     mostrarToast(t(m.tipo === "Ingreso" ? "toastCobradoDet" : "toastPagadoDet").replace("{d}", () => m.categoria).replace("{m}", () => formatoMontoMov(m)), 6000);
   } catch (err) { mostrarToast(traducirErrorDatos(err)); }

@@ -171,10 +171,14 @@ async function listarPendientes(userId) {
 }
 
 // Cierra el ciclo: el movimiento pasa a pagado/cobrado con la fecha real.
-async function marcarMovimientoPagado(id, fechaReal) {
+// Si el movimiento tenía una fecha posterior a la real (se pagó/cobró antes de lo previsto), la fecha pasa a la real:
+// si no, queda "fecha de pago anterior a la fecha del movimiento" y al editarlo da error.
+async function marcarMovimientoPagado(id, fechaReal, fechaMovimiento) {
+  const campos = { estado: "pagado", fecha_pago: fechaReal, actualizado_en: new Date().toISOString() };
+  if (fechaMovimiento && String(fechaMovimiento) > String(fechaReal)) campos.fecha = fechaReal;
   const { error } = await sbClient
     .from("movimientos")
-    .update({ estado: "pagado", fecha_pago: fechaReal, actualizado_en: new Date().toISOString() })
+    .update(campos)
     .eq("id", id);
   if (error) throw error;
 }
