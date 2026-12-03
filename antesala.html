@@ -9,6 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Ingasto — Tus gastos e ingresos, claros y simples</title>
+<script>try{var _t=localStorage.getItem("fs_tema");if(_t==="claro"||_t==="oscuro")document.documentElement.setAttribute("data-forzar",_t);}catch(e){}</script>
 <meta name="description" content="Ingasto: anotá lo que gastás en segundos, mirá cuánto te queda a fin de mes y seguí tus cuotas. 25 días gratis, sin tarjeta.">
 <link rel="stylesheet" href="css/fuentes.css">
 <style>
@@ -88,26 +89,45 @@ footer nav{flex-wrap:wrap;gap:8px 20px}footer a{color:var(--texto)}
 footer .aviso{flex-basis:100%;margin:6px 0 0;font-size:15px;line-height:1.5;max-width:70ch}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.datos{grid-template-columns:1fr}nav .ocultar{display:none}header .wrap{gap:6px}.idiomas{margin-right:0}.idiomas a{padding:0 5px;gap:3px;font-size:14px}.idiomas a .f svg{width:20px;height:14px}.btn-chico{padding-left:12px;padding-right:12px}}
 @media(max-width:420px){.logo-t{display:none}}
-/* Modo claro: sigue el modo del teléfono o de la compu (igual que la app) */
+/* Modo claro/oscuro: si en la app se eligió Claro u Oscuro (Ajustes → Apariencia, se guarda en fs_tema) manda eso;
+   si está en Automático (o nunca se eligió) sigue el modo del teléfono o de la compu */
 @media (prefers-color-scheme:light){
-:root{--bg:#F5F7F6;--card:#FFFFFF;--borde:#DCE5E1;--texto:#12201C;--suave:#4F605A;--verde:#1F6E58;--ingreso:#157A52;--gasto:#B3361F}
-.legal-top{background:#EAF0ED}
-header{background:rgba(245,247,246,.94)}
-.idiomas a[aria-current]{background:#FFFFFF;box-shadow:0 1px 4px rgba(18,32,28,.12)}
-.pill{background:#DDF0E7;color:#175846}
-.btn-borde{border-color:#8FB8A8;color:#175846}
-.btn-chico{border-color:#8FB8A8}
-.card .ic{background:#E4F2EB !important;color:#1F6E58 !important}
-.card{box-shadow:0 2px 10px rgba(18,32,28,.06)}
-.datos{--texto:#EEF3F0;--suave:#CFE3DA;--ingreso:#8EE3C6;color:#EEF3F0}
-.plan{border-color:#5FAE95}
-.precio small{color:#4F605A}
-.plan li svg{color:#1F6E58}
-summary svg{color:#1F6E58}
-.contacto a{color:#175846}
-.res .barra{background:rgba(255,255,255,.28)}
-.tel{--card:#16201D;--borde:#22302B;--texto:#EEF3F0;--suave:#A9B9B3;--ingreso:#8EE3C6;--gasto:#FFB09A;color:#EEF3F0}
+html:not([data-forzar]){--bg:#F5F7F6;--card:#FFFFFF;--borde:#DCE5E1;--texto:#12201C;--suave:#4F605A;--verde:#1F6E58;--ingreso:#157A52;--gasto:#B3361F}
+html:not([data-forzar]) .legal-top{background:#EAF0ED}
+html:not([data-forzar]) header{background:rgba(245,247,246,.94)}
+html:not([data-forzar]) .idiomas a[aria-current]{background:#FFFFFF;box-shadow:0 1px 4px rgba(18,32,28,.12)}
+html:not([data-forzar]) .pill{background:#DDF0E7;color:#175846}
+html:not([data-forzar]) .btn-borde{border-color:#8FB8A8;color:#175846}
+html:not([data-forzar]) .btn-chico{border-color:#8FB8A8}
+html:not([data-forzar]) .card .ic{background:#E4F2EB !important;color:#1F6E58 !important}
+html:not([data-forzar]) .card{box-shadow:0 2px 10px rgba(18,32,28,.06)}
+html:not([data-forzar]) .datos{--texto:#EEF3F0;--suave:#CFE3DA;--ingreso:#8EE3C6;color:#EEF3F0}
+html:not([data-forzar]) .plan{border-color:#5FAE95}
+html:not([data-forzar]) .precio small{color:#4F605A}
+html:not([data-forzar]) .plan li svg{color:#1F6E58}
+html:not([data-forzar]) summary svg{color:#1F6E58}
+html:not([data-forzar]) .contacto a{color:#175846}
+html:not([data-forzar]) .res .barra{background:rgba(255,255,255,.28)}
+html:not([data-forzar]) .tel{--card:#16201D;--borde:#22302B;--texto:#EEF3F0;--suave:#A9B9B3;--ingreso:#8EE3C6;--gasto:#FFB09A;color:#EEF3F0}
 }
+html[data-forzar="claro"]{--bg:#F5F7F6;--card:#FFFFFF;--borde:#DCE5E1;--texto:#12201C;--suave:#4F605A;--verde:#1F6E58;--ingreso:#157A52;--gasto:#B3361F}
+html[data-forzar="claro"] .legal-top{background:#EAF0ED}
+html[data-forzar="claro"] header{background:rgba(245,247,246,.94)}
+html[data-forzar="claro"] .idiomas a[aria-current]{background:#FFFFFF;box-shadow:0 1px 4px rgba(18,32,28,.12)}
+html[data-forzar="claro"] .pill{background:#DDF0E7;color:#175846}
+html[data-forzar="claro"] .btn-borde{border-color:#8FB8A8;color:#175846}
+html[data-forzar="claro"] .btn-chico{border-color:#8FB8A8}
+html[data-forzar="claro"] .card .ic{background:#E4F2EB !important;color:#1F6E58 !important}
+html[data-forzar="claro"] .card{box-shadow:0 2px 10px rgba(18,32,28,.06)}
+html[data-forzar="claro"] .datos{--texto:#EEF3F0;--suave:#CFE3DA;--ingreso:#8EE3C6;color:#EEF3F0}
+html[data-forzar="claro"] .plan{border-color:#5FAE95}
+html[data-forzar="claro"] .precio small{color:#4F605A}
+html[data-forzar="claro"] .plan li svg{color:#1F6E58}
+html[data-forzar="claro"] summary svg{color:#1F6E58}
+html[data-forzar="claro"] .contacto a{color:#175846}
+html[data-forzar="claro"] .res .barra{background:rgba(255,255,255,.28)}
+html[data-forzar="claro"] .tel{--card:#16201D;--borde:#22302B;--texto:#EEF3F0;--suave:#A9B9B3;--ingreso:#8EE3C6;--gasto:#FFB09A;color:#EEF3F0}
+
 .mov{gap:6px;padding:10px 9px}.mov .ico{width:30px;height:30px}.mov b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.precio{font-size:clamp(40px,12vw,52px)}.precio small{white-space:nowrap}.btn{text-align:center;line-height:1.25;padding-top:8px;padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary svg{transition:none}}
 </style>
