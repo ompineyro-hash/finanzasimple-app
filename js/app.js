@@ -4747,10 +4747,13 @@ function renderVocesConfig() {
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t("vozMuestra"));
-      u.lang = lang; u.rate = 1; u.pitch = 1.05;
+      u.rate = 1; u.pitch = 1.05;
       const v = elegirMejorVoz(lang);
+      // El idioma del texto tiene que ser el de la voz elegida (es-UY, es-AR…): si no, el navegador a veces usa otra voz.
+      u.lang = v && v.lang ? v.lang : lang;
       if (v) u.voice = v;
-      window.speechSynthesis.speak(u);
+      // Pausa corta después de cancelar: sin ella Chrome/Edge a veces ignoran la voz elegida
+      setTimeout(() => { try { window.speechSynthesis.speak(u); } catch (e) {} }, 120);
     } catch (e) {}
   }));
 }
@@ -4763,8 +4766,9 @@ function leerFrase() {
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(textoParaVoz(fraseHablada));
   const lang = { es: "es-AR", pt: "pt-BR", en: "en-US" }[idiomaActual] || "es-AR";
-  u.lang = lang; u.rate = 1; u.pitch = 1.05;
+  u.rate = 1; u.pitch = 1.05;
   const v = elegirMejorVoz(lang);
+  u.lang = v && v.lang ? v.lang : lang;
   if (v) u.voice = v;
   u.onend = u.onerror = detenerLectura;
   if (b) { botonAcceso(b, "detener", t("fraDetener")); b.dataset.hablando = "1"; }
