@@ -938,3 +938,9 @@ html[data-tema="oscuro"] .topbar #valorGastos,html[data-tema="oscuro"] .flecha-r
 .config-lista .config-tarjeta:has(.config-tarjeta-valor)::after{grid-column:3;grid-row:1 / span 2;}
 .config-cuenta-textos{min-width:0;max-width:100%;}
 .config-cuenta-plan{display:block;width:fit-content;max-width:100%;border-radius:16px;padding:5px 14px;line-height:1.25;white-space:normal;overflow-wrap:break-word;font-size:calc(14.5px * min(var(--letra,1),1.15));}
+
+/* Color fijo por categoría (--cat-c) también en el fondo del ícono de Movimientos y de cuotas */
+.lista-movimientos .mov-icono.gasto,.lista-movimientos .mov-icono.ingreso,
+.cuota-fila .mov-icono.gasto,.cuota-fila .mov-icono.ingreso{background:color-mix(in srgb,var(--cat-c,#94A3B8) 20%,transparent);color:color-mix(in srgb,var(--cat-c,#94A3B8) 55%,#000);}
+html[data-tema="oscuro"] .lista-movimientos .mov-icono.gasto,html[data-tema="oscuro"] .lista-movimientos .mov-icono.ingreso,
+html[data-tema="oscuro"] .cuota-fila .mov-icono.gasto,html[data-tema="oscuro"] .cuota-fila .mov-icono.ingreso{background:color-mix(in srgb,var(--cat-c,#94A3B8) 22%,transparent);color:var(--cat-c,#94A3B8);}
