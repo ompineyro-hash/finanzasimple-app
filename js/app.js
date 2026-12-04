@@ -465,6 +465,8 @@ const TRADUCCIONES = {
     vozNinguna: "Tu aparato no tiene voces para este idioma.",
     vozMas: "Más voces",
     vozLatino: "Español latinoamericano",
+    vozLatinoNombre: "Español · Latinoamérica",
+    vozGoogle: "Voz de Google",
     letraVistaTit: "Así se ve",
     letraExtraTit: "Para leer mejor",
     letraEjCat: "Supermercado",
@@ -499,6 +501,7 @@ const TRADUCCIONES = {
     fraSinIng: "{ini} Gastaste {g}. {fin}",
     fraPct: "el {p}% de lo que ingresó",
     fraDoble: "más del doble de lo que ingresó",
+    fraConIngMas: "{ini} Entraron {i} y gastaste {g}: {d} más de lo que entró. {fin}",
     fraTop: "Lo que más pesó fue {c}, con {x}.",
     fraCasiSin: "Casi todo está sin clasificar, así que todavía no te puedo decir en qué se fue la plata. Clasificá tus gastos y te lo cuento mejor.",
     fraEscuchar: "Escuchar mi mes",
@@ -1179,6 +1182,8 @@ const TRADUCCIONES = {
     vozNinguna: "Seu aparelho não tem vozes para este idioma.",
     vozMas: "Mais vozes",
     vozLatino: "Espanhol latino-americano",
+    vozLatinoNombre: "Espanhol · América Latina",
+    vozGoogle: "Voz do Google",
     letraVistaTit: "Assim fica",
     letraExtraTit: "Para ler melhor",
     letraEjCat: "Supermercado",
@@ -1213,6 +1218,7 @@ const TRADUCCIONES = {
     fraSinIng: "{ini} Você gastou {g}. {fin}",
     fraPct: "{p}% do que entrou",
     fraDoble: "mais do dobro do que entrou",
+    fraConIngMas: "{ini} Entraram {i} e você gastou {g}: {d} a mais do que entrou. {fin}",
     fraTop: "O que mais pesou foi {c}, com {x}.",
     fraCasiSin: "Quase tudo está sem classificar, então ainda não consigo dizer em que o dinheiro foi. Classifique seus gastos e eu te conto melhor.",
     fraEscuchar: "Ouvir meu mês",
@@ -1909,6 +1915,8 @@ const TRADUCCIONES = {
     vozNinguna: "Your device has no voices for this language.",
     vozMas: "More voices",
     vozLatino: "Latin American Spanish",
+    vozLatinoNombre: "Spanish · Latin America",
+    vozGoogle: "Google voice",
     letraVistaTit: "How it looks",
     letraExtraTit: "Easier to read",
     letraEjCat: "Supermarket",
@@ -1943,6 +1951,7 @@ const TRADUCCIONES = {
     fraSinIng: "{ini} You spent {g}. {fin}",
     fraPct: "{p}% of what came in",
     fraDoble: "more than double what came in",
+    fraConIngMas: "{ini} You received {i} and spent {g}: {d} more than what came in. {fin}",
     fraTop: "The biggest item was {c}, with {x}.",
     fraCasiSin: "Almost everything is uncategorized, so I can't yet tell you where the money went. Categorize your spending and I'll tell you better.",
     fraEscuchar: "Listen to my month",
@@ -4690,7 +4699,14 @@ function vocesDelIdioma() {
   const voces = ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).filter((x) => (x.lang || "").toLowerCase().startsWith(idioma));
   return { lang, voces: voces.sort((a, b) => (a.name > b.name ? 1 : -1)) };
 }
+// Las voces de Google se llaman casi todas igual ("Google español"): se nombran por idioma y país
+function esVozGoogle(x) { return /^Google\b/i.test(String(x.name || "")); }
+function nombreVozGoogle(x) {
+  if (/^es[-_]us$/i.test(x.lang || "")) return t("vozLatinoNombre");
+  return idiomaYPaisDeVoz(x);
+}
 function nombreVozCorto(x) {
+  if (esVozGoogle(x)) return nombreVozGoogle(x);
   let n = String(x.name || "").replace(/^Microsoft\s+/i, "").replace(/\s+Online\s*\(Natural\)/i, "").replace(/^Tomas\b/, "Tom\u00e1s").replace(/\s+-\s+.*$/, "").replace(/^Google\s+/i, "Google ");
   // Sin el país al final (ya se muestra abajo en palabras) y con la primera letra en mayúscula
   n = n.replace(/\s+(de\s+|do\s+|of\s+|from\s+)?(Estados Unidos|United States|EE\.?\s?UU\.?|Espa[nñ]a|Spain|M[eé]xico|Mexico|Argentina|Brasil|Brazil|Portugal|Uruguay|Reino Unido|United Kingdom)\s*$/i, "").trim();
@@ -4747,7 +4763,7 @@ function renderVocesConfig() {
   const sel = vozGuardada();
   const fila = (id, nombre, det) => `<button type="button" class="tema-opcion${(sel || "") === id ? " activo" : ""}" data-voz-id="${escapeHTML(id)}"><span class="tema-opcion-ic" data-ico="altavoz"></span><span><span>${escapeHTML(nombre)}</span><small>${escapeHTML(det)}</small></span></button>`;
   const nuevas = vocesParaLista(voces, lang);
-  const filaVoz = (x) => fila(vozId(x), nombreVozCorto(x), idiomaYPaisDeVoz(x));
+  const filaVoz = (x) => fila(vozId(x), nombreVozCorto(x), esVozGoogle(x) ? t("vozGoogle") : idiomaYPaisDeVoz(x));
   let html = fila("", t("vozAuto"), t("vozAutoDet"));
   if (!nuevas.principales.length && !nuevas.otras.length) html += `<p class="texto-ayuda">${escapeHTML(t("vozNinguna"))}</p>`;
   html += nuevas.principales.map(filaVoz).join("");
@@ -4811,12 +4827,16 @@ function renderFrase() {
   const casiSin = sinC / totG >= 0.5 || !conCat.length;
   const [cat, monto] = conCat[0] || ["", 0];
   const pct = Math.round((totG / (ing || 1)) * 100);
-  const mes = idiomaActual === "en" ? nombreMes(fechaVista) : nombreMes(fechaVista).toLowerCase();
+  // Solo el nombre del mes ("diciembre"), sin el año
+  const mes = (() => { const tx = fechaVista.toLocaleString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { month: "long" }); return idiomaActual === "en" ? tx.charAt(0).toUpperCase() + tx.slice(1) : tx.toLowerCase(); })();
   const nom = nombreUsuario();
   const ini = (nom ? t("fraIni").replace("{n}", nom) : t("fraIniSin")).replace("{mes}", mes);
-  const frase = (ing > 0 ? t("fraConIng") : t("fraSinIng"))
+  // Si gastó más de lo que entró, se dice cuánto más (en plata), no el porcentaje
+  const pasa = ing > 0 && totG > ing;
+  const frase = (pasa ? t("fraConIngMas") : ing > 0 ? t("fraConIng") : t("fraSinIng"))
     .replace("{ini}", ini)
-    .replace("{pp}", pct >= 200 ? t("fraDoble") : t("fraPct").replace("{p}", pct))
+    .replace("{d}", formatoMonto(totG - ing))
+    .replace("{pp}", t("fraPct").replace("{p}", pct))
     .replace("{fin}", casiSin ? t("fraCasiSin") : t("fraTop")).replace("{i}", formatoMonto(ing)).replace("{g}", formatoMonto(totG))
     .replace("{p}", Math.round((totG / (ing || 1)) * 100)).replace("{c}", cat).replace("{x}", formatoMonto(monto));
   fraseHablada = frase;
