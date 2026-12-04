@@ -464,6 +464,11 @@ const TRADUCCIONES = {
     vozMuestra: "Hola, así suena mi voz.",
     vozNinguna: "Tu aparato no tiene voces para este idioma.",
     vozMas: "Más voces",
+    vozIngasto: "Voz de Ingasto",
+    vozIngastoDet: "Suena igual en todos los aparatos",
+    vozAparato: "Voz de tu aparato",
+    vozTope: "Llegaste al máximo de escuchas de hoy. Te leo con la voz de tu aparato.",
+    vozNoDisponible: "No se pudo cargar la voz de Ingasto. Probá de nuevo más tarde.",
     vozLatino: "Español latinoamericano",
     vozLatinoNombre: "Español · Latinoamérica",
     vozGoogle: "Voz de Google",
@@ -1181,6 +1186,11 @@ const TRADUCCIONES = {
     vozMuestra: "Olá, é assim que minha voz soa.",
     vozNinguna: "Seu aparelho não tem vozes para este idioma.",
     vozMas: "Mais vozes",
+    vozIngasto: "Voz do Ingasto",
+    vozIngastoDet: "Soa igual em todos os aparelhos",
+    vozAparato: "Voz do seu aparelho",
+    vozTope: "Você chegou ao limite de escutas de hoje. Vou ler com a voz do seu aparelho.",
+    vozNoDisponible: "Não foi possível carregar a voz do Ingasto. Tente de novo mais tarde.",
     vozLatino: "Espanhol latino-americano",
     vozLatinoNombre: "Espanhol · América Latina",
     vozGoogle: "Voz do Google",
@@ -1914,6 +1924,11 @@ const TRADUCCIONES = {
     vozMuestra: "Hi, this is how my voice sounds.",
     vozNinguna: "Your device has no voices for this language.",
     vozMas: "More voices",
+    vozIngasto: "Ingasto voice",
+    vozIngastoDet: "Sounds the same on every device",
+    vozAparato: "Your device's voice",
+    vozTope: "You've reached today's listening limit. I'll read it with your device's voice.",
+    vozNoDisponible: "Couldn't load the Ingasto voice. Please try again later.",
     vozLatino: "Latin American Spanish",
     vozLatinoNombre: "Spanish · Latin America",
     vozGoogle: "Google voice",
@@ -3197,8 +3212,8 @@ function pintarValoresAjustes() {
   const letra = { normal: "letraNormal", grande: "letraGrande", muy: "letraMuy" }[letraGuardada()] || "letraNormal";
   const vg = vozGuardada();
   const vNombre = nombreUsuario() || t("nombreVacio");
-  const vObj = vg ? ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).find((x) => vozId(x) === vg) : null;
-  const v = { nombre: vNombre, voz: vObj ? nombreVozCorto(vObj) : t("vozAuto"), idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
+  const vObj = vg && vg !== "aparato" ? ((window.speechSynthesis && window.speechSynthesis.getVoices()) || []).find((x) => vozId(x) === vg) : null;
+  const v = { nombre: vNombre, voz: vObj ? nombreVozCorto(vObj) : (vg === "aparato" ? t("vozAparato") : t("vozIngasto")), idioma: nombres[idiomaActual] || "Español", moneda: (typeof monedaBase === "function" ? monedaBase() : ""), tema: t(tema), letra: t(letra) };
   document.querySelectorAll("[data-valor]").forEach((el) => { el.textContent = v[el.dataset.valor] || ""; });
 }
 function nombreUsuario() {
@@ -4662,7 +4677,47 @@ function textoParaVoz(txt) {
     .replace(/(\u2212|-)?(ARS|USD|BRL|EUR|UYU|US\$|R\$|\$U|€|\$)[\s\u00A0]?(\d[\d.,]*\d|\d)/g, (m, neg, c, n) => { const [e, cs] = numeroParaVoz(n); return (neg ? menos : "") + e + " " + (palabra[porSimbolo[c] || c] || c) + cs; })
     .replace(/%/g, idiomaActual === "en" ? " percent" : " por ciento");
 }
-function detenerLectura() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} const b = $("btnEscucharMes"); if (b) { botonAcceso(b, "altavoz", t("fraEscuchar")); b.dataset.hablando = ""; } }
+// Voz de Ingasto (Azure, por la función "voz-azure"): suena igual en todos los aparatos.
+// Si falla o se llega al tope del día, se lee con la voz del aparato.
+let audioVoz = null;      // un solo <audio>, reutilizado (en iPhone hay que "desbloquearlo" con el toque de la persona)
+let tokenLectura = 0;     // sube cada vez que se arranca o se para: si cambió, la respuesta que llega tarde se descarta
+const cacheVoz = new Map(); // idioma|texto → audio ya pedido (repetir la escucha no gasta cupo)
+const WAV_SILENCIO = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+function usaVozIngasto() { return vozGuardada() === ""; }
+function desbloquearAudio() {
+  if (!audioVoz) audioVoz = new Audio();
+  try { audioVoz.src = WAV_SILENCIO; const p = audioVoz.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  return audioVoz;
+}
+async function pedirAudioIngasto(texto) {
+  const clave = idiomaActual + "|" + texto;
+  if (cacheVoz.has(clave)) return cacheVoz.get(clave);
+  const { data } = await sbClient.auth.getSession();
+  const tok = data && data.session && data.session.access_token;
+  if (!tok) { const e = new Error("sin_sesion"); e.motivo = "sin_sesion"; throw e; }
+  const r = await fetch(SUPABASE_URL + "/functions/v1/voz-azure", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok, apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ texto, idioma: idiomaActual }),
+  });
+  if (!r.ok) {
+    let motivo = "";
+    try { motivo = (await r.json()).motivo || ""; } catch (e) {}
+    const e = new Error(motivo || "http_" + r.status); e.motivo = motivo || "http_" + r.status; throw e;
+  }
+  const url = URL.createObjectURL(await r.blob());
+  cacheVoz.set(clave, url);
+  return url;
+}
+// Muestra de la voz de Ingasto en Ajustes → Voz
+function muestraVozIngasto() {
+  const el = desbloquearAudio();
+  const mio = ++tokenLectura;
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  pedirAudioIngasto(t("vozMuestra")).then((url) => { if (mio !== tokenLectura) return; el.src = url; return el.play(); })
+    .catch((e) => { if (mio === tokenLectura) mostrarToast(t(/^tope_/.test(e.motivo || "") ? "vozTope" : "vozNoDisponible")); });
+}
+function detenerLectura() { tokenLectura++; try { if (audioVoz) { audioVoz.onended = audioVoz.onerror = null; audioVoz.pause(); } } catch {} try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} const b = $("btnEscucharMes"); if (b) { botonAcceso(b, "altavoz", t("fraEscuchar")); b.dataset.hablando = ""; } }
 // Entre las voces del aparato, la que suena más natural: las "naturales/neuronales/Google" ganan a las robóticas.
 function vozGuardada() { try { return localStorage.getItem("fs_voz") || ""; } catch (e) { return ""; } }
 function vozId(x) { return x.voiceURI || (x.name + "|" + x.lang); }
@@ -4764,7 +4819,7 @@ function renderVocesConfig() {
   const fila = (id, nombre, det) => `<button type="button" class="tema-opcion${(sel || "") === id ? " activo" : ""}" data-voz-id="${escapeHTML(id)}"><span class="tema-opcion-ic" data-ico="altavoz"></span><span><span>${escapeHTML(nombre)}</span><small>${escapeHTML(det)}</small></span></button>`;
   const nuevas = vocesParaLista(voces, lang);
   const filaVoz = (x) => fila(vozId(x), nombreVozCorto(x), esVozGoogle(x) ? t("vozGoogle") : idiomaYPaisDeVoz(x));
-  let html = fila("", t("vozAuto"), t("vozAutoDet"));
+  let html = fila("", t("vozIngasto"), t("vozIngastoDet")) + fila("aparato", t("vozAparato"), t("vozAutoDet"));
   if (!nuevas.principales.length && !nuevas.otras.length) html += `<p class="texto-ayuda">${escapeHTML(t("vozNinguna"))}</p>`;
   html += nuevas.principales.map(filaVoz).join("");
   if (nuevas.otras.length) {
@@ -4778,6 +4833,8 @@ function renderVocesConfig() {
     try { localStorage.setItem("fs_voz", id); } catch (e) {}
     renderVocesConfig();
     pintarValoresAjustes();
+    if (id === "") { muestraVozIngasto(); return; }
+    try { if (audioVoz) audioVoz.pause(); tokenLectura++; } catch (e) {}
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t("vozMuestra"));
@@ -4795,10 +4852,30 @@ document.querySelectorAll('[data-config="configPanelVoz"]').forEach((b) => b.add
 if (window.speechSynthesis) window.speechSynthesis.addEventListener && window.speechSynthesis.addEventListener("voiceschanged", () => { const pn = $("configPanelVoz"); if (pn && !pn.hidden) renderVocesConfig(); });
 function leerFrase() {
   const b = $("btnEscucharMes");
-  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { mostrarToast(t("fraNoVoz")); return; }
   if (b && b.dataset.hablando) { detenerLectura(); return; }
+  const texto = textoParaVoz(fraseHablada);
+  if (usaVozIngasto() && navigator.onLine !== false) {
+    const el = desbloquearAudio(); // tiene que ir antes de cualquier espera: es lo que permite sonar en iPhone
+    if (b) { botonAcceso(b, "detener", t("fraDetener")); b.dataset.hablando = "1"; }
+    const mio = ++tokenLectura;
+    pedirAudioIngasto(texto).then((url) => {
+      if (mio !== tokenLectura) return;
+      el.onended = el.onerror = () => { if (mio === tokenLectura) detenerLectura(); };
+      el.src = url;
+      return el.play();
+    }).catch((e) => {
+      if (mio !== tokenLectura) return;
+      if (/^tope_/.test((e && e.motivo) || "")) mostrarToast(t("vozTope"));
+      leerConVozAparato(texto, b);
+    });
+    return;
+  }
+  leerConVozAparato(texto, b);
+}
+function leerConVozAparato(texto, b) {
+  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { detenerLectura(); mostrarToast(t("fraNoVoz")); return; }
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(textoParaVoz(fraseHablada));
+  const u = new SpeechSynthesisUtterance(texto);
   const lang = { es: "es-AR", pt: "pt-BR", en: "en-US" }[idiomaActual] || "es-AR";
   u.rate = 1; u.pitch = 1.05;
   const v = elegirMejorVoz(lang);
