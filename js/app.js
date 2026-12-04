@@ -4921,7 +4921,8 @@ async function renderCambio() {
     const a = porCat(antes), b = porCat(ahoraL);
     const totA = Object.values(a).reduce((x, y) => x + y, 0), totB = Object.values(b).reduce((x, y) => x + y, 0);
     const dif = Math.round((totB - totA) * 100) / 100;
-    const mesAnt = idiomaActual === "en" ? nombreMes(ant) : nombreMes(ant).toLowerCase();
+    // Solo el nombre del mes ("noviembre"), sin el año
+    const mesAnt = (() => { const tx = ant.toLocaleString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { month: "long" }); return idiomaActual === "en" ? tx.charAt(0).toUpperCase() + tx.slice(1) : tx.toLowerCase(); })();
     const frase = dif > 0 ? t("cambMas") : dif < 0 ? t("cambMenos") : t("cambIgual");
     const lineas = [frase.replace("{x}", formatoMonto(Math.abs(dif))).replace("{m}", mesAnt)];
     const cats = [...new Set([...Object.keys(a), ...Object.keys(b)])].map((c) => ({ c, d: (b[c] || 0) - (a[c] || 0) }));
