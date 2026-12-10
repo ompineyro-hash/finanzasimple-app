@@ -99,7 +99,7 @@
         </table>
       </div>
       <div class="pie">
-        Se cuentan los movimientos según su fecha, sin las cuentas del equipo ni de prueba. Si alguien carga un gasto con fecha vieja, se suma a la semana de esa fecha.
+        Se cuentan los movimientos según su fecha, sin las cuentas del equipo ni de prueba. Si alguien carga un gasto con fecha vieja, se suma a la semana de esa fecha. No se muestran las semanas futuras (cuotas de meses que vienen).
       </div>
     </div>
 
@@ -530,7 +530,8 @@
     try {
       var r = await sbClient.rpc("panel_semanal");
       if (r.error || !r.data) return;
-      var filas = r.data.slice().sort(function (a, b) { return String(b.s_semana).localeCompare(String(a.s_semana)); }).slice(0, 8);
+      var hoyIso = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
+      var filas = r.data.filter(function (x) { return String(x.s_semana) <= hoyIso; }).sort(function (a, b) { return String(b.s_semana).localeCompare(String(a.s_semana)); }).slice(0, 8);
       $("filasSemanal").innerHTML = filas.map(function (x) {
         var d = new Date(String(x.s_semana) + "T12:00:00");
         return "<tr><td>" + d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" }) + "</td>" +
