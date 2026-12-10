@@ -2937,9 +2937,9 @@ if ($("btnSalirPruebaVencida")) {
 // ============================================================
 // Cuántos días de prueba gratis tiene cada usuario nuevo.
 const DIAS_DE_PRUEBA = 25;
-// Reinicio de la prueba (18/11/2026): a todos los que se registraron antes de esta fecha
+// Reinicio de la prueba (10/12/2026, antes 18/11): a todos los que se registraron antes de esta fecha
 // se les cuentan los 25 días desde acá. Debe coincidir con `trial_vigente()` en Supabase y con panel.html.
-const REINICIO_PRUEBA = new Date("2026-11-18T03:00:00Z").getTime();
+const REINICIO_PRUEBA = new Date("2026-12-15T03:00:00Z").getTime();
 
 // Plan pago vigente: activo y, si tiene fecha de vencimiento, que no haya pasado.
 // Sin fecha (plan_vence vacío) = sin vencimiento (cuentas activadas a mano).
