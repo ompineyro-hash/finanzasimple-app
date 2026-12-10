@@ -35,8 +35,8 @@
   .filtros label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
   .tabla-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; font-size: 12px; color: #6B766F; text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; border-bottom: 1px solid #ECEAE2; white-space: nowrap; }
-  td { padding: 10px; border-bottom: 1px solid #F1EFE7; white-space: nowrap; }
+  th { text-align: left; font-size: 12px; color: #6B766F; text-transform: uppercase; letter-spacing: .04em; padding: 8px 7px; border-bottom: 1px solid #ECEAE2; vertical-align: bottom; }
+  td { padding: 10px 7px; border-bottom: 1px solid #F1EFE7; white-space: nowrap; }
   td.num, th.num { text-align: right; }
   .etq { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
   .e-pago { background: #E7EFE9; color: #1F5E42; }
@@ -45,6 +45,20 @@
   .e-sinentrar { background: #ECEAE4; color: #5B5B55; }
   .e-equipo { background: #ECEAE2; color: #4A5750; margin-left: 6px; }
   .pie { font-size: 12px; color: #6B766F; margin-top: 12px; line-height: 1.5; }
+  .filtros select { padding: 10px 12px; border: 1px solid #DDD9CC; border-radius: 10px; font-size: 15px; background: #fff; color: #1E2420; }
+  .btn.chico { padding: 9px 14px; font-size: 14px; }
+  th.ord { cursor: pointer; user-select: none; }
+  th.ord:hover { color: #1E2420; }
+  th.ord .fl { display: inline-block; width: 12px; color: #2A7050; }
+  .u-activo { background: #E7EFE9; color: #1F5E42; }
+  .u-flojo { background: #FFF3D6; color: #8A6212; }
+  .u-inactivo { background: #FBEAE6; color: #B0463A; }
+  .u-sin { background: #ECEAE4; color: #5B5B55; }
+  .senal-fila { padding: 10px 0; border-bottom: 1px solid #F1EFE7; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .senal-fila:last-child { border-bottom: 0; }
+  .senal-mail { font-weight: 600; margin-right: 6px; }
+  .e-senal { background: #FBEAE6; color: #B0463A; }
+  .senal-ok { color: #1F5E42; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -89,29 +103,54 @@
       </div>
     </div>
 
+    <div class="caja" id="cajaSenales">
+      <h2>Señales a revisar</h2>
+      <div id="senales"></div>
+      <div class="pie">
+        Son pistas, no una prueba: pueden marcar a una persona real por error. Se calculan con lo que ya guarda el panel (fechas, mails y cantidades). Los intentos fallidos de ingreso no se guardan en la base: se ven en Supabase → Logs → Auth, y los bloqueos del captcha en el panel de Cloudflare (Turnstile).
+      </div>
+    </div>
+
     <div class="caja">
       <h2>Usuarios</h2>
       <div class="filtros">
         <input type="search" id="buscar" placeholder="Buscar por mail…">
+        <select id="filtroEstado" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="pago">Con pago activo</option>
+          <option value="prueba">En prueba</option>
+          <option value="vencen3">Prueba: vencen en 3 días o menos</option>
+          <option value="vencida">Prueba vencida</option>
+          <option value="sinentrar">Nunca entraron</option>
+        </select>
+        <select id="filtroUso" aria-label="Filtrar por uso">
+          <option value="">Todos los usos</option>
+          <option value="activo">Activos</option>
+          <option value="flojo">Uso flojo</option>
+          <option value="inactivo">Inactivos</option>
+          <option value="sin">Sin uso</option>
+        </select>
         <label><input type="checkbox" id="ocultarEquipo" checked> Ocultar cuentas del equipo y de prueba</label>
+        <button class="btn sec chico" id="btnCsv" type="button">Exportar a Excel (CSV)</button>
       </div>
       <div class="tabla-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Mail</th>
-              <th>Se registró</th>
-              <th>Último ingreso</th>
-              <th class="num">Movimientos</th>
-              <th>Último movimiento</th>
-              <th>Estado</th>
+            <tr id="encabezado">
+              <th class="ord" data-col="email">Mail<span class="fl"></span></th>
+              <th class="ord" data-col="registro">Se registró<span class="fl"></span></th>
+              <th class="ord" data-col="ingreso">Último ingreso<span class="fl"></span></th>
+              <th class="ord num" data-col="movs">Movimientos<span class="fl"></span></th>
+              <th class="ord" data-col="ultmov">Último movimiento<span class="fl"></span></th>
+              <th class="ord" data-col="uso">Uso<span class="fl"></span></th>
+              <th class="ord" data-col="estado">Estado<span class="fl"></span></th>
             </tr>
           </thead>
           <tbody id="filas"></tbody>
         </table>
       </div>
       <div class="pie">
-        “Último ingreso” es el último inicio de sesión, no cada vez que abren la app: quien deja la sesión abierta puede usarla todos los días y figurar con una fecha vieja. Los movimientos son el mejor indicador de uso real. Acá solo se ven cantidades y fechas, nunca el contenido de los movimientos de nadie.
+        “Último ingreso” es el último inicio de sesión, no cada vez que abren la app: quien deja la sesión abierta puede usarla todos los días y figurar con una fecha vieja. Los movimientos son el mejor indicador de uso real. Tocá el título de una columna para ordenar. “Uso” es una guía: Activo = actividad en los últimos 14 días, Flojo = entre 15 y 60 días, Inactivo = más de 60 días, Sin uso = ningún movimiento (los movimientos con fecha futura, como cuotas, no cuentan como actividad). Acá solo se ven cantidades y fechas, nunca el contenido de los movimientos de nadie.
       </div>
     </div>
   </div>
@@ -213,23 +252,169 @@
     }).join("");
   }
 
-  function pintarTabla() {
+  // ---- Uso: guía según la actividad reciente (movimientos reales e ingresos) ----
+  function usoDe(f) {
+    if (!(Number(f.movimientos) > 0)) return { tipo: "sin", texto: "Sin uso", orden: 0 };
+    var ahora = Date.now();
+    var refs = [];
+    if (f.ultimo_ingreso) refs.push(new Date(f.ultimo_ingreso).getTime());
+    if (f.ultimo_movimiento) {
+      var t = new Date(f.ultimo_movimiento + "T12:00:00").getTime();
+      if (t <= ahora) refs.push(t); // un movimiento con fecha futura (cuota) no es actividad
+    }
+    refs = refs.filter(function (x) { return !isNaN(x); });
+    if (!refs.length) return { tipo: "inactivo", texto: "Inactivo", orden: 1 };
+    var dias = (ahora - Math.max.apply(null, refs)) / DIA_MS;
+    if (dias <= 14) return { tipo: "activo", texto: "Activo", orden: 3 };
+    if (dias <= 60) return { tipo: "flojo", texto: "Flojo", orden: 2 };
+    return { tipo: "inactivo", texto: "Inactivo", orden: 1 };
+  }
+
+  // ---- Señales raras (pistas, no pruebas) ----
+  var DOMINIOS_COMUNES = ["gmail.com", "hotmail.com", "hotmail.com.ar", "outlook.com", "outlook.com.ar", "live.com", "live.com.ar", "yahoo.com", "yahoo.com.ar", "icloud.com", "msn.com", "proton.me", "protonmail.com", "me.com", "speedy.com.ar", "fibertel.com.ar"];
+  var DOMINIOS_SOSPECHOSOS = ["rezult.org", "bocah.team", "jephy-webmail.com"]; // vistos en registros falsos
+  var RE_DESCARTABLE = /(mailinator|yopmail|guerrilla|10minute|tempmail|temp-mail|trashmail|throwaway|disposable|sharklasers|getnada|maildrop)/i;
+
+  function dominioDe(email) {
+    var m = String(email || "").toLowerCase().split("@");
+    return m.length === 2 ? m[1] : "";
+  }
+
+  function calcularSenales(filas) {
+    var ahora = Date.now();
+    var res = {}; // email -> [motivos]
+    function marca(f, motivo) { (res[f.email] = res[f.email] || []).push(motivo); }
+    var externas = filas.filter(function (f) { return !f.interna && dominioDe(f.email) !== "ingasto.com"; });
+
+    externas.forEach(function (f) {
+      var dom = dominioDe(f.email);
+      var e = estadoDe(f);
+      if (DOMINIOS_SOSPECHOSOS.indexOf(dom) !== -1 || RE_DESCARTABLE.test(dom)) marca(f, "Dominio de mail descartable o ya visto en registros falsos");
+      else if (e.tipo === "sinentrar" && DOMINIOS_COMUNES.indexOf(dom) === -1) marca(f, "Dominio de mail poco común y nunca entró");
+      if (e.tipo === "sinentrar") {
+        var dias = Math.floor((ahora - new Date(f.se_registro).getTime()) / DIA_MS);
+        if (dias >= 2) marca(f, "Mail sin confirmar hace " + dias + " días");
+      }
+      if (Number(f.movimientos) >= 200 && (ahora - new Date(f.se_registro).getTime()) <= 3 * DIA_MS) marca(f, "Muchos movimientos en pocos días (" + Number(f.movimientos) + ")");
+    });
+
+    // Ráfagas de registros: 3 o más en una hora, o 5 o más el mismo día
+    var porFecha = externas.slice().sort(function (a, b) { return new Date(a.se_registro) - new Date(b.se_registro); });
+    var marcadosHora = {};
+    for (var i = 0; i < porFecha.length; i++) {
+      var ini = new Date(porFecha[i].se_registro).getTime();
+      var grupo = porFecha.filter(function (x) { var t = new Date(x.se_registro).getTime(); return t >= ini && t <= ini + 60 * 60 * 1000; });
+      if (grupo.length >= 3) grupo.forEach(function (x) { if (!marcadosHora[x.email]) { marcadosHora[x.email] = true; marca(x, "Registros en ráfaga (" + grupo.length + " en una hora)"); } });
+    }
+    var porDia = {};
+    externas.forEach(function (f) { var k = diaClave(f.se_registro); (porDia[k] = porDia[k] || []).push(f); });
+    Object.keys(porDia).forEach(function (k) {
+      if (porDia[k].length >= 5) porDia[k].forEach(function (x) { if (!marcadosHora[x.email]) marca(x, "Muchos registros el mismo día (" + porDia[k].length + ")"); });
+    });
+    return res;
+  }
+
+  function pintarSenales() {
+    var s = calcularSenales(filasActuales);
+    var mails = Object.keys(s);
+    $("senales").innerHTML = mails.length
+      ? mails.map(function (m) {
+          return '<div class="senal-fila"><span class="senal-mail">' + esc(m) + "</span>" +
+            s[m].map(function (x) { return '<span class="etq e-senal">' + esc(x) + "</span>"; }).join("") + "</div>";
+        }).join("")
+      : '<div class="senal-ok">No hay señales raras por ahora.</div>';
+    return s;
+  }
+
+  // ---- Orden de columnas ----
+  var orden = { col: "registro", dir: -1 };
+  function clave(f, col) {
+    if (col === "email") return String(f.email || "").toLowerCase();
+    if (col === "registro") return new Date(f.se_registro).getTime() || 0;
+    if (col === "ingreso") return f.ultimo_ingreso ? new Date(f.ultimo_ingreso).getTime() : 0;
+    if (col === "movs") return Number(f.movimientos || 0);
+    if (col === "ultmov") return f.ultimo_movimiento ? new Date(f.ultimo_movimiento + "T12:00:00").getTime() : 0;
+    if (col === "uso") return usoDe(f).orden;
+    if (col === "estado") {
+      var e = estadoDe(f);
+      if (e.tipo === "sinentrar") return -2;
+      if (e.tipo === "vencida") return -1;
+      if (e.tipo === "prueba") return e.dias;
+      return 100000; // con pago
+    }
+    return 0;
+  }
+
+  function filasVisibles() {
     var q = $("buscar").value.trim().toLowerCase();
     var ocultar = $("ocultarEquipo").checked;
+    var fe = $("filtroEstado").value;
+    var fu = $("filtroUso").value;
     var filas = filasActuales.filter(function (f) {
       if (ocultar && f.interna) return false;
-      return !q || String(f.email || "").toLowerCase().indexOf(q) !== -1;
+      if (q && String(f.email || "").toLowerCase().indexOf(q) === -1) return false;
+      var e = estadoDe(f);
+      if (fe === "pago" && e.tipo !== "pago") return false;
+      if (fe === "prueba" && e.tipo !== "prueba") return false;
+      if (fe === "vencen3" && !(e.tipo === "prueba" && e.dias <= 3)) return false;
+      if (fe === "vencida" && e.tipo !== "vencida") return false;
+      if (fe === "sinentrar" && e.tipo !== "sinentrar") return false;
+      if (fu && usoDe(f).tipo !== fu) return false;
+      return true;
+    });
+    filas.sort(function (a, b) {
+      var ka = clave(a, orden.col), kb = clave(b, orden.col);
+      if (ka < kb) return -1 * orden.dir;
+      if (ka > kb) return 1 * orden.dir;
+      return 0;
+    });
+    return filas;
+  }
+
+  function pintarTabla() {
+    var senales = calcularSenales(filasActuales);
+    var filas = filasVisibles();
+    Array.prototype.forEach.call(document.querySelectorAll("#encabezado th"), function (th) {
+      th.querySelector(".fl").textContent = th.getAttribute("data-col") === orden.col ? (orden.dir === 1 ? "▲" : "▼") : "";
     });
     $("filas").innerHTML = filas.map(function (f) {
       var e = estadoDe(f);
+      var u = usoDe(f);
       var clase = e.tipo === "pago" ? "e-pago" : (e.tipo === "prueba" ? "e-prueba" : (e.tipo === "sinentrar" ? "e-sinentrar" : "e-vencida"));
-      return "<tr><td>" + esc(f.email) + (f.interna ? '<span class="etq e-equipo">equipo</span>' : "") + "</td>" +
+      return "<tr><td>" + esc(f.email) + (f.interna ? '<span class="etq e-equipo">equipo</span>' : "") + (senales[f.email] ? '<span class="etq e-senal" style="margin-left:6px" title="' + esc(senales[f.email].join(" · ")) + '">revisar</span>' : "") + "</td>" +
         "<td>" + fechaCorta(f.se_registro) + "</td>" +
         "<td>" + fechaHora(f.ultimo_ingreso) + "</td>" +
         '<td class="num">' + Number(f.movimientos || 0) + "</td>" +
         "<td>" + (f.ultimo_movimiento ? fechaCorta(f.ultimo_movimiento + "T12:00:00") : "—") + "</td>" +
+        '<td><span class="etq u-' + u.tipo + '">' + esc(u.texto) + "</span></td>" +
         '<td><span class="etq ' + clase + '">' + esc(e.texto) + "</span></td></tr>";
-    }).join("") || '<tr><td colspan="6" style="color:#6B766F">No hay usuarios para mostrar con ese filtro.</td></tr>';
+    }).join("") || '<tr><td colspan="7" style="color:#6B766F">No hay usuarios para mostrar con ese filtro.</td></tr>';
+  }
+
+  // ---- Exportar a CSV (se abre en Excel). Se baja a este aparato; no se sube a ningún lado. ----
+  function celdaCsv(v) {
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // evita que Excel lo tome como fórmula
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function exportarCsv() {
+    var senales = calcularSenales(filasActuales);
+    var cab = ["Mail", "Se registró", "Último ingreso", "Movimientos", "Último movimiento", "Uso", "Estado", "Señales"];
+    var lineas = [cab.map(celdaCsv).join(";")];
+    filasVisibles().forEach(function (f) {
+      lineas.push([
+        f.email, fechaCorta(f.se_registro), fechaHora(f.ultimo_ingreso), Number(f.movimientos || 0),
+        f.ultimo_movimiento ? fechaCorta(f.ultimo_movimiento + "T12:00:00") : "", usoDe(f).texto, estadoDe(f).texto,
+        (senales[f.email] || []).join(" | ")
+      ].map(celdaCsv).join(";"));
+    });
+    var blob = new Blob(["﻿" + lineas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "usuarios-ingasto-" + diaClave(new Date().toISOString()) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   function pintar(filas) {
@@ -238,6 +423,7 @@
     $("contenido").hidden = false;
     pintarKpis(filasActuales);
     pintarBarras(filasActuales);
+    pintarSenales();
     pintarTabla();
     $("sub").textContent = "Actualizado " + new Date().toLocaleString("es-AR", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
@@ -296,6 +482,17 @@
   $("btnActualizar").addEventListener("click", cargar);
   $("buscar").addEventListener("input", pintarTabla);
   $("ocultarEquipo").addEventListener("change", pintarTabla);
+  $("filtroEstado").addEventListener("change", pintarTabla);
+  $("filtroUso").addEventListener("change", pintarTabla);
+  $("btnCsv").addEventListener("click", exportarCsv);
+  $("encabezado").addEventListener("click", function (ev) {
+    var th = ev.target.closest("th[data-col]");
+    if (!th) return;
+    var col = th.getAttribute("data-col");
+    if (orden.col === col) orden.dir = -orden.dir;
+    else { orden.col = col; orden.dir = (col === "email" || col === "estado") ? 1 : -1; }
+    pintarTabla();
+  });
   cargar();
 </script>
 </body>
