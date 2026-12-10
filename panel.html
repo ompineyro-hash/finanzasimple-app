@@ -103,6 +103,48 @@
       </div>
     </div>
 
+    <div class="caja" id="cajaVoz" hidden>
+      <h2>Voz de Ingasto (este mes)</h2>
+      <div id="resumenVoz" class="sub" style="margin:0 0 12px"></div>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mail</th>
+              <th class="num">Caracteres hoy</th>
+              <th class="num">Caracteres del mes</th>
+              <th class="num">Días con uso</th>
+            </tr>
+          </thead>
+          <tbody id="filasVoz"></tbody>
+        </table>
+      </div>
+      <div class="pie">
+        Son caracteres de voz pedidos a Azure, no el texto. Topes de la app: 2.400 por persona y por día, 800 por pedido y 400.000 en total por mes (el plan gratis de Azure da 500.000). Se cuentan los días en horario de Argentina.
+      </div>
+    </div>
+
+    <div class="caja" id="cajaSolicitudes" hidden>
+      <h2>Pedidos de baja y arrepentimiento (últimos 30 días)</h2>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Tipo</th>
+              <th class="num">Pedidos</th>
+              <th class="num">Pendientes</th>
+              <th class="num">Mails distintos</th>
+            </tr>
+          </thead>
+          <tbody id="filasSolicitudes"></tbody>
+        </table>
+      </div>
+      <div class="pie">
+        Cada pedido se atiende dentro de las 24 hs: cancelar en Mercado Pago, devolver si es arrepentimiento y responder por mail con el código. El detalle de cada pedido se ve en Supabase → Table Editor → solicitudes; acá solo se cuentan.
+      </div>
+    </div>
+
     <div class="caja" id="cajaSenales">
       <h2>Señales a revisar</h2>
       <div id="senales"></div>
@@ -314,16 +356,70 @@
     return res;
   }
 
+  var TOPE_VOZ_DIA = 2400, TOPE_VOZ_MES = 400000; // iguales a los de la función voz-azure
+  var vozFilas = null, solFilas = null;
+
   function pintarSenales() {
     var s = calcularSenales(filasActuales);
-    var mails = Object.keys(s);
-    $("senales").innerHTML = mails.length
-      ? mails.map(function (m) {
-          return '<div class="senal-fila"><span class="senal-mail">' + esc(m) + "</span>" +
-            s[m].map(function (x) { return '<span class="etq e-senal">' + esc(x) + "</span>"; }).join("") + "</div>";
-        }).join("")
-      : '<div class="senal-ok">No hay señales raras por ahora.</div>';
+    var html = Object.keys(s).map(function (m) {
+      return '<div class="senal-fila"><span class="senal-mail">' + esc(m) + "</span>" +
+        s[m].map(function (x) { return '<span class="etq e-senal">' + esc(x) + "</span>"; }).join("") + "</div>";
+    });
+    // Voz: personas cerca del tope diario y total del mes
+    if (vozFilas) {
+      var total = vozFilas.reduce(function (a, f) { return a + Number(f.v_mes || 0); }, 0);
+      if (total >= TOPE_VOZ_MES * 0.7) html.push('<div class="senal-fila"><span class="senal-mail">Voz del mes</span><span class="etq e-senal">Van ' + total.toLocaleString("es-AR") + " de " + TOPE_VOZ_MES.toLocaleString("es-AR") + " caracteres (" + Math.round(total / TOPE_VOZ_MES * 100) + "%)</span></div>");
+      vozFilas.forEach(function (f) {
+        if (Number(f.v_hoy) >= TOPE_VOZ_DIA * 0.8) html.push('<div class="senal-fila"><span class="senal-mail">' + esc(f.v_email) + '</span><span class="etq e-senal">Voz: ' + Number(f.v_hoy).toLocaleString("es-AR") + " de " + TOPE_VOZ_DIA.toLocaleString("es-AR") + " caracteres hoy</span></div>");
+      });
+    }
+    // Pedidos de baja/arrepentimiento: ráfagas o el mismo mail repetido
+    if (solFilas) {
+      solFilas.forEach(function (x) {
+        var motivos = [];
+        if (Number(x.s_total) >= 3) motivos.push(Number(x.s_total) + " pedidos en un día");
+        if (Number(x.s_mails) < Number(x.s_total)) motivos.push("el mismo mail pidió más de una vez");
+        if (motivos.length) html.push('<div class="senal-fila"><span class="senal-mail">' + esc(x.s_tipo) + " · " + fechaCorta(String(x.s_dia) + "T12:00:00") + '</span>' + motivos.map(function (m) { return '<span class="etq e-senal">' + esc(m) + "</span>"; }).join("") + "</div>");
+      });
+    }
+    $("senales").innerHTML = html.length ? html.join("") : '<div class="senal-ok">No hay señales raras por ahora.</div>';
     return s;
+  }
+
+  // Voz y pedidos: si las funciones todavía no existen en Supabase, estas cajas quedan ocultas.
+  async function cargarVoz() {
+    $("cajaVoz").hidden = true; vozFilas = null;
+    try {
+      var r = await sbClient.rpc("panel_voz");
+      if (r.error || !r.data) return;
+      vozFilas = r.data;
+      var total = vozFilas.reduce(function (a, f) { return a + Number(f.v_mes || 0); }, 0);
+      var interna = {};
+      filasActuales.forEach(function (f) { interna[String(f.email).toLowerCase()] = f.interna; });
+      $("resumenVoz").textContent = "Total del mes: " + total.toLocaleString("es-AR") + " de " + TOPE_VOZ_MES.toLocaleString("es-AR") + " caracteres (" + Math.round(total / TOPE_VOZ_MES * 100) + "%).";
+      $("filasVoz").innerHTML = vozFilas.map(function (f) {
+        var cerca = Number(f.v_hoy) >= TOPE_VOZ_DIA * 0.8;
+        return "<tr><td>" + esc(f.v_email) + (interna[String(f.v_email).toLowerCase()] ? '<span class="etq e-equipo">equipo</span>' : "") + (cerca ? '<span class="etq e-senal" style="margin-left:6px">cerca del tope de hoy</span>' : "") + "</td>" +
+          '<td class="num">' + Number(f.v_hoy).toLocaleString("es-AR") + '</td><td class="num">' + Number(f.v_mes).toLocaleString("es-AR") + '</td><td class="num">' + Number(f.v_dias) + "</td></tr>";
+      }).join("") || '<tr><td colspan="4" style="color:#6B766F">Este mes nadie usó la voz de Ingasto todavía.</td></tr>';
+      $("cajaVoz").hidden = false;
+    } catch (e) {}
+    pintarSenales();
+  }
+
+  async function cargarSolicitudes() {
+    $("cajaSolicitudes").hidden = true; solFilas = null;
+    try {
+      var r = await sbClient.rpc("panel_solicitudes");
+      if (r.error || !r.data) return;
+      solFilas = r.data;
+      $("filasSolicitudes").innerHTML = solFilas.map(function (x) {
+        return "<tr><td>" + fechaCorta(String(x.s_dia) + "T12:00:00") + "</td><td>" + (x.s_tipo === "baja" ? "Baja" : "Arrepentimiento") + "</td>" +
+          '<td class="num">' + Number(x.s_total) + '</td><td class="num">' + Number(x.s_pendientes) + '</td><td class="num">' + Number(x.s_mails) + "</td></tr>";
+      }).join("") || '<tr><td colspan="5" style="color:#6B766F">No hubo pedidos en los últimos 30 días.</td></tr>';
+      $("cajaSolicitudes").hidden = false;
+    } catch (e) {}
+    pintarSenales();
   }
 
   // ---- Orden de columnas ----
@@ -477,6 +573,8 @@
       };
     }));
     cargarSemanal();
+    cargarVoz();
+    cargarSolicitudes();
   }
 
   $("btnActualizar").addEventListener("click", cargar);
