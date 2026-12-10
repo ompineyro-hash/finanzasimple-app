@@ -526,6 +526,8 @@ const TRADUCCIONES = {
     anTitulo: "Tu {a} en Ingasto",
     anMovs: "{n} movimientos",
     anMeses: "registrados en {k} meses",
+    anMeses1: "registrados en 1 mes",
+    anMovs1: "1 movimiento",
     anSeguir: "Tocá para seguir",
     anNumTit: "Tu año en números",
     anEntroMas: "Entró más de lo que salió",
@@ -538,6 +540,7 @@ const TRADUCCIONES = {
     anMasQue: "más de lo que ganaste",
     anCatTit: "Donde más gastaste",
     anCatLlevo: "se llevó {n} de cada 100 que gastaste",
+    anCatTodo: "Todo lo que gastaste fue en {c}",
     anCuoTit: "El año de las cuotas",
     anCuoN: "{n} cuotas",
     anCuoN1: "{n} cuota",
@@ -557,6 +560,8 @@ const TRADUCCIONES = {
     anPerCuotas: "Cuotas pagadas",
     anPerPie: "¿Y vos en qué gastás? ingasto.com",
     anPerBtn: "Compartir",
+    anPerMovs: "Movimientos cargados",
+    anPerMeses: "Meses con datos",
     anPerNota: "Se comparte una imagen solo con porcentajes, sin montos.",
     anPerTexto: "Mi año en Ingasto - ingasto.com",
     anPerErr: "No se pudo compartir. Probá sacarle una captura a la pantalla.",
@@ -1248,6 +1253,8 @@ const TRADUCCIONES = {
     anTitulo: "Seu {a} no Ingasto",
     anMovs: "{n} movimentos",
     anMeses: "registrados em {k} meses",
+    anMeses1: "registrados em 1 mês",
+    anMovs1: "1 movimento",
     anSeguir: "Toque para continuar",
     anNumTit: "Seu ano em números",
     anEntroMas: "Entrou mais do que saiu",
@@ -1260,6 +1267,7 @@ const TRADUCCIONES = {
     anMasQue: "a mais do que ganhou",
     anCatTit: "Onde você mais gastou",
     anCatLlevo: "levou {n} de cada 100 que você gastou",
+    anCatTodo: "Tudo o que você gastou foi em {c}",
     anCuoTit: "O ano das parcelas",
     anCuoN: "{n} parcelas",
     anCuoN1: "{n} parcela",
@@ -1279,6 +1287,8 @@ const TRADUCCIONES = {
     anPerCuotas: "Parcelas pagas",
     anPerPie: "E você, com o que gasta? ingasto.com",
     anPerBtn: "Compartilhar",
+    anPerMovs: "Movimentos registrados",
+    anPerMeses: "Meses com dados",
     anPerNota: "Compartilha uma imagem só com porcentagens, sem valores.",
     anPerTexto: "Meu ano no Ingasto - ingasto.com",
     anPerErr: "Não foi possível compartilhar. Tente tirar uma captura de tela.",
@@ -1986,6 +1996,8 @@ const TRADUCCIONES = {
     anTitulo: "Your {a} in Ingasto",
     anMovs: "{n} entries",
     anMeses: "recorded over {k} months",
+    anMeses1: "recorded over 1 month",
+    anMovs1: "1 entry",
     anSeguir: "Tap to continue",
     anNumTit: "Your year in numbers",
     anEntroMas: "More came in than went out",
@@ -1998,6 +2010,7 @@ const TRADUCCIONES = {
     anMasQue: "more than you earned",
     anCatTit: "Where you spent the most",
     anCatLlevo: "took {n} of every 100 you spent",
+    anCatTodo: "Everything you spent went to {c}",
     anCuoTit: "The year of installments",
     anCuoN: "{n} installments",
     anCuoN1: "{n} installment",
@@ -2017,6 +2030,8 @@ const TRADUCCIONES = {
     anPerCuotas: "Installments paid",
     anPerPie: "And you, what do you spend on? ingasto.com",
     anPerBtn: "Share",
+    anPerMovs: "Entries recorded",
+    anPerMeses: "Months with data",
     anPerNota: "Shares an image with percentages only, no amounts.",
     anPerTexto: "My year in Ingasto - ingasto.com",
     anPerErr: "Could not share. Try taking a screenshot instead.",
@@ -5103,8 +5118,8 @@ function abrirAnuario(lista, anio, todos = []) {
      <div class="an-centro">
        <div class="an-sub">${escapeHTML(t(anio === new Date().getFullYear() ? "anListoHoy" : "anListo"))}</div>
        <div class="an-gran">${escapeHTML(t("anTitulo").replace("{a}", anio))}</div>
-       <div class="an-dato">${escapeHTML(t("anMovs").replace("{n}", lista.length.toLocaleString(loc)))}</div>
-       <div class="an-sub">${escapeHTML(t("anMeses").replace("{k}", meses))}</div>
+       <div class="an-dato">${escapeHTML(lista.length === 1 ? t("anMovs1") : t("anMovs").replace("{n}", lista.length.toLocaleString(loc)))}</div>
+       <div class="an-sub">${escapeHTML(meses === 1 ? t("anMeses1") : t("anMeses").replace("{k}", meses))}</div>
      </div>`,
   ];
   let ingT = 0, gasT = 0;
@@ -5131,6 +5146,11 @@ function abrirAnuario(lista, anio, todos = []) {
   const topCat = Object.entries(porCat).filter(([c]) => !esSinClasif(c)).sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (topCat.length && gasT > 0 && sinClasifT / gasT < 0.5) {
     const pc = (v) => Math.round((v / gasT) * 100);
+    // Si una sola categoría se lleva todo el gasto, no se muestra "100 de cada 100" ni la barra
+    if (topCat.length === 1 && pc(topCat[0][1]) >= 100) {
+      pantallas.push(`<div class="an-sub">${escapeHTML(t("anCatTit"))}</div>
+     <div class="an-med">${escapeHTML(t("anCatTodo")).replace("{c}", `<span style="color:${colorDeCategoria(topCat[0][0], true)}">${escapeHTML(topCat[0][0])}</span>`)}</div>`);
+    } else
     pantallas.push(`<div class="an-sub">${escapeHTML(t("anCatTit"))}</div>
      <div class="an-gran" style="color:${colorDeCategoria(topCat[0][0], true)}">${escapeHTML(topCat[0][0])}</div>
      <div class="an-sub">${escapeHTML(t("anCatLlevo").replace("{n}", pc(topCat[0][1])))}</div>
@@ -5177,7 +5197,12 @@ function abrirAnuario(lista, anio, todos = []) {
   if (ingT > 0 && gasT <= ingT) filasPerfil.push([t("anPerAhorre"), Math.round(100 - (gasT / ingT) * 100) + "%"]);
   if (topCat.length && gasT > 0 && sinClasifT / gasT < 0.5) filasPerfil.push([t("anPerTop"), topCat[0][0]]);
   if (cuoPag > 0) filasPerfil.push([t("anPerCuotas"), String(cuoPag)]);
-  const perfilComp = filasPerfil.length >= 2 ? { marca: t("anPerMarca").replace("{a}", anio), tit: t("anPerTit"), filas: filasPerfil } : null;
+  // Con pocos datos se completa con movimientos y meses: la pantalla final y "Compartir" salen siempre
+  if (filasPerfil.length < 2) {
+    filasPerfil.push([t("anPerMovs"), lista.length.toLocaleString(loc)]);
+    if (filasPerfil.length < 2) filasPerfil.push([t("anPerMeses"), String(meses)]);
+  }
+  const perfilComp = { marca: t("anPerMarca").replace("{a}", anio), tit: t("anPerTit"), filas: filasPerfil };
   if (perfilComp) {
     pantallas.push(`<div class="an-marca">${escapeHTML(perfilComp.marca)}</div>
      <div class="an-gran">${escapeHTML(perfilComp.tit)}</div>
