@@ -6860,9 +6860,6 @@ function fsVozPasos() {
 function fsVozNombrePaso(id) {
   return t({ tipo: "vozPTipo", movCuenta: "vozPCuenta", movCategoria: "vozPCat", movCotizacion: "vozPCotiz", movMonto: "vozPMonto", movDetalle: "vozPDetalle", movDiferido: "vozPDif", movFechaPago: "vozPFechaPago", movCuotas: "vozPCuotas", movCuotaN: "vozPCuotaN", movCuotaFecha: "vozPCuotaF" }[id]);
 }
-function fsVozPregunta(id) {
-  return t({ tipo: "vozQTipo", movCuenta: "vozQCuenta", movCategoria: "vozQCat", movCotizacion: "vozQCotiz", movMonto: "vozQMonto", movDetalle: "vozQDetalle", movDiferido: "vozQDif", movFechaPago: "vozQFechaPago", movCuotas: "vozQCuotas", movCuotaN: "vozQCuotaN", movCuotaFecha: "vozQCuotaF" }[id]);
-}
 function fsVozValorMostrado(id) {
   if (id === "tipo") {
     const a = document.querySelector("#segmentadoTipo .segmentado-item.activo");
@@ -6904,117 +6901,6 @@ function fsVozDibujar() {
   $("vozAddCuotas").hidden = true;
   $("vozDeshacer").hidden = true;
   if (!hayMonto) { $("vozEscuchado").textContent = ""; if (!$("vozEstado").textContent) $("vozEstado").textContent = t("vozToqueSola"); }
-}
-// (versión anterior, por pasos, ya no se usa)
-function fsVozDibujarPorPasos() {
-  const pasos = fsVozPasos();
-  const fin = fsVozIdx >= pasos.length;
-  const total = pasos.length;
-  $("vozProgresoTxt").textContent = fin ? t("vozListoTitulo") : t("vozPaso").replace("{n}", () => fsVozIdx + 1).replace("{total}", () => total);
-  $("vozBarra").style.width = Math.round(((fin ? total : fsVozIdx) / total) * 100) + "%";
-
-  const lista = $("vozLista");
-  lista.innerHTML = "";
-  pasos.forEach((id, i) => {
-    const li = document.createElement("button");
-    li.type = "button";
-    const hecho = !!fsVozHecho[id];
-    li.className = "voz-item" + (i === fsVozIdx ? " actual" : "") + (hecho ? " hecho" : "");
-    const v = hecho ? fsVozValorMostrado(id) : "";
-    li.innerHTML = '<span class="voz-marca">' + (hecho ? "✓" : (i + 1)) + '</span><span class="voz-textos"><span class="voz-nombre"></span><span class="voz-valor"></span></span>';
-    li.querySelector(".voz-nombre").textContent = fsVozNombrePaso(id);
-    li.querySelector(".voz-valor").textContent = hecho ? (v || "—") : "";
-    li.onclick = () => { fsVozCancelarAvance(); fsVozFiltro = null; fsVozIdx = i; fsVozDibujar(); };
-    lista.appendChild(li);
-  });
-
-  const cont = $("vozPaso");
-  cont.innerHTML = "";
-  $("vozDeshacer").hidden = !fsVozUltimo;
-  if (fin) {
-    $("vozPregunta").textContent = t("vozListoPreg");
-    $("vozEscuchado").textContent = "";
-    $("vozEstado").textContent = "";
-    $("vozMic").hidden = true;
-    $("vozFin").hidden = false;
-    const sinExtra = !$("movDiferido").checked && !$("movCuotas").checked;
-    $("vozAddDif").hidden = !sinExtra;
-    $("vozAddCuotas").hidden = !sinExtra || !!$("movId").value;
-    return;
-  }
-  $("vozFin").hidden = true;
-  $("vozMic").hidden = false;
-  const id = pasos[fsVozIdx];
-  $("vozPregunta").textContent = fsVozPregunta(id);
-  $("vozEscuchado").textContent = "";
-  $("vozEstado").textContent = t("vozToque");
-
-  if (id === "tipo") {
-    [["Gasto", t("segGasto")], ["Ingreso", t("segIngreso")]].forEach(([val, txt]) => fsVozChip(cont, txt, () => fsVozAplicar(id, val)));
-  } else if (id === "movCuenta" || id === "movCategoria") {
-    const filtro = fsVozFiltro && fsVozFiltro.id === id ? fsVozFiltro.vals : null;
-    [...$(id).options].filter((o) => o.value && (!filtro || filtro.includes(o.value))).forEach((o) => fsVozChip(cont, o.textContent, () => fsVozAplicar(id, o.value)));
-  } else if (id === "movDiferido" || id === "movCuotas") {
-    fsVozChip(cont, t("vozSi"), () => fsVozAplicar(id, "si", true));
-    fsVozChip(cont, t("vozNo"), () => fsVozAplicar(id, "no", true));
-  } else if (id === "movFechaPago" || id === "movCuotaFecha" || id === "movCuotaN") {
-    const quitar = document.createElement("button");
-    quitar.type = "button"; quitar.className = "boton boton-texto"; quitar.textContent = t("vozQuitar");
-    quitar.onclick = () => {
-      ["movDiferido", "movCuotas"].forEach((k) => { if ($(k).checked) { $(k).checked = false; $(k).dispatchEvent(new Event("change", { bubbles: true })); } });
-      ["movFechaPago", "movCuotaN", "movCuotaFecha"].forEach((k) => delete fsVozHecho[k]);
-      fsVozUltimo = null;
-      fsVozIdx = fsVozPasos().length;
-      fsVozDibujar();
-    };
-    const fila = document.createElement("div");
-    fila.className = "voz-entrada";
-    const inp = document.createElement("input");
-    inp.id = "vozInput";
-    if (id === "movCuotaN") { inp.type = "number"; inp.min = 2; inp.max = 60; inp.inputMode = "numeric"; }
-    else inp.type = "date";
-    inp.value = $(id).value || "";
-    const ok = document.createElement("button");
-    ok.type = "button"; ok.className = "boton boton-primario"; ok.textContent = "OK";
-    ok.onclick = () => { if (inp.value) fsVozAplicar(id, inp.value); };
-    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
-    fila.appendChild(inp); fila.appendChild(ok);
-    cont.appendChild(fila);
-    cont.appendChild(quitar);
-  } else {
-    const fila = document.createElement("div");
-    fila.className = "voz-entrada";
-    const inp = document.createElement("input");
-    inp.type = "text";
-    inp.id = "vozInput";
-    inp.inputMode = id === "movDetalle" ? "text" : "decimal";
-    inp.placeholder = id === "movDetalle" ? t("placeholderDetalle") : "0,00";
-    if (id !== "movDetalle") activarFormatoImporte(inp);
-    const ok = document.createElement("button");
-    ok.type = "button";
-    ok.className = "boton boton-primario";
-    ok.textContent = id === "movDetalle" ? t("vozSeguir") : "OK";
-    ok.onclick = () => {
-      const v = inp.value.trim();
-      if (id === "movDetalle") return fsVozAplicar(id, v, true);
-      if (!v) return;
-      fsVozAplicar(id, v.replace(/\./g, "").replace(",", "."), false, true);
-    };
-    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
-    fila.appendChild(inp); fila.appendChild(ok);
-    cont.appendChild(fila);
-    if (id === "movDetalle") {
-      const om = document.createElement("button");
-      om.type = "button"; om.className = "boton boton-texto"; om.textContent = t("vozOmitir");
-      om.onclick = () => fsVozAplicar(id, "", true);
-      cont.appendChild(om);
-    }
-  }
-}
-function fsVozChip(cont, txt, fn) {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "voz-chip"; b.textContent = txt; b.onclick = fn;
-  cont.appendChild(b);
 }
 
 function fsVozCancelarAvance() { if (fsVozAvance) { clearTimeout(fsVozAvance); fsVozAvance = null; } }
