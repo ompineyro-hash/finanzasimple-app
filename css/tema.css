@@ -976,3 +976,6 @@ html[data-tema="oscuro"] .config-lista .config-tarjeta-peligro .config-tarjeta-i
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important;}
 }
+
+/* Análisis: Gastos/Ingresos alineado arriba con el selector de período cuando van en la misma fila (antes quedaba 7px más abajo por el margen de #segmentadoAnalisis). En celular no cambia nada: cada recuadro va en su fila. */
+.analisis-selectores{align-items:flex-start;}
