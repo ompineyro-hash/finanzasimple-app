@@ -30,6 +30,12 @@
   .barra .col { width: 100%; background: #2A7050; border-radius: 4px 4px 0 0; min-height: 2px; }
   .barra .n { margin-bottom: 3px; color: #1E2420; font-weight: 600; }
   .barra .d { margin-top: 4px; }
+  .emb-fila { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .emb-nombre { flex: 0 0 230px; font-size: 14px; }
+  .emb-pista { flex: 1; background: #F1EFE7; border-radius: 6px; height: 22px; overflow: hidden; }
+  .emb-col { background: #2A7050; height: 100%; min-width: 2px; }
+  .emb-n { flex: 0 0 150px; font-size: 14px; font-weight: 600; text-align: right; }
+  .emb-n span { color: #6B766F; font-weight: 400; }
   .filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; }
   .filtros input[type=search] { padding: 10px 12px; border: 1px solid #DDD9CC; border-radius: 10px; font-size: 15px; min-width: 220px; }
   .filtros label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
@@ -82,6 +88,12 @@
     <div class="caja">
       <h2>Registros por día (últimos 14 días)</h2>
       <div class="barras" id="barras"></div>
+    </div>
+
+    <div class="caja" id="cajaEmbudo" hidden>
+      <h2>Embudo: dónde se queda la gente</h2>
+      <div id="embudo"></div>
+      <div class="sub" id="notaEmbudo" style="margin-top:10px"></div>
     </div>
 
     <div class="caja" id="cajaSemanal" hidden>
@@ -407,6 +419,43 @@
     pintarSenales();
   }
 
+  // Embudo: cuántas personas llegan a cada paso (solo cantidades; sin cuentas del equipo).
+  // Si la función panel_embudo todavía no existe en Supabase, la caja queda oculta.
+  async function cargarEmbudo() {
+    $("cajaEmbudo").hidden = true;
+    try {
+      var r = await sbClient.rpc("panel_embudo");
+      if (r.error || !r.data) return;
+      var cuentas = {};
+      r.data.forEach(function (x) { cuentas[String(x.e_email).toLowerCase()] = Number(x.e_cuentas); });
+      var ext = filasActuales.filter(function (f) { return !f.interna; });
+      var entro = function (f) { return !!f.ultimo_ingreso || Number(f.movimientos) > 0; };
+      var pasos = [
+        ["Se registraron", ext],
+        ["Confirmaron el mail y entraron", null, entro],
+        ["Armaron sus cuentas (Paso 2 del primer inicio)", null, function (f) { return cuentas[String(f.email).toLowerCase()] > 0; }],
+        ["Cargaron al menos un movimiento", null, function (f) { return Number(f.movimientos) > 0; }]
+      ];
+      var actual = ext, filasHtml = [], total = ext.length;
+      pasos.forEach(function (p, i) {
+        if (i > 0) actual = actual.filter(p[2]);
+        var n = actual.length;
+        var pct = total ? Math.round(n / total * 100) : 0;
+        var vs = i === 0 || !filasHtml.prev ? "" : Math.round(n / filasHtml.prev * 100) + "% del paso anterior";
+        filasHtml.push('<div class="emb-fila"><div class="emb-nombre">' + esc(p[0]) + '</div><div class="emb-pista"><div class="emb-col" style="width:' + pct + '%"></div></div><div class="emb-n">' + n + ' <span>(' + pct + '%)</span></div></div>' +
+          (vs ? '<div class="sub" style="margin:-6px 0 10px 242px">' + esc(vs) + "</div>" : ""));
+        filasHtml.prev = n;
+      });
+      // Volvieron: de quienes se registraron hace más de 7 días y entraron, cuántos volvieron a entrar pasada la primera semana.
+      var vieja = ext.filter(function (f) { return entro(f) && (Date.now() - new Date(f.se_registro).getTime()) > 7 * DIA_MS; });
+      var volvieron = vieja.filter(function (f) { return f.ultimo_ingreso && (new Date(f.ultimo_ingreso).getTime() - new Date(f.se_registro).getTime()) >= 7 * DIA_MS; });
+      filasHtml.push('<div class="emb-fila"><div class="emb-nombre">Volvieron pasada la primera semana</div><div class="emb-pista"><div class="emb-col" style="width:' + (vieja.length ? Math.round(volvieron.length / vieja.length * 100) : 0) + '%"></div></div><div class="emb-n">' + volvieron.length + ' <span>de ' + vieja.length + '</span></div></div>');
+      $("embudo").innerHTML = filasHtml.join("");
+      $("notaEmbudo").textContent = "Con pocas personas los porcentajes cambian mucho: sirven para ver un tropiezo grande, no para medir fino. Antes del 28/11/2026 las cuentas se creaban solas al entrar, así que para esas personas el paso de las cuentas no es comparable. “Volvieron” cuenta solo a quienes se registraron hace más de 7 días.";
+      $("cajaEmbudo").hidden = false;
+    } catch (e) {}
+  }
+
   async function cargarSolicitudes() {
     $("cajaSolicitudes").hidden = true; solFilas = null;
     try {
@@ -576,6 +625,7 @@
     cargarSemanal();
     cargarVoz();
     cargarSolicitudes();
+    cargarEmbudo();
   }
 
   $("btnActualizar").addEventListener("click", cargar);
