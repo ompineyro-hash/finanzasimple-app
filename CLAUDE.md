@@ -3,7 +3,7 @@
 Este archivo lo lee Claude al empezar cada sesión. Si lo cambiás, que quede claro y corto.
 
 ## Qué es
-Ingasto (ingasto.com) es una app web instalable (PWA) de finanzas personales: movimientos, cuentas, categorías, pendientes ("Situación"), análisis y carga por voz. Cuesta $4.000 ARS por mes (Mercado Pago) y tiene 25 días de prueba (cambiado el 17/11/2026: app, panel, Términos y `trial_vigente()` en Supabase). Edu lidera la app y toma las decisiones. Marcelo es el dueño de las cuentas (a su nombre), participa y puede ver y opinar cuando quiera.
+Ingasto (ingasto.com) es una app web instalable (PWA) de finanzas personales: movimientos, cuentas, categorías, pendientes ("Situación"), análisis y carga por voz. Cuesta $4.000 ARS por mes (Mercado Pago) y tiene 30 días de prueba (cambiado a 30 el 22/12/2026: app, panel, venta, Términos y `trial_vigente()` en Supabase; antes 25). Edu lidera la app y toma las decisiones. Marcelo es el dueño de las cuentas (a su nombre), participa y puede ver y opinar cuando quiera.
 
 ## Cómo está armada
 - Sitio estático: HTML, CSS y JavaScript sin framework. Se publica con GitHub Pages desde la rama `main` (dominio en `CNAME`).
@@ -233,3 +233,9 @@ No: conexión con bancos.
 - v227 Análisis (compu): Gastos/Ingresos quedaba 7px más abajo que Mes actual/Resumen anual/Acumulado (el selector de período tenía `margin-bottom:14px` por `#segmentadoAnalisis` en `css/styles.css`, y la fila centra). Arreglo: `.analisis-selectores{align-items:flex-start}` al final de `css/tema.css`. En celular no cambia nada (medido a 390 px). Pedido de Marcelo; publicado con su "sí".
 - Azure: el crédito gratis de USD 200 (sin usar) vence cerca del 3/1/2027; Marcelo decidió no hacer nada por ahora (aviso programado el 28/12). Opciones: pasar "Azure subscription 1" a pago por uso (mantener SIEMPRE F0) o dejar vencer (la voz cae a la del aparato).
 - Ideas anotadas en la bitácora para Edu (sin decidir): vista de prueba/demo sin registrarse, plan gratis/pago con precio propuesto por Marcelo de $ 10.000 por mes, escucha de voz de hasta 30 s con texto en vivo, palabras clave de voz ("con tarjeta"). Prueba de voz (16/12, Android): el micrófono corta a ~7 s de silencio al empezar y ~4,7 s después de hablar.
+
+## Novedades 22/12/2026 (sw.js v228)
+- Prueba gratis: de 25 a **30 días** (decisión de Marcelo y Edu). Cambiado en `js/app.js` (`DIAS_DE_PRUEBA` y los textos es/pt/en del login), `panel.html`, `index.html`, `antesala.html` (es/pt/en), `terminos.html` y `trial_vigente()` en Supabase (SQL en `supabase/sql/trial-30-dias.sql`). `REINICIO_PRUEBA` sigue en 15/12/2026: las pruebas actuales pasan de vencer el 9/1/2027 a vencer el **14/1/2027**.
+- Orden para publicar: (1) correr `trial-30-dias.sql` en Supabase (solo alarga, no quita nada a nadie); (2) recién ahí commit + push. Si la app sale antes que el SQL, la gente en los días 26 a 30 vería días de prueba pero no podría guardar.
+- Términos (punto "Prueba gratis") cambió de 25 a 30 días: avisar a Marcelo y que Edu lo tenga presente (revisión de abogado).
+- Embudo en el panel (`panel_embudo()`, 21/12): caja nueva en `panel.html`; las cuentas `@ingasto.com` cuentan como del equipo.

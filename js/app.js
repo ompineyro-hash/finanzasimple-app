@@ -167,7 +167,7 @@ const TRADUCCIONES = {
     placeholderClave: "Mínimo 6 caracteres",
     btnEntrar: "Entrar",
     separadorO: "o",
-    loginNuevoTitulo: "¿Sos nuevo? Probalo 25 días gratis",
+    loginNuevoTitulo: "¿Sos nuevo? Probalo 30 días gratis",
     btnCrearCuenta: "Crear una cuenta nueva",
     linkConocer: "Conocé qué es Ingasto",
     linkBotonBaja: "Botón de Baja",
@@ -910,7 +910,7 @@ const TRADUCCIONES = {
     placeholderClave: "Mínimo 6 caracteres",
     btnEntrar: "Entrar",
     separadorO: "ou",
-    loginNuevoTitulo: "É novo por aqui? Experimente 25 dias grátis",
+    loginNuevoTitulo: "É novo por aqui? Experimente 30 dias grátis",
     btnCrearCuenta: "Criar uma conta nova",
     linkConocer: "Conheça o Ingasto",
     linkBotonBaja: "Botão de Cancelamento",
@@ -1653,7 +1653,7 @@ const TRADUCCIONES = {
     placeholderClave: "Minimum 6 characters",
     btnEntrar: "Log in",
     separadorO: "or",
-    loginNuevoTitulo: "New here? Try it free for 25 days",
+    loginNuevoTitulo: "New here? Try it free for 30 days",
     btnCrearCuenta: "Create a new account",
     linkConocer: "What is Ingasto?",
     linkBotonBaja: "Cancel subscription",
@@ -2936,9 +2936,9 @@ if ($("btnSalirPruebaVencida")) {
 // ARRANQUE DE LA APP (después de login)
 // ============================================================
 // Cuántos días de prueba gratis tiene cada usuario nuevo.
-const DIAS_DE_PRUEBA = 25;
+const DIAS_DE_PRUEBA = 30;
 // Reinicio de la prueba (10/12/2026, antes 18/11): a todos los que se registraron antes de esta fecha
-// se les cuentan los 25 días desde acá. Debe coincidir con `trial_vigente()` en Supabase y con panel.html.
+// se les cuentan los 30 días desde acá. Debe coincidir con `trial_vigente()` en Supabase y con panel.html.
 const REINICIO_PRUEBA = new Date("2026-12-15T03:00:00Z").getTime();
 
 // Plan pago vigente: activo y, si tiene fecha de vencimiento, que no haya pasado.
