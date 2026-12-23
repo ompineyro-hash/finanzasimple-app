@@ -251,3 +251,11 @@ No: conexión con bancos.
 - "Gastado hoy" = gastos pagados con fecha de hoy y SIN `fecha_pago` (lo diferido/pendiente ya se descontó como pendiente). Así pagar hoy una cuota pendiente no cambia el número (probado).
 - Probado con backend falso (Playwright): 4 casos de Edu (con sus datos) coinciden; 320 px y letra muy grande sin desborde. NO probado: micrófono real ("Decirlo en voz alta" abre Nuevo movimiento y toca el botón de voz a los 350 ms), iPhone, datos reales, modo oscuro del Inicio.
 - Abiertos: "Movimientos" se corta ("Movimie…") con 6 botones a 360 px; "Hoy no gasté nada" solo muestra un aviso (no guarda); falta fijar si el Inicio es para todos o solo para el primer ingreso (pregunta a Edu en la bitácora).
+
+## Barra de 4 botones + Más + voz flotante (23/12/2026, sw.js v232) — EN EL REPO, SIN PUBLICAR
+- Pedido de Edu (bitácora 23/12): app más simple y amigable; entrada fácil sin Situación ni Ajustes. Revisada la app AhorrAR (captura de Edu) para tomar ideas.
+- Celular (< 700 px): barra Inicio · Movimientos · Agregar · Análisis · **Más**. "Más" (`#btnMas`) abre la hoja `#hojaMas` con Situación y Ajustes (Baja/Arrepentimiento siguen en Ajustes). En PC (≥ 700 px) el menú lateral sigue con todo: Situación y Ajustes llevan `.nav-pc`, Más `.nav-cel`. "Más" queda activo cuando se está en Situación o Ajustes (`irAVista`).
+- Botón flotante **Voz** (`#vozFlota`): solo en Movimientos y Análisis; abre Nuevo movimiento y toca el micrófono (igual que "Decirlo en voz alta"). Falta probar con micrófono real e iPhone.
+- Inicio: tarjeta **Mis cuentas** (total + cada cuenta, link "Ver todas" a Situación); solo si ya cargó saldos.
+- "Movimientos" ya no se corta (flex 1,35 en celular). Probado con backend falso a 390, 360 y 320 px (letra muy grande) y en PC: sin desborde ni errores.
+- Sin publicar: falta el "sí" de Edu/Marcelo tras ver capturas. Inicio nuevo (v231) y esto (v232) salen juntos.

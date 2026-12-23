@@ -733,7 +733,7 @@ Al crear una cuenta aceptás nuestros
 <button class="navbar-item" data-vista="vistaMovimientos">
 <span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span data-i18n="navMovimientos">Movimientos</span>
 </button>
-<button class="navbar-item" data-vista="vistaSituacion">
+<button class="navbar-item nav-pc" data-vista="vistaSituacion">
 <span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span data-i18n="navSituacion">Situación</span>
 </button>
 <button id="btnNuevo" type="button" class="navbar-agregar" data-i18n-aria="ariaNuevoMov" aria-label="Nuevo movimiento">
@@ -742,11 +742,26 @@ Al crear una cuenta aceptás nuestros
 <button class="navbar-item" data-vista="vistaAnalisis">
 <span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg></span><span data-i18n="navAnalisis">Análisis</span>
 </button>
-<button class="navbar-item" data-vista="vistaConfig">
+<button class="navbar-item nav-pc" data-vista="vistaConfig">
 <span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span data-i18n="navConfig">Ajustes</span>
+</button>
+<button class="navbar-item nav-cel" id="btnMas" type="button" aria-haspopup="dialog">
+<span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span data-i18n="navMas">Más</span>
 </button>
 </nav>
 </div>
+
+<!-- Hoja "Más": lo que no entra en la barra de abajo (solo celular) -->
+<div id="hojaMas" class="hoja-mas" hidden>
+<div class="hoja-mas-caja" role="dialog" aria-modal="true" aria-labelledby="hojaMasTitulo">
+<h2 id="hojaMasTitulo" data-i18n="masTitulo">Más opciones</h2>
+<button type="button" class="hoja-mas-op" data-mas-ir="vistaSituacion"><span class="hoja-mas-ico"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span><b data-i18n="navSituacion">Situación</b><small data-i18n="masSituacion">Tengo, me deben, debo y préstamos</small></span></button>
+<button type="button" class="hoja-mas-op" data-mas-ir="vistaConfig"><span class="hoja-mas-ico"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span><b data-i18n="navConfig">Ajustes</b><small data-i18n="masAjustes">Cuentas, categorías, idioma, letra, baja</small></span></button>
+<button type="button" class="boton boton-secundario boton-ancho" id="masCerrar" data-i18n="masCerrar">Cerrar</button>
+</div>
+</div>
+<!-- Micrófono flotante (Movimientos y Análisis) -->
+<button type="button" id="vozFlota" class="voz-flota" hidden data-i18n="btnVozChico" aria-label="Cargar por voz">🎙️ Voz</button>
 
 <!-- ===================== PANTALLA: QUÉ SIGUE (guía rápida) ===================== -->
 <!-- Primera vez: elegir la moneda de las cuentas -->

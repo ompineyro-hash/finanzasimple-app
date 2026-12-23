@@ -756,6 +756,13 @@ const TRADUCCIONES = {
     sitVacio: "No tenés pagos ni cobros pendientes. Cuando cargues algo para pagar o cobrar después, o una compra en cuotas, lo vas a ver acá ordenado.",
     navConfig: "Ajustes",
     navInicio: "Inicio",
+    navMas: "Más",
+    masTitulo: "Más opciones",
+    masSituacion: "Tengo, me deben, debo y préstamos",
+    masAjustes: "Cuentas, categorías, idioma, letra, baja",
+    masCerrar: "Cerrar",
+    inCuentas: "Mis cuentas",
+    inVerCuentas: "Ver todas",
     inHoyPodes: "Hoy podés gastar",
     inTePasaste: "Hoy te pasaste",
     inDesdeManana: "Desde mañana: {x} por día",
@@ -1525,6 +1532,13 @@ const TRADUCCIONES = {
     sitVacio: "Você não tem pagamentos nem recebimentos pendentes. Quando lançar algo para pagar ou receber depois, ou uma compra parcelada, você vai ver aqui, organizado.",
     navConfig: "Ajustes",
     navInicio: "Início",
+    navMas: "Mais",
+    masTitulo: "Mais opções",
+    masSituacion: "Tenho, me devem, devo e empréstimos",
+    masAjustes: "Contas, categorias, idioma, letra, cancelamento",
+    masCerrar: "Fechar",
+    inCuentas: "Minhas contas",
+    inVerCuentas: "Ver todas",
     inHoyPodes: "Hoje você pode gastar",
     inTePasaste: "Hoje você passou do limite",
     inDesdeManana: "A partir de amanhã: {x} por dia",
@@ -2294,6 +2308,13 @@ const TRADUCCIONES = {
     sitVacio: "You have no pending payments or collections. When you add something to pay or collect later, or an installment purchase, it will show up here, organized.",
     navConfig: "Settings",
     navInicio: "Home",
+    navMas: "More",
+    masTitulo: "More options",
+    masSituacion: "What I have, what I'm owed, what I owe, loans",
+    masAjustes: "Accounts, categories, language, text size, cancel plan",
+    masCerrar: "Close",
+    inCuentas: "My accounts",
+    inVerCuentas: "See all",
     inHoyPodes: "Today you can spend",
     inTePasaste: "You went over today",
     inDesdeManana: "From tomorrow: {x} per day",
@@ -3250,17 +3271,27 @@ function renderInicio() {
   if (!s1) sem = t("inSemanaNada");
   else if (!s2) sem = t("inSemanaSolo").replace("{x}", formatoMonto(s1));
   else sem = t(s1 < s2 * 0.97 ? "inSemanaMenos" : s1 > s2 * 1.03 ? "inSemanaMas" : "inSemanaIgual").replace("{x}", formatoMonto(s1));
+  // Mis cuentas (solo si ya cargó sus saldos)
+  let ctas = "";
+  if (tengoDisponible && tengoCalculo && !cuentas.every((c) => !Number(c.saldo_inicial))) {
+    const tot = tengoCalculo.total;
+    ctas = `<div class="ini-card"><div class="ini-cab"><h2>${escapeHTML(t("inCuentas"))}</h2><button type="button" class="ini-link" id="inVerCuentas">${escapeHTML(t("inVerCuentas"))} ›</button></div>
+      <div class="ini-fila ini-total"><span>${escapeHTML(t("tengoTotal"))}</span><b class="${tot < 0 ? "sit-mal" : "sit-bien"}">${escapeHTML(formatoMonto(tot))}</b></div>` +
+      tengoCalculo.filas.map((f) => `<div class="ini-fila"><span>${escapeHTML(f.cuenta)}</span><b class="${f.saldo < 0 ? "sit-mal" : ""}">${escapeHTML(formatoMontoMoneda(f.saldo, f.moneda))}</b></div>`).join("") + `</div>`;
+  }
   cont.innerHTML = hero + `
     <div class="ini-card ini-acciones">
       <button type="button" class="boton boton-primario boton-ancho" id="inVoz">${escapeHTML(t("inVoz"))}</button>
       <button type="button" class="boton boton-secundario boton-ancho" id="inEscribir">${escapeHTML(t("inEscribir"))}</button>
       <button type="button" class="boton boton-secundario boton-ancho" id="inNada">${escapeHTML(t("inNada"))}</button>
     </div>
+    ${ctas}
     <div class="ini-card"><h2>${escapeHTML(t("inSeViene"))}</h2>${viene}</div>
     <div class="ini-card"><h2>${escapeHTML(t("inSemana"))}</h2><div class="ini-fila">${escapeHTML(sem)}</div></div>`;
   $("inVoz").onclick = () => { $("btnNuevo").click(); setTimeout(() => $("btnCargarVoz").click(), 350); };
   $("inEscribir").onclick = () => $("btnNuevo").click();
   $("inNada").onclick = () => mostrarToast(t("inNadaOk"));
+  if ($("inVerCuentas")) $("inVerCuentas").onclick = () => document.querySelector('.navbar-item[data-vista="vistaSituacion"]').click();
 }
 
 // Latido de respaldo: además de la conexión en vivo, cada 30 segundos
@@ -3447,6 +3478,8 @@ function irAVista(id) {
   document.querySelectorAll(".navbar-item").forEach((b) => {
     b.classList.toggle("activo", b.dataset.vista === id);
   });
+  if ($("btnMas")) $("btnMas").classList.toggle("activo", id === "vistaSituacion" || id === "vistaConfig");
+  if ($("vozFlota")) $("vozFlota").hidden = !(id === "vistaMovimientos" || id === "vistaAnalisis");
   document.querySelectorAll(".vista").forEach((v) => (v.hidden = true));
   vistaActiva = id;
   $(vistaActiva).hidden = false;
@@ -3482,6 +3515,23 @@ document.querySelectorAll(".navbar-item[data-vista]").forEach((btn) => {
     irAVista(destino);
   });
 });
+
+// Botón "Más" (celular): hoja con Situación y Ajustes
+function abrirHojaMas() { $("hojaMas").hidden = false; }
+function cerrarHojaMas() { $("hojaMas").hidden = true; }
+if ($("btnMas")) {
+  $("btnMas").addEventListener("click", abrirHojaMas);
+  $("masCerrar").addEventListener("click", cerrarHojaMas);
+  $("hojaMas").addEventListener("click", (e) => { if (e.target === $("hojaMas")) cerrarHojaMas(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("hojaMas").hidden) cerrarHojaMas(); });
+  document.querySelectorAll("[data-mas-ir]").forEach((b) => b.addEventListener("click", () => {
+    cerrarHojaMas();
+    const nav = document.querySelector(`.navbar-item[data-vista="${b.dataset.masIr}"]`);
+    if (nav) nav.click();
+  }));
+}
+// Micrófono flotante: abre Nuevo movimiento y empieza a escuchar
+if ($("vozFlota")) $("vozFlota").addEventListener("click", () => { $("btnNuevo").click(); setTimeout(() => $("btnCargarVoz").click(), 350); });
 
 // ============================================================
 // NAVEGACIÓN ENTRE TARJETAS DE CONFIG (Idioma, Moneda, Cuentas, etc.)
