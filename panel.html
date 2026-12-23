@@ -96,6 +96,18 @@
       <div class="sub" id="notaEmbudo" style="margin-top:10px"></div>
     </div>
 
+    <div class="caja" id="cajaAcceso" hidden>
+      <h2>Acceso libre (equipo)</h2>
+      <div class="sub" style="margin-bottom:10px">Estas cuentas nunca se bloquean y tienen todo lo pago. Un cobro de Mercado Pago no lo cambia. Escribí el mail con el que la persona se registró.</div>
+      <div id="listaAcceso" style="margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="email" id="mailAcceso" placeholder="mail@ejemplo.com" style="flex:1;min-width:200px;font-size:16px;padding:10px;border-radius:8px;border:1px solid #cfd8d3">
+        <button type="button" id="btnDarAcceso" style="font-size:16px;padding:10px 14px">Dar acceso libre</button>
+        <button type="button" id="btnQuitarAcceso" style="font-size:16px;padding:10px 14px">Quitar</button>
+      </div>
+      <div class="sub" id="msgAcceso" style="margin-top:8px"></div>
+    </div>
+
     <div class="caja" id="cajaSemanal" hidden>
       <h2>Movimientos por semana (últimas 8 semanas)</h2>
       <div class="tabla-wrap">
@@ -456,6 +468,34 @@
     } catch (e) {}
   }
 
+  // Acceso libre: cuentas del equipo que nunca se bloquean. Solo mails; se prende y apaga desde acá.
+  // Si la función panel_acceso_libre_lista todavía no existe en Supabase, la caja queda oculta.
+  async function cargarAcceso() {
+    $("cajaAcceso").hidden = true;
+    try {
+      var r = await sbClient.rpc("panel_acceso_libre_lista");
+      if (r.error || !r.data) return;
+      $("listaAcceso").innerHTML = r.data.length
+        ? r.data.map(function (x) { return "<div>• " + esc(x.a_email) + "</div>"; }).join("")
+        : '<div style="color:#6B766F">Todavía no hay ninguna cuenta con acceso libre.</div>';
+      $("cajaAcceso").hidden = false;
+    } catch (e) {}
+  }
+  async function cambiarAcceso(valor) {
+    var mail = ($("mailAcceso").value || "").trim();
+    var msg = $("msgAcceso");
+    if (!mail || mail.indexOf("@") < 1) { msg.textContent = "Escribí un mail válido."; return; }
+    msg.textContent = "Guardando…";
+    var r = await sbClient.rpc("panel_acceso_libre", { p_email: mail, p_valor: valor });
+    if (r.error) { msg.textContent = "No se pudo: " + (r.error.message || ""); return; }
+    if (!r.data) { msg.textContent = "No encontré una cuenta con ese mail. Tiene que haberse registrado en Ingasto."; return; }
+    msg.textContent = valor ? "Listo: " + mail + " tiene acceso libre." : "Listo: " + mail + " ya no tiene acceso libre.";
+    $("mailAcceso").value = "";
+    cargarAcceso();
+  }
+  $("btnDarAcceso").addEventListener("click", function () { cambiarAcceso(true); });
+  $("btnQuitarAcceso").addEventListener("click", function () { cambiarAcceso(false); });
+
   async function cargarSolicitudes() {
     $("cajaSolicitudes").hidden = true; solFilas = null;
     try {
@@ -626,6 +666,7 @@
     cargarVoz();
     cargarSolicitudes();
     cargarEmbudo();
+    cargarAcceso();
   }
 
   $("btnActualizar").addEventListener("click", cargar);

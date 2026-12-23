@@ -239,3 +239,8 @@ No: conexión con bancos.
 - Orden para publicar: (1) correr `trial-30-dias.sql` en Supabase (solo alarga, no quita nada a nadie); (2) recién ahí commit + push. Si la app sale antes que el SQL, la gente en los días 26 a 30 vería días de prueba pero no podría guardar.
 - Términos (punto "Prueba gratis") cambió de 25 a 30 días: avisar a Marcelo y que Edu lo tenga presente (revisión de abogado).
 - Embudo en el panel (`panel_embudo()`, 21/12): caja nueva en `panel.html`; las cuentas `@ingasto.com` cuentan como del equipo.
+
+## Novedades 23/12/2026 (sw.js v230) — acceso libre del equipo
+- Columna `profiles.acceso_libre` (SQL en `supabase/sql/acceso-libre.sql`): cuentas que nunca se bloquean y tienen todo lo pago. Un cobro de Mercado Pago NO la toca (a diferencia de `plan_vence`). Los usuarios no pueden editarla. `trial_vigente()` y `planVigente()` la aceptan; Ajustes muestra "Acceso libre" (`ajAccesoLibre`, es/pt/en).
+- Se prende y apaga en `panel.html` → caja "Acceso libre (equipo)" (escribir el mail y tocar Dar/Quitar). Funciones `panel_acceso_libre_lista()` y `panel_acceso_libre(mail, valor)`, solo para los dos dueños; si no existen en Supabase, la caja queda oculta.
+- Orden para publicar: (1) correr `acceso-libre.sql` en Supabase → SQL Editor; (2) commit + push. Si la app sale antes que el SQL no se rompe: `perfil.acceso_libre` queda vacío.

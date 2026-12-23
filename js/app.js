@@ -345,6 +345,7 @@ const TRADUCCIONES = {
     ajGrpAyuda: "Ayuda",
     ajGrpCuenta: "Mi cuenta",
     ajPlanActivo: "Plan activo",
+    ajAccesoLibre: "Acceso libre",
     ajPlanMensual: "Plan mensual · $ 4.000 · Pago activo hasta el {f}",
     ajEscribinos: "Escribinos",
     ajTerminos: "Términos y Privacidad",
@@ -1413,6 +1414,7 @@ const TRADUCCIONES = {
     ajGrpAyuda: "Ajuda",
     ajGrpCuenta: "Minha conta",
     ajPlanActivo: "Plano ativo",
+    ajAccesoLibre: "Acesso livre",
     ajPlanMensual: "Plano mensal · ARS 4.000 · Pagamento ativo até {f}",
     ajEscribinos: "Fale conosco",
     ajTerminos: "Termos e Privacidade",
@@ -2156,6 +2158,7 @@ const TRADUCCIONES = {
     ajGrpAyuda: "Help",
     ajGrpCuenta: "My account",
     ajPlanActivo: "Active plan",
+    ajAccesoLibre: "Free access",
     ajPlanMensual: "Monthly plan · ARS 4,000 · Payment active until {f}",
     ajEscribinos: "Write to us",
     ajTerminos: "Terms and Privacy",
@@ -2944,6 +2947,7 @@ const REINICIO_PRUEBA = new Date("2026-12-15T03:00:00Z").getTime();
 // Plan pago vigente: activo y, si tiene fecha de vencimiento, que no haya pasado.
 // Sin fecha (plan_vence vacío) = sin vencimiento (cuentas activadas a mano).
 function planVigente() {
+  if (perfil?.acceso_libre) return true; // acceso libre (equipo): lo prenden los dueños desde el panel
   if (!perfil?.plan_activo) return false;
   if (!perfil.plan_vence) return true;
   return new Date(perfil.plan_vence).getTime() > Date.now();
@@ -3240,7 +3244,9 @@ function pintarCuentaAjustes() {
   if (!m || !pl) return;
   m.textContent = nombreUsuario() || (usuario && usuario.email) || "—";
   let txt = "";
-  if (planVigente()) {
+  if (perfil?.acceso_libre) {
+    txt = t("ajAccesoLibre");
+  } else if (planVigente()) {
     if (perfil && perfil.plan_vence) {
       const f = new Date(perfil.plan_vence).toLocaleDateString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { day: "numeric", month: "long", year: "numeric" });
       txt = t("ajPlanActivoHasta").replace("{f}", f);
