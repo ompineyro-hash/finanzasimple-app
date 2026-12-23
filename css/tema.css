@@ -979,3 +979,25 @@ html[data-tema="oscuro"] .config-lista .config-tarjeta-peligro .config-tarjeta-i
 
 /* Análisis: Gastos/Ingresos alineado arriba con el selector de período cuando van en la misma fila (antes quedaba 7px más abajo por el margen de #segmentadoAnalisis). En celular no cambia nada: cada recuadro va en su fila. */
 .analisis-selectores{align-items:flex-start;}
+
+/* ---------- Inicio (prototipo 23/12/2026): "Hoy podés gastar" ---------- */
+#vistaInicio{padding-bottom:8px;}
+.ini-hero{background:var(--papel-alto);border:2px solid var(--ingreso);border-radius:20px;padding:20px;margin-bottom:14px;}
+.ini-hero.ini-amarillo{border-color:var(--acento-oscuro);}
+.ini-hero.ini-rojo{border-color:var(--gasto);}
+.ini-hero.ini-neutro{border-color:var(--borde);}
+.ini-et{font-size:calc(18px * var(--letra,1));color:var(--texto-suave);font-weight:600;}
+.ini-num{font-size:calc(44px * var(--letra,1));line-height:1.1;font-weight:800;color:var(--ingreso);margin:4px 0 6px;letter-spacing:-1px;}
+.ini-amarillo .ini-num{color:var(--pend-texto);}
+.ini-rojo .ini-num{color:var(--gasto);}
+.ini-sub{font-size:calc(17px * var(--letra,1));color:var(--texto);}
+.ini-barra{height:12px;background:var(--borde);border-radius:8px;margin:14px 0 8px;overflow:hidden;}
+.ini-barra i{display:block;height:100%;background:var(--ingreso);border-radius:8px;transition:width .3s;}
+.ini-amarillo .ini-barra i{background:var(--acento-oscuro);}
+.ini-rojo .ini-barra i{background:var(--gasto);}
+.ini-peque{font-size:calc(16px * var(--letra,1));color:var(--texto-suave);}
+.ini-card{background:var(--papel-alto);border:1px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--sombra);}
+.ini-card h2{font-size:calc(18px * var(--letra,1));margin:0 0 10px;}
+.ini-acciones{display:flex;flex-direction:column;gap:10px;}
+.ini-acciones .boton{font-size:calc(18px * var(--letra,1));padding:14px;}
+.ini-fila{display:flex;justify-content:space-between;gap:12px;font-size:calc(17px * var(--letra,1));padding:4px 0;}

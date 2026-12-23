@@ -176,8 +176,10 @@ Al crear una cuenta aceptás nuestros
 </header>
 
 <main class="contenido">
+<!-- Vista: Inicio (prototipo 23/12/2026) -->
+<section id="vistaInicio" class="vista" hidden><div id="inicioContenido"></div></section>
 <!-- Vista: Movimientos -->
-<section id="vistaMovimientos" class="vista">
+<section id="vistaMovimientos" class="vista" hidden>
 <div id="bannerPendientes" class="banner-pendientes" hidden></div>
 <div id="avisoMonedas" class="aviso-monedas" hidden></div>
 <div class="searchBox">
@@ -725,7 +727,10 @@ Al crear una cuenta aceptás nuestros
 </main>
 
 <nav class="navbar">
-<button class="navbar-item activo" data-vista="vistaMovimientos">
+<button class="navbar-item activo" data-vista="vistaInicio">
+<span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></span><span data-i18n="navInicio">Inicio</span>
+</button>
+<button class="navbar-item" data-vista="vistaMovimientos">
 <span class="navbar-icono"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span data-i18n="navMovimientos">Movimientos</span>
 </button>
 <button class="navbar-item" data-vista="vistaSituacion">

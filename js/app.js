@@ -145,7 +145,7 @@ const clasifSel = new Set();
 let pendientes = [];
 let pendientesAbierto = false;
 let fechaVista = new Date();
-let vistaActiva = "vistaMovimientos";
+let vistaActiva = "vistaInicio";
 let periodoAnalisis = "mes";
 let swRegistro = null; // referencia al Service Worker, para poder pedirle que revise si hay una versión nueva
 
@@ -755,6 +755,31 @@ const TRADUCCIONES = {
     prConfBorrarPago: "¿Borrar esta devolución?",
     sitVacio: "No tenés pagos ni cobros pendientes. Cuando cargues algo para pagar o cobrar después, o una compra en cuotas, lo vas a ver acá ordenado.",
     navConfig: "Ajustes",
+    navInicio: "Inicio",
+    inHoyPodes: "Hoy podés gastar",
+    inTePasaste: "Hoy te pasaste",
+    inDesdeManana: "Desde mañana: {x} por día",
+    inUltimoDia: "Es el último día del mes: lo que sobre es tuyo.",
+    inTuNumero: "Tu número de hoy era {a}. Gastaste {b}.",
+    inFaltanTit: "Este mes",
+    inFaltan: "Faltan {x}",
+    inFaltanTxt: "Lo que tenés no alcanza para lo que vence antes de fin de mes.",
+    inSinCuentas: "Cargá lo que tenés en cada cuenta (Ajustes → Cuentas) para ver cuánto podés gastar hoy.",
+    inVoz: "Decirlo en voz alta",
+    inEscribir: "Escribir el gasto",
+    inNada: "Hoy no gasté nada",
+    inNadaOk: "Listo, anotado.",
+    inSeViene: "Se viene",
+    inSeVieneVacio: "No tenés pagos pendientes.",
+    inVenceHoy: "Vence hoy",
+    inVence: "Vence el {f}",
+    inSemana: "Tu semana pasada",
+    inSemanaMenos: "Gastaste {x}, menos que la semana anterior.",
+    inSemanaMas: "Gastaste {x}, más que la semana anterior.",
+    inSemanaIgual: "Gastaste {x}, casi igual que la semana anterior.",
+    inSemanaSolo: "Gastaste {x}.",
+    inSemanaNada: "La semana pasada no cargaste gastos.",
+    inCargando: "Cargando…",
     modalNuevoTitulo: "Nuevo movimiento",
     modalEditarTitulo: "Editar movimiento",
     ariaCerrarModal: "Cerrar",
@@ -1499,6 +1524,31 @@ const TRADUCCIONES = {
     prConfBorrarPago: "Apagar esta devolução?",
     sitVacio: "Você não tem pagamentos nem recebimentos pendentes. Quando lançar algo para pagar ou receber depois, ou uma compra parcelada, você vai ver aqui, organizado.",
     navConfig: "Ajustes",
+    navInicio: "Início",
+    inHoyPodes: "Hoje você pode gastar",
+    inTePasaste: "Hoje você passou do limite",
+    inDesdeManana: "A partir de amanhã: {x} por dia",
+    inUltimoDia: "É o último dia do mês: o que sobrar é seu.",
+    inTuNumero: "Seu número de hoje era {a}. Você gastou {b}.",
+    inFaltanTit: "Este mês",
+    inFaltan: "Faltam {x}",
+    inFaltanTxt: "O que você tem não cobre o que vence antes do fim do mês.",
+    inSinCuentas: "Informe o que você tem em cada conta (Ajustes → Contas) para ver quanto pode gastar hoje.",
+    inVoz: "Dizer em voz alta",
+    inEscribir: "Escrever o gasto",
+    inNada: "Hoje não gastei nada",
+    inNadaOk: "Pronto, anotado.",
+    inSeViene: "Vem aí",
+    inSeVieneVacio: "Você não tem pagamentos pendentes.",
+    inVenceHoy: "Vence hoje",
+    inVence: "Vence em {f}",
+    inSemana: "Sua semana passada",
+    inSemanaMenos: "Você gastou {x}, menos que na semana anterior.",
+    inSemanaMas: "Você gastou {x}, mais que na semana anterior.",
+    inSemanaIgual: "Você gastou {x}, quase igual à semana anterior.",
+    inSemanaSolo: "Você gastou {x}.",
+    inSemanaNada: "Na semana passada você não registrou gastos.",
+    inCargando: "Carregando…",
     modalNuevoTitulo: "Novo lançamento",
     modalEditarTitulo: "Editar lançamento",
     ariaCerrarModal: "Fechar",
@@ -2243,6 +2293,31 @@ const TRADUCCIONES = {
     prConfBorrarPago: "Delete this repayment?",
     sitVacio: "You have no pending payments or collections. When you add something to pay or collect later, or an installment purchase, it will show up here, organized.",
     navConfig: "Settings",
+    navInicio: "Home",
+    inHoyPodes: "Today you can spend",
+    inTePasaste: "You went over today",
+    inDesdeManana: "From tomorrow: {x} per day",
+    inUltimoDia: "It's the last day of the month: whatever is left is yours.",
+    inTuNumero: "Your number for today was {a}. You spent {b}.",
+    inFaltanTit: "This month",
+    inFaltan: "{x} short",
+    inFaltanTxt: "What you have doesn't cover what is due before the end of the month.",
+    inSinCuentas: "Enter what you have in each account (Settings → Accounts) to see how much you can spend today.",
+    inVoz: "Say it out loud",
+    inEscribir: "Type the expense",
+    inNada: "I spent nothing today",
+    inNadaOk: "Done, noted.",
+    inSeViene: "Coming up",
+    inSeVieneVacio: "You have no pending payments.",
+    inVenceHoy: "Due today",
+    inVence: "Due {f}",
+    inSemana: "Your last week",
+    inSemanaMenos: "You spent {x}, less than the week before.",
+    inSemanaMas: "You spent {x}, more than the week before.",
+    inSemanaIgual: "You spent {x}, about the same as the week before.",
+    inSemanaSolo: "You spent {x}.",
+    inSemanaNada: "Last week you didn't log any expenses.",
+    inCargando: "Loading…",
     modalNuevoTitulo: "New movement",
     modalEditarTitulo: "Edit movement",
     ariaCerrarModal: "Close",
@@ -3077,10 +3152,115 @@ async function arrancarApp(usuarioYaObtenido) {
       if (primeraAccion === "voz") setTimeout(() => $("btnCargarVoz").click(), 350);
     }
   }
+  irAVista("vistaInicio");
   bienvenidaSiCorresponde();
   sondearComprobantes().then((ok) => { comprobantesDisponible = ok; fotoUI(); });
   suscribirActualizacionEnVivo();
   arrancarLatidoDeRespaldo();
+}
+
+// ============================================================
+// INICIO (prototipo 23/12/2026): "Hoy podés gastar"
+// Cálculo del día: ver "Indicaciones para programar: primer ingreso e inicio" (Edu) y supabase/… no usa tablas nuevas.
+// disponible = lo que había al empezar el día + lo cobrado hoy − lo pendiente hasta fin de mes
+// número del día = disponible ÷ días que quedan (contando hoy); queda hoy = número del día − gastado hoy.
+// "Gastado hoy" NO incluye lo que ya estaba como pendiente/diferido (cuotas, pagos): eso ya se descontó en "pendiente hasta fin de mes".
+// ============================================================
+let inicioDatos = null; // { gastosHoy, ingresosHoy, semana, semanaAnt }
+let inicioCargando = false;
+
+function calcularDia(p) {
+  const entero = (n) => (n < 0 ? -Math.floor(-n) : Math.floor(n));
+  if (p == null || p.saldoInicioDia == null || isNaN(Number(p.saldoInicioDia))) return { estado: "faltanDatos" };
+  const dias = Math.max(1, Math.floor(Number(p.dias) || 1));
+  const saldo = Number(p.saldoInicioDia), ing = Number(p.ingresosHoy) || 0;
+  const pend = Number(p.pendientesHastaFin) || 0, gas = Number(p.gastosHoy) || 0;
+  const disponible = saldo + ing - pend;
+  if (disponible <= 0) return { estado: "pendientesSuperan", falta: entero(-disponible), dias };
+  const porDia = disponible / dias;
+  const queda = porDia - gas;
+  const desdeManana = dias > 1 ? (disponible - gas) / (dias - 1) : null;
+  const estado = queda < 0 ? "rojo" : (queda >= 0.4 * porDia ? "verde" : "amarillo");
+  return {
+    estado, dias, porDia: entero(porDia), quedaHoy: entero(queda), pasadoPor: queda < 0 ? entero(-queda) : 0,
+    desdeManana: desdeManana == null ? null : entero(desdeManana), pctQueda: Math.max(0, Math.min(1, queda / porDia))
+  };
+}
+
+function calcularDatosInicio(crudos, contables) {
+  const hoy = hoyISO();
+  const sinDiferir = crudos.filter((m) => !esPendiente(m) && !m.fecha_pago && m.fecha === hoy);
+  const gastosHoy = sinDiferir.filter((m) => m.tipo === "Gasto").reduce((a, m) => a + montoBase(m), 0);
+  const ingresosHoy = sinDiferir.filter((m) => m.tipo === "Ingreso").reduce((a, m) => a + montoBase(m), 0);
+  // Semana pasada (lunes a domingo) y la anterior, con todos los gastos contables.
+  const d = new Date(); const dow = (d.getDay() + 6) % 7; // lunes = 0
+  const iso = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
+  const ini1 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 7)), fin1 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 1));
+  const ini2 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 14)), fin2 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 8));
+  const gastos = contables.filter((m) => m.tipo === "Gasto");
+  const suma = (a, b) => gastos.filter((m) => m.fecha >= a && m.fecha <= b).reduce((x, m) => x + montoBase(m), 0);
+  inicioDatos = { gastosHoy, ingresosHoy, semana: suma(ini1, fin1), semanaAnt: suma(ini2, fin2) };
+}
+
+function renderInicio() {
+  const cont = $("inicioContenido");
+  if (!cont || !usuario) return;
+  if (tengoDisponible === null || (tengoDisponible && (!tengoCalculo || !inicioDatos))) {
+    cont.innerHTML = `<div class="ini-card">${escapeHTML(t("inCargando"))}</div>`;
+    if (!inicioCargando) { inicioCargando = true; cargarTengo().finally(() => { inicioCargando = false; if (vistaActiva === "vistaInicio") renderInicio(); }); }
+    return;
+  }
+  const hoy = new Date();
+  const ultimo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+  const finISO = ultimo.getFullYear() + "-" + String(ultimo.getMonth() + 1).padStart(2, "0") + "-" + String(ultimo.getDate()).padStart(2, "0");
+  const dias = ultimo.getDate() - hoy.getDate() + 1;
+  let hero;
+  if (!tengoDisponible || !tengoCalculo || cuentas.every((c) => !Number(c.saldo_inicial))) {
+    hero = `<div class="ini-hero ini-neutro"><div class="ini-sub">${escapeHTML(t("inSinCuentas"))}</div></div>`;
+  } else {
+    const debo = sitSuma(sitDeudas().filter((m) => !m.fecha_pago || m.fecha_pago <= finISO));
+    const G = inicioDatos.gastosHoy, I = inicioDatos.ingresosHoy;
+    const r = calcularDia({ saldoInicioDia: tengoCalculo.total + G - I, ingresosHoy: I, pendientesHastaFin: debo, gastosHoy: G, dias });
+    if (r.estado === "pendientesSuperan") {
+      hero = `<div class="ini-hero ini-rojo"><div class="ini-et">${escapeHTML(t("inFaltanTit"))}</div><div class="ini-num">${escapeHTML(t("inFaltan").replace("{x}", formatoMonto(r.falta)))}</div><div class="ini-sub">${escapeHTML(t("inFaltanTxt"))}</div></div>`;
+    } else {
+      const rojo = r.estado === "rojo";
+      const sub = r.desdeManana == null ? t("inUltimoDia") : t("inDesdeManana").replace("{x}", formatoMonto(r.desdeManana));
+      hero = `<div class="ini-hero ini-${r.estado}"><div class="ini-et">${escapeHTML(t(rojo ? "inTePasaste" : "inHoyPodes"))}</div>
+        <div class="ini-num">${escapeHTML(formatoMonto(rojo ? r.pasadoPor : r.quedaHoy))}</div>
+        <div class="ini-sub">${escapeHTML(sub)}</div>
+        <div class="ini-barra"><i style="width:${Math.round(r.pctQueda * 100)}%"></i></div>
+        <div class="ini-peque">${escapeHTML(t("inTuNumero").replace("{a}", formatoMonto(r.porDia)).replace("{b}", formatoMonto(G)))}</div></div>`;
+    }
+  }
+  // Se viene: lo próximo que vence
+  const prox = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) >= 0).sort((a, b) => a.fecha_pago.localeCompare(b.fecha_pago))[0];
+  let viene;
+  if (prox) {
+    const n = diasHasta(prox.fecha_pago);
+    const [a, mo, di] = prox.fecha_pago.split("-").map(Number);
+    const f = new Date(a, mo - 1, di).toLocaleDateString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { weekday: "long", day: "numeric", month: "long" });
+    viene = `<div class="ini-fila"><span>${escapeHTML(prox.detalle || prox.categoria || "")}</span><b>${escapeHTML(formatoMonto(montoBase(prox)))}</b></div>
+      <div class="ini-peque">${escapeHTML(n === 0 ? t("inVenceHoy") : t("inVence").replace("{f}", f))}</div>`;
+  } else viene = `<div class="ini-peque">${escapeHTML(t("inSeVieneVacio"))}</div>`;
+  // Semana pasada
+  const s1 = inicioDatos ? inicioDatos.semana : 0, s2 = inicioDatos ? inicioDatos.semanaAnt : 0;
+  let sem;
+  if (!s1) sem = t("inSemanaNada");
+  else if (!s2) sem = t("inSemanaSolo").replace("{x}", formatoMonto(s1));
+  else sem = t(s1 < s2 * 0.97 ? "inSemanaMenos" : s1 > s2 * 1.03 ? "inSemanaMas" : "inSemanaIgual").replace("{x}", formatoMonto(s1));
+  cont.innerHTML = hero + `
+    <div class="ini-card ini-acciones">
+      <button type="button" class="boton boton-primario boton-ancho" id="inVoz">${escapeHTML(t("inVoz"))}</button>
+      <button type="button" class="boton boton-secundario boton-ancho" id="inEscribir">${escapeHTML(t("inEscribir"))}</button>
+      <button type="button" class="boton boton-secundario boton-ancho" id="inNada">${escapeHTML(t("inNada"))}</button>
+    </div>
+    <div class="ini-card"><h2>${escapeHTML(t("inSeViene"))}</h2>${viene}</div>
+    <div class="ini-card"><h2>${escapeHTML(t("inSemana"))}</h2><div class="ini-fila">${escapeHTML(sem)}</div></div>`;
+  $("inVoz").onclick = () => { $("btnNuevo").click(); setTimeout(() => $("btnCargarVoz").click(), 350); };
+  $("inEscribir").onclick = () => $("btnNuevo").click();
+  $("inNada").onclick = () => mostrarToast(t("inNadaOk"));
 }
 
 // Latido de respaldo: además de la conexión en vivo, cada 30 segundos
@@ -3271,9 +3451,10 @@ function irAVista(id) {
   vistaActiva = id;
   $(vistaActiva).hidden = false;
   if (id === "vistaConfig") pintarCuentaAjustes();
+  if (id === "vistaInicio") renderInicio();
   if ($("btnOjo")) $("btnOjo").hidden = id === "vistaConfig";
   // En "Mi situación" y en Ajustes no corresponde el selector de mes ni el resumen del mes.
-  $("app").classList.toggle("modo-situacion", id === "vistaSituacion" || id === "vistaConfig");
+  $("app").classList.toggle("modo-situacion", id === "vistaSituacion" || id === "vistaConfig" || id === "vistaInicio");
 }
 
 function volverAlMenuConfig() {
@@ -3288,15 +3469,15 @@ window.addEventListener("popstate", () => {
   const modal = $("modalFondo");
   if (modal && !modal.hidden) { modal.hidden = true; return; }
   if (document.querySelector(".config-panel:not([hidden])")) { volverAlMenuConfig(); return; }
-  if (vistaActiva !== "vistaMovimientos") irAVista("vistaMovimientos");
+  if (vistaActiva !== "vistaInicio") irAVista("vistaInicio");
 });
 
 document.querySelectorAll(".navbar-item[data-vista]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const destino = btn.dataset.vista;
     if (destino === vistaActiva) return;
-    if (destino !== "vistaMovimientos" && vistaActiva === "vistaMovimientos") guardarPasoAtras("vista");
-    else if (destino === "vistaMovimientos") volverUnPaso("vista");
+    if (destino !== "vistaInicio" && vistaActiva === "vistaInicio") guardarPasoAtras("vista");
+    else if (destino === "vistaInicio") volverUnPaso("vista");
     if (destino === "vistaSituacion") { sitReiniciar(); cargarTengo().then(tengoRefrescarVista); }
     irAVista(destino);
   });
@@ -5499,7 +5680,9 @@ async function cargarTengo() {
     if (tr && tr.noDisponible) { tengoDisponible = false; tengoCalculo = null; return; }
     if (cuentas.some((c) => c.saldo_inicial === undefined)) { tengoDisponible = false; tengoCalculo = null; return; }
     transferencias = tr;
-    const todos = soloContables(await listarTodosLosMovimientos(usuario.id));
+    const crudos = await listarTodosLosMovimientos(usuario.id);
+    const todos = soloContables(crudos);
+    calcularDatosInicio(crudos, todos);
     const saldos = {};
     cuentas.forEach((c) => { saldos[c.nombre] = Number(c.saldo_inicial) || 0; });
     todos.forEach((m) => { if (m.cuenta in saldos) saldos[m.cuenta] += (m.tipo === "Ingreso" ? 1 : -1) * Number(m.monto); });
