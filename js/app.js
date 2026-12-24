@@ -756,6 +756,53 @@ const TRADUCCIONES = {
     sitVacio: "No tenés pagos ni cobros pendientes. Cuando cargues algo para pagar o cobrar después, o una compra en cuotas, lo vas a ver acá ordenado.",
     navConfig: "Ajustes",
     navInicio: "Inicio",
+    inHola: "Hola, {n}",
+    inHolaSolo: "Hola",
+    inRacha: "{n} días seguidos",
+    inHoyTeQuedan: "HOY TE QUEDAN",
+    inHoyTePasaste: "HOY TE PASASTE",
+    inDeXPorDia: "de {x} por día",
+    inUsadoHoy: "usado hoy",
+    inHeadBien: "Vas bien.",
+    inHeadOjo: "Ojo: te queda poco para hoy.",
+    inHeadRojo: "Hoy te pasaste.",
+    inTailSobra: "A este ritmo llegás a fin de mes con {x} de sobra.",
+    inTailFalta: "A este ritmo te faltarían {x} antes de fin de mes.",
+    inTailManana: "Desde mañana: {x} por día.",
+    inEsteMes: "ESTE MES",
+    inFaltanCobro: "Si cobrás los {y} que te deben, te alcanzaría.",
+    inFaltanCobro2: "Aun cobrando los {y} que te deben, faltarían {z}.",
+    inCargaGasto: "Cargá un gasto",
+    inPorVoz: "Por voz",
+    inEscanearQR: "Escanear QR",
+    inEscribirCorto: "Escribir",
+    inAviso: "Ingasto te avisa:",
+    inAvisoTxt: "{cuando} vence {que}. Ese pago ya está descontado de lo que podés gastar por día.",
+    inHoyMay: "Hoy",
+    inMananaMay: "Mañana",
+    inElDia: "El {d}",
+    inTengoReal: "CUÁNTO TENGO REALMENTE",
+    inVerDetalle: "Ver detalle",
+    inTengo: "Tengo",
+    inMeDeben: "Me deben",
+    inDebo: "Debo",
+    inProx15: "Próximos 15 días: {x}",
+    inVerTodo: "Ver todo",
+    inHoyMin: "hoy",
+    inMananaMin: "mañana",
+    inEnDias: "en {n} días",
+    inTuSemana: "TU SEMANA",
+    inGastaste: "Gastaste {x}",
+    inMenosQue: "{x} menos que la semana anterior",
+    inMasQue: "{x} más que la semana anterior",
+    inIgualQue: "Igual que la semana anterior",
+    inEstaSem: "Esta semana",
+    inAnterior: "Anterior",
+    inMasPeso: "Lo que más pesó:",
+    inEmpieza: "EMPEZÁ POR ACÁ",
+    inEmpiezaTit: "¿Cuánto podés gastar por día? Te lo digo en un minuto.",
+    inEmpiezaTxt: "Cargá cuánto tenés hoy en cada cuenta: Mercado Pago, el banco, efectivo.",
+    inCargarCuentas: "Cargar mis cuentas",
     navMas: "Más",
     masTitulo: "Más opciones",
     masSituacion: "Tengo, me deben, debo y préstamos",
@@ -1532,6 +1579,53 @@ const TRADUCCIONES = {
     sitVacio: "Você não tem pagamentos nem recebimentos pendentes. Quando lançar algo para pagar ou receber depois, ou uma compra parcelada, você vai ver aqui, organizado.",
     navConfig: "Ajustes",
     navInicio: "Início",
+    inHola: "Olá, {n}",
+    inHolaSolo: "Olá",
+    inRacha: "{n} dias seguidos",
+    inHoyTeQuedan: "HOJE VOCÊ TEM",
+    inHoyTePasaste: "HOJE VOCÊ PASSOU",
+    inDeXPorDia: "de {x} por dia",
+    inUsadoHoy: "usado hoje",
+    inHeadBien: "Você está bem.",
+    inHeadOjo: "Atenção: sobra pouco para hoje.",
+    inHeadRojo: "Hoje você passou do limite.",
+    inTailSobra: "Neste ritmo você chega ao fim do mês com {x} de sobra.",
+    inTailFalta: "Neste ritmo, faltariam {x} antes do fim do mês.",
+    inTailManana: "A partir de amanhã: {x} por dia.",
+    inEsteMes: "ESTE MÊS",
+    inFaltanCobro: "Se você receber os {y} que lhe devem, seria suficiente.",
+    inFaltanCobro2: "Mesmo recebendo os {y} que lhe devem, faltariam {z}.",
+    inCargaGasto: "Registre um gasto",
+    inPorVoz: "Por voz",
+    inEscanearQR: "Escanear QR",
+    inEscribirCorto: "Escrever",
+    inAviso: "O Ingasto avisa:",
+    inAvisoTxt: "{cuando} vence {que}. Esse pagamento já está descontado do que você pode gastar por dia.",
+    inHoyMay: "Hoje",
+    inMananaMay: "Amanhã",
+    inElDia: "Na {d}",
+    inTengoReal: "QUANTO TENHO DE VERDADE",
+    inVerDetalle: "Ver detalhe",
+    inTengo: "Tenho",
+    inMeDeben: "Me devem",
+    inDebo: "Devo",
+    inProx15: "Próximos 15 dias: {x}",
+    inVerTodo: "Ver tudo",
+    inHoyMin: "hoje",
+    inMananaMin: "amanhã",
+    inEnDias: "em {n} dias",
+    inTuSemana: "SUA SEMANA",
+    inGastaste: "Você gastou {x}",
+    inMenosQue: "{x} a menos que na semana anterior",
+    inMasQue: "{x} a mais que na semana anterior",
+    inIgualQue: "Igual à semana anterior",
+    inEstaSem: "Esta semana",
+    inAnterior: "Anterior",
+    inMasPeso: "O que mais pesou:",
+    inEmpieza: "COMECE POR AQUI",
+    inEmpiezaTit: "Quanto você pode gastar por dia? Eu digo em um minuto.",
+    inEmpiezaTxt: "Informe quanto você tem hoje em cada conta: Mercado Pago, o banco, dinheiro.",
+    inCargarCuentas: "Cadastrar minhas contas",
     navMas: "Mais",
     masTitulo: "Mais opções",
     masSituacion: "Tenho, me devem, devo e empréstimos",
@@ -2308,6 +2402,53 @@ const TRADUCCIONES = {
     sitVacio: "You have no pending payments or collections. When you add something to pay or collect later, or an installment purchase, it will show up here, organized.",
     navConfig: "Settings",
     navInicio: "Home",
+    inHola: "Hi, {n}",
+    inHolaSolo: "Hi",
+    inRacha: "{n} days in a row",
+    inHoyTeQuedan: "LEFT TODAY",
+    inHoyTePasaste: "OVER TODAY BY",
+    inDeXPorDia: "of {x} per day",
+    inUsadoHoy: "used today",
+    inHeadBien: "You're doing fine.",
+    inHeadOjo: "Careful: little left for today.",
+    inHeadRojo: "You went over today.",
+    inTailSobra: "At this pace you will reach the end of the month with {x} to spare.",
+    inTailFalta: "At this pace you would be short {x} before the end of the month.",
+    inTailManana: "From tomorrow: {x} per day.",
+    inEsteMes: "THIS MONTH",
+    inFaltanCobro: "If you collect the {y} you are owed, it would be enough.",
+    inFaltanCobro2: "Even collecting the {y} you are owed, you would be short {z}.",
+    inCargaGasto: "Add an expense",
+    inPorVoz: "By voice",
+    inEscanearQR: "Scan QR",
+    inEscribirCorto: "Type it",
+    inAviso: "Ingasto reminds you:",
+    inAvisoTxt: "{cuando} {que} is due. That payment is already deducted from what you can spend per day.",
+    inHoyMay: "Today",
+    inMananaMay: "Tomorrow",
+    inElDia: "On {d}",
+    inTengoReal: "WHAT I REALLY HAVE",
+    inVerDetalle: "See details",
+    inTengo: "I have",
+    inMeDeben: "Owed to me",
+    inDebo: "I owe",
+    inProx15: "Next 15 days: {x}",
+    inVerTodo: "See all",
+    inHoyMin: "today",
+    inMananaMin: "tomorrow",
+    inEnDias: "in {n} days",
+    inTuSemana: "YOUR WEEK",
+    inGastaste: "You spent {x}",
+    inMenosQue: "{x} less than the previous week",
+    inMasQue: "{x} more than the previous week",
+    inIgualQue: "Same as the previous week",
+    inEstaSem: "This week",
+    inAnterior: "Previous",
+    inMasPeso: "Biggest item:",
+    inEmpieza: "START HERE",
+    inEmpiezaTit: "How much can you spend per day? I will tell you in a minute.",
+    inEmpiezaTxt: "Enter how much you have today in each account: Mercado Pago, the bank, cash.",
+    inCargarCuentas: "Add my accounts",
     navMas: "More",
     masTitulo: "More options",
     masSituacion: "What I have, what I'm owed, what I owe, loans",
@@ -3210,19 +3351,43 @@ function calcularDia(p) {
 
 function calcularDatosInicio(crudos, contables) {
   const hoy = hoyISO();
+  const iso = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  const base = new Date();
+  const dBack = (n) => iso(new Date(base.getFullYear(), base.getMonth(), base.getDate() - n));
   const sinDiferir = crudos.filter((m) => !esPendiente(m) && !m.fecha_pago && m.fecha === hoy);
   const gastosHoy = sinDiferir.filter((m) => m.tipo === "Gasto").reduce((a, m) => a + montoBase(m), 0);
   const ingresosHoy = sinDiferir.filter((m) => m.tipo === "Ingreso").reduce((a, m) => a + montoBase(m), 0);
-  // Semana pasada (lunes a domingo) y la anterior, con todos los gastos contables.
-  const d = new Date(); const dow = (d.getDay() + 6) % 7; // lunes = 0
-  const iso = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
-  const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
-  const ini1 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 7)), fin1 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 1));
-  const ini2 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 14)), fin2 = iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 8));
+  // Días seguidos cargando: al menos un movimiento (no pendiente) con fecha ese día. Si hoy todavía no cargó, se cuenta desde ayer.
+  const conMov = new Set(crudos.filter((m) => !esPendiente(m) && m.fecha <= hoy).map((m) => m.fecha));
+  let racha = 0, k = conMov.has(hoy) ? 0 : 1;
+  while (conMov.has(dBack(k)) && racha < 3650) { racha++; k++; }
+  // Ritmo de gasto: promedio diario de lo gastado "en el día" (sin cuotas ni pagos pendientes, que ya están descontados), hasta 14 días antes de hoy. Hace falta al menos 3 días de historia.
+  const disc = crudos.filter((m) => m.tipo === "Gasto" && !esPendiente(m) && !m.fecha_pago && m.fecha < hoy);
+  let ritmo = null;
+  if (disc.length) {
+    const primera = disc.reduce((a, m) => (m.fecha < a ? m.fecha : a), hoy);
+    const span = Math.min(14, -diasHasta(primera));
+    if (span >= 3) ritmo = disc.filter((m) => m.fecha >= dBack(span)).reduce((a, m) => a + montoBase(m), 0) / span;
+  }
+  // Esta semana = últimos 7 días (hoy incluido); anterior = los 7 días de antes.
   const gastos = contables.filter((m) => m.tipo === "Gasto");
-  const suma = (a, b) => gastos.filter((m) => m.fecha >= a && m.fecha <= b).reduce((x, m) => x + montoBase(m), 0);
-  inicioDatos = { gastosHoy, ingresosHoy, semana: suma(ini1, fin1), semanaAnt: suma(ini2, fin2) };
+  const enRango = (a, b) => gastos.filter((m) => m.fecha >= a && m.fecha <= b);
+  const sem = enRango(dBack(6), hoy), semAnt = enRango(dBack(13), dBack(7));
+  const suma = (l) => l.reduce((x, m) => x + montoBase(m), 0);
+  const porCat = {};
+  sem.forEach((m) => { const c = m.categoria || ""; porCat[c] = (porCat[c] || 0) + montoBase(m); });
+  const top = Object.entries(porCat).sort((a, b) => b[1] - a[1])[0];
+  inicioDatos = { gastosHoy, ingresosHoy, racha, ritmo, semana: suma(sem), semanaAnt: suma(semAnt), topCat: top && !/sin clasificar/i.test(top[0]) ? top[0] : "" };
 }
+
+const INI_ICO = {
+  llama: `<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>`,
+  mic: `<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>`,
+  qr: `<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>`,
+  lapiz: `<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>`,
+  foco: `<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>`
+};
+function iniSvg(k) { return `<svg class="ini-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${INI_ICO[k]}</svg>`; }
 
 function renderInicio() {
   const cont = $("inicioContenido");
@@ -3232,66 +3397,114 @@ function renderInicio() {
     if (!inicioCargando) { inicioCargando = true; cargarTengo().finally(() => { inicioCargando = false; if (vistaActiva === "vistaInicio") renderInicio(); }); }
     return;
   }
+  const E = escapeHTML, M = formatoMonto;
+  const loc = LOCALES_POR_IDIOMA[idiomaActual] || "es-AR";
   const hoy = new Date();
   const ultimo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
   const finISO = ultimo.getFullYear() + "-" + String(ultimo.getMonth() + 1).padStart(2, "0") + "-" + String(ultimo.getDate()).padStart(2, "0");
   const dias = ultimo.getDate() - hoy.getDate() + 1;
-  let hero;
-  if (!tengoDisponible || !tengoCalculo || cuentas.every((c) => !Number(c.saldo_inicial))) {
-    hero = `<div class="ini-hero ini-neutro"><div class="ini-sub">${escapeHTML(t("inSinCuentas"))}</div></div>`;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const conSaldos = !!(tengoDisponible && tengoCalculo && !cuentas.every((c) => !Number(c.saldo_inicial)));
+  const nom = nombreUsuario();
+  const racha = inicioDatos ? inicioDatos.racha : 0;
+  let h = `<div class="ini-saludo"><div><div class="ini-fecha">${E(cap(hoy.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" })))}</div>
+    <div class="ini-hola">${E(nom ? t("inHola").replace("{n}", nom) : t("inHolaSolo"))}</div></div>
+    ${racha >= 2 ? `<div class="ini-racha">${iniSvg("llama")}<span>${E(t("inRacha").replace("{n}", racha))}</span></div>` : ""}</div>`;
+
+  const totDebo = sitSuma(sitDeudas()) + prSuma("debo");
+  const totCobrar = sitSuma(sitCobros()) + prSuma("me_deben");
+  if (!conSaldos) {
+    h += `<div class="ini-card ini-empieza"><div class="ini-et2 ini-verde">${E(t("inEmpieza"))}</div><h2>${E(t("inEmpiezaTit"))}</h2><p>${E(t("inEmpiezaTxt"))}</p>
+      <button type="button" class="boton boton-primario boton-ancho" id="inCargarCuentas">${E(t("inCargarCuentas"))}</button></div>`;
   } else {
     const debo = sitSuma(sitDeudas().filter((m) => !m.fecha_pago || m.fecha_pago <= finISO));
     const G = inicioDatos.gastosHoy, I = inicioDatos.ingresosHoy;
     const r = calcularDia({ saldoInicioDia: tengoCalculo.total + G - I, ingresosHoy: I, pendientesHastaFin: debo, gastosHoy: G, dias });
     if (r.estado === "pendientesSuperan") {
-      hero = `<div class="ini-hero ini-rojo"><div class="ini-et">${escapeHTML(t("inFaltanTit"))}</div><div class="ini-num">${escapeHTML(t("inFaltan").replace("{x}", formatoMonto(r.falta)))}</div><div class="ini-sub">${escapeHTML(t("inFaltanTxt"))}</div></div>`;
+      const cobra = totCobrar;
+      const extra = cobra > 0 ? (cobra >= r.falta ? t("inFaltanCobro").replace("{y}", M(cobra)) : t("inFaltanCobro2").replace("{y}", M(cobra)).replace("{z}", M(r.falta - cobra))) : "";
+      h += `<div class="ini-hero2 ini-rojo"><div class="ini-et2">${E(t("inEsteMes"))}</div><div class="ini-num2">${E(t("inFaltan").replace("{x}", M(r.falta)))}</div>
+        <div class="ini-msj">${E(t("inFaltanTxt"))}${extra ? `<br>${E(extra)}` : ""}</div></div>`;
     } else {
       const rojo = r.estado === "rojo";
-      const sub = r.desdeManana == null ? t("inUltimoDia") : t("inDesdeManana").replace("{x}", formatoMonto(r.desdeManana));
-      hero = `<div class="ini-hero ini-${r.estado}"><div class="ini-et">${escapeHTML(t(rojo ? "inTePasaste" : "inHoyPodes"))}</div>
-        <div class="ini-num">${escapeHTML(formatoMonto(rojo ? r.pasadoPor : r.quedaHoy))}</div>
-        <div class="ini-sub">${escapeHTML(sub)}</div>
-        <div class="ini-barra"><i style="width:${Math.round(r.pctQueda * 100)}%"></i></div>
-        <div class="ini-peque">${escapeHTML(t("inTuNumero").replace("{a}", formatoMonto(r.porDia)).replace("{b}", formatoMonto(G)))}</div></div>`;
+      const pct = r.porDia > 0 ? Math.min(100, Math.round(G / r.porDia * 100)) : 0;
+      const rest = tengoCalculo.total - debo; // lo que queda después de lo gastado hoy y de lo pendiente hasta fin de mes
+      const sobra = inicioDatos.ritmo != null && dias > 1 ? Math.floor(rest - inicioDatos.ritmo * (dias - 1)) : null;
+      const cabeza = t(rojo ? "inHeadRojo" : r.estado === "amarillo" ? "inHeadOjo" : "inHeadBien");
+      const cola = sobra != null ? t(sobra >= 0 ? "inTailSobra" : "inTailFalta").replace("{x}", M(Math.abs(sobra)))
+        : (r.desdeManana == null ? t("inUltimoDia") : t("inTailManana").replace("{x}", M(r.desdeManana)));
+      h += `<div class="ini-hero2 ini-${r.estado}"><div class="ini-hero-fila"><div>
+          <div class="ini-et2">${E(t(rojo ? "inHoyTePasaste" : "inHoyTeQuedan"))}</div>
+          <div class="ini-num2">${E(M(rojo ? r.pasadoPor : r.quedaHoy))}</div>
+          <div class="ini-dia">${E(t("inDeXPorDia").replace("{x}", M(r.porDia)))}</div></div>
+          <svg class="ini-aro" viewBox="0 0 100 100" role="img" aria-label="${E(pct + "% " + t("inUsadoHoy"))}"><circle cx="50" cy="50" r="42" class="ini-aro-f"/><circle cx="50" cy="50" r="42" class="ini-aro-v" stroke-dasharray="${(pct * 2.6389).toFixed(1)} 263.89" transform="rotate(-90 50 50)"/>
+          <text x="50" y="49" text-anchor="middle" class="ini-aro-p">${pct}%</text><text x="50" y="64" text-anchor="middle" class="ini-aro-t">${E(t("inUsadoHoy"))}</text></svg></div>
+        <div class="ini-msj"><b>${E(cabeza)}</b> ${E(cola)}</div></div>`;
     }
   }
-  // Se viene: lo próximo que vence
-  const prox = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) >= 0).sort((a, b) => a.fecha_pago.localeCompare(b.fecha_pago))[0];
-  let viene;
-  if (prox) {
+
+  // Cargar un gasto
+  h += `<div class="ini-card"><div class="ini-et2">${E(t("inCargaGasto"))}</div><div class="ini-botones">
+      <button type="button" class="ini-bt ini-bt-voz" id="inVoz">${iniSvg("mic")}<span>${E(t("inPorVoz"))}</span></button>
+      <button type="button" class="ini-bt" id="inQR">${iniSvg("qr")}<span>${E(t("inEscanearQR"))}</span></button>
+      <button type="button" class="ini-bt" id="inEscribir">${iniSvg("lapiz")}<span>${E(t("inEscribirCorto"))}</span></button></div>
+      <button type="button" class="ini-nada" id="inNada">${E(t("inNada"))}</button></div>`;
+
+  // Aviso del próximo vencimiento (hasta 7 días)
+  const venc = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) >= 0).sort((a, b) => a.fecha_pago.localeCompare(b.fecha_pago));
+  const fechaDe = (f) => { const [a, mo, di] = f.split("-").map(Number); return new Date(a, mo - 1, di); };
+  const prox = venc[0];
+  if (conSaldos && prox && diasHasta(prox.fecha_pago) <= 7) {
     const n = diasHasta(prox.fecha_pago);
-    const [a, mo, di] = prox.fecha_pago.split("-").map(Number);
-    const f = new Date(a, mo - 1, di).toLocaleDateString(LOCALES_POR_IDIOMA[idiomaActual] || "es-AR", { weekday: "long", day: "numeric", month: "long" });
-    viene = `<div class="ini-fila"><span>${escapeHTML(prox.detalle || prox.categoria || "")}</span><b>${escapeHTML(formatoMonto(montoBase(prox)))}</b></div>
-      <div class="ini-peque">${escapeHTML(n === 0 ? t("inVenceHoy") : t("inVence").replace("{f}", f))}</div>`;
-  } else viene = `<div class="ini-peque">${escapeHTML(t("inSeVieneVacio"))}</div>`;
-  // Semana pasada
-  const s1 = inicioDatos ? inicioDatos.semana : 0, s2 = inicioDatos ? inicioDatos.semanaAnt : 0;
-  let sem;
-  if (!s1) sem = t("inSemanaNada");
-  else if (!s2) sem = t("inSemanaSolo").replace("{x}", formatoMonto(s1));
-  else sem = t(s1 < s2 * 0.97 ? "inSemanaMenos" : s1 > s2 * 1.03 ? "inSemanaMas" : "inSemanaIgual").replace("{x}", formatoMonto(s1));
-  // Mis cuentas (solo si ya cargó sus saldos)
-  let ctas = "";
-  if (tengoDisponible && tengoCalculo && !cuentas.every((c) => !Number(c.saldo_inicial))) {
-    const tot = tengoCalculo.total;
-    ctas = `<div class="ini-card"><div class="ini-cab"><h2>${escapeHTML(t("inCuentas"))}</h2><button type="button" class="ini-link" id="inVerCuentas">${escapeHTML(t("inVerCuentas"))} ›</button></div>
-      <div class="ini-fila ini-total"><span>${escapeHTML(t("tengoTotal"))}</span><b class="${tot < 0 ? "sit-mal" : "sit-bien"}">${escapeHTML(formatoMonto(tot))}</b></div>` +
-      tengoCalculo.filas.map((f) => `<div class="ini-fila"><span>${escapeHTML(f.cuenta)}</span><b class="${f.saldo < 0 ? "sit-mal" : ""}">${escapeHTML(formatoMontoMoneda(f.saldo, f.moneda))}</b></div>`).join("") + `</div>`;
+    const cuando = n === 0 ? t("inHoyMay") : n === 1 ? t("inMananaMay") : t("inElDia").replace("{d}", fechaDe(prox.fecha_pago).toLocaleDateString(loc, { weekday: "long" }));
+    const que = prox.detalle && /cuota|parcela|installment/i.test(prox.detalle) ? `${prox.categoria || ""} (${prox.detalle})` : (prox.detalle || prox.categoria || "");
+    h += `<div class="ini-aviso"><span class="ini-aviso-ico">${iniSvg("foco")}</span><div><b>${E(t("inAviso"))}</b> ${E(t("inAvisoTxt").replace("{cuando}", cuando).replace("{que}", que))}</div></div>`;
   }
-  cont.innerHTML = hero + `
-    <div class="ini-card ini-acciones">
-      <button type="button" class="boton boton-primario boton-ancho" id="inVoz">${escapeHTML(t("inVoz"))}</button>
-      <button type="button" class="boton boton-secundario boton-ancho" id="inEscribir">${escapeHTML(t("inEscribir"))}</button>
-      <button type="button" class="boton boton-secundario boton-ancho" id="inNada">${escapeHTML(t("inNada"))}</button>
-    </div>
-    ${ctas}
-    <div class="ini-card"><h2>${escapeHTML(t("inSeViene"))}</h2>${viene}</div>
-    <div class="ini-card"><h2>${escapeHTML(t("inSemana"))}</h2><div class="ini-fila">${escapeHTML(sem)}</div></div>`;
-  $("inVoz").onclick = () => { $("btnNuevo").click(); setTimeout(() => $("btnCargarVoz").click(), 350); };
-  $("inEscribir").onclick = () => $("btnNuevo").click();
+
+  // Cuánto tengo realmente
+  if (conSaldos) {
+    const real = tengoCalculo.total + totCobrar - totDebo;
+    h += `<div class="ini-card"><div class="ini-cab"><div class="ini-et2">${E(t("inTengoReal"))}</div><button type="button" class="ini-link" id="inVerDetalle">${E(t("inVerDetalle"))} ›</button></div>
+      <div class="ini-grande ${real < 0 ? "sit-mal" : "sit-bien"}">${E(M(real))}</div>
+      <div class="ini-tiles"><div><span>${E(t("inTengo"))}</span><b>${E(M(Math.round(tengoCalculo.total)))}</b></div><div><span>${E(t("inMeDeben"))}</span><b>${E(M(Math.round(totCobrar)))}</b></div><div><span>${E(t("inDebo"))}</span><b class="sit-mal">${E(M(Math.round(totDebo)))}</b></div></div></div>`;
+  }
+
+  // Se viene (próximos 15 días)
+  const prox15 = venc.filter((m) => diasHasta(m.fecha_pago) <= 15);
+  const etiquetaDias = (f) => { const n = diasHasta(f); return n === 0 ? t("inHoyMin") : n === 1 ? t("inMananaMin") : n <= 7 ? t("inEnDias").replace("{n}", n) : fechaDe(f).toLocaleDateString(loc, { weekday: "short" }).replace(".", "") + " " + fechaDe(f).getDate() + "/" + (fechaDe(f).getMonth() + 1); };
+  h += `<div class="ini-card"><div class="ini-cab"><div><div class="ini-et2">${E(t("inSeViene"))}</div>${prox15.length ? `<div class="ini-sub15">${E(t("inProx15").replace("{x}", M(sitSuma(prox15))))}</div>` : ""}</div><button type="button" class="ini-link" id="inVerTodo">${E(t("inVerTodo"))} ›</button></div>`;
+  if (!prox15.length) h += `<div class="ini-peque">${E(t("inSeVieneVacio"))}</div>`;
+  prox15.slice(0, 3).forEach((m) => {
+    const sub = [m.detalle && m.detalle !== m.categoria ? m.detalle : "", m.cuenta].filter(Boolean).join(" · ");
+    h += `<div class="ini-viene"><div class="mov-icono gasto" style="--cat-h:${tonoCategoria(m.categoria)};--cat-c:${colorDeCategoria(m.categoria, true)}" aria-hidden="true">${iconoCategoria(m.categoria) || svgIcono("tarjeta")}</div>
+      <div class="ini-viene-t"><b>${E(m.categoria || m.detalle || "")}</b><span>${E(sub)}</span></div>
+      <div class="ini-viene-d"><b class="sit-mal">${E(M(montoBase(m)))}</b><span class="${diasHasta(m.fecha_pago) <= 2 ? "ini-pronto" : ""}">${E(etiquetaDias(m.fecha_pago))}</span></div></div>`;
+  });
+  h += `</div>`;
+
+  // Tu semana
+  const s1 = inicioDatos.semana, s2 = inicioDatos.semanaAnt, mx = Math.max(s1, s2, 1);
+  const dif = s2 ? (s1 < s2 ? t("inMenosQue").replace("{x}", M(s2 - s1)) : s1 > s2 ? t("inMasQue").replace("{x}", M(s1 - s2)) : t("inIgualQue")) : "";
+  h += `<div class="ini-card"><div class="ini-et2">${E(t("inTuSemana"))}</div>`;
+  if (!s1 && !s2) h += `<div class="ini-peque">${E(t("inSemanaNada"))}</div>`;
+  else {
+    h += `<div class="ini-grande2">${E(t("inGastaste").replace("{x}", M(s1)))}</div>${dif ? `<div class="ini-dif ${s1 > s2 ? "sit-mal" : "sit-bien"}">${E(dif)}</div>` : ""}
+      <div class="ini-barra2"><span>${E(t("inEstaSem"))}</span><div><i style="width:${Math.round(s1 / mx * 100)}%"></i></div></div>
+      <div class="ini-barra2 ini-ant"><span>${E(t("inAnterior"))}</span><div><i style="width:${Math.round(s2 / mx * 100)}%"></i></div></div>
+      ${inicioDatos.topCat ? `<div class="ini-peso">${E(t("inMasPeso"))} <b>${E(inicioDatos.topCat)}</b></div>` : ""}`;
+  }
+  h += `</div>`;
+  cont.innerHTML = h;
+
+  const irSit = () => document.querySelector('.navbar-item[data-vista="vistaSituacion"]').click();
+  const nuevo = (accion) => { $("btnNuevo").click(); if (accion) setTimeout(accion, 380); };
+  $("inVoz").onclick = () => nuevo(() => $("btnCargarVoz").click());
+  $("inQR").onclick = () => nuevo(() => $("rapQR").click());
+  $("inEscribir").onclick = () => nuevo();
   $("inNada").onclick = () => mostrarToast(t("inNadaOk"));
-  if ($("inVerCuentas")) $("inVerCuentas").onclick = () => document.querySelector('.navbar-item[data-vista="vistaSituacion"]').click();
+  if ($("inCargarCuentas")) $("inCargarCuentas").onclick = irSit;
+  if ($("inVerDetalle")) $("inVerDetalle").onclick = irSit;
+  if ($("inVerTodo")) $("inVerTodo").onclick = irSit;
 }
 
 // Latido de respaldo: además de la conexión en vivo, cada 30 segundos
