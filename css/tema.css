@@ -1053,7 +1053,8 @@ html[data-tema="oscuro"] .ini-racha{color:#F2C230;background:rgba(242,194,48,.10
 .ini-hero2.ini-rojo{background:linear-gradient(145deg,#8A3A2E,#451C16);}
 .ini-hero2 .ini-et2{color:rgba(244,251,247,.78);}
 .ini-hero-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.ini-num2{font-size:calc(44px * var(--letra,1));font-weight:800;line-height:1.05;margin-top:4px;word-break:break-word;}
+.ini-num2{font-size:min(calc(36px * var(--letra,1)), 10vw);font-weight:800;line-height:1.1;margin-top:4px;}
+.ini-num2 .nw{white-space:nowrap;}
 .ini-dia{font-size:calc(16px * var(--letra,1));color:rgba(244,251,247,.9);margin-top:2px;}
 .ini-aro{width:calc(104px * var(--letra,1));max-width:34vw;height:auto;flex:0 0 auto;}
 .ini-aro-f{fill:none;stroke:rgba(255,255,255,.22);stroke-width:10;}

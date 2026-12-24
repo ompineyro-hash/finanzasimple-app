@@ -3262,6 +3262,9 @@ async function arrancarApp(usuarioYaObtenido) {
 
   $("pantallaLogin").hidden = true;
   $("pantallaPruebaVencida").hidden = true;
+  // Arranca ya en modo Inicio (sin el encabezado del mes de Movimientos) y sin mostrar vistas hasta que haya datos
+  $("app").classList.add("modo-situacion");
+  document.querySelectorAll(".vista").forEach((v) => (v.hidden = true));
   $("app").hidden = false;
   $("inputMoneda").value = moneda();
   let idiomaEntrada = perfil?.idioma || localStorage.getItem("fs_idioma") || "es";
@@ -3423,7 +3426,7 @@ function renderInicio() {
     if (r.estado === "pendientesSuperan") {
       const cobra = totCobrar;
       const extra = cobra > 0 ? (cobra >= r.falta ? t("inFaltanCobro").replace("{y}", M(cobra)) : t("inFaltanCobro2").replace("{y}", M(cobra)).replace("{z}", M(r.falta - cobra))) : "";
-      h += `<div class="ini-hero2 ini-rojo"><div class="ini-et2">${E(t("inEsteMes"))}</div><div class="ini-num2">${E(t("inFaltan").replace("{x}", M(r.falta)))}</div>
+      h += `<div class="ini-hero2 ini-rojo"><div class="ini-et2">${E(t("inEsteMes"))}</div><div class="ini-num2">${E(t("inFaltan").replace("{x}", "\u0001")).replace("\u0001", `<span class="nw">${E(M(r.falta))}</span>`)}</div>
         <div class="ini-msj">${E(t("inFaltanTxt"))}${extra ? `<br>${E(extra)}` : ""}</div></div>`;
     } else {
       const rojo = r.estado === "rojo";
@@ -3435,7 +3438,7 @@ function renderInicio() {
         : (r.desdeManana == null ? t("inUltimoDia") : t("inTailManana").replace("{x}", M(r.desdeManana)));
       h += `<div class="ini-hero2 ini-${r.estado}"><div class="ini-hero-fila"><div>
           <div class="ini-et2">${E(t(rojo ? "inHoyTePasaste" : "inHoyTeQuedan"))}</div>
-          <div class="ini-num2">${E(M(rojo ? r.pasadoPor : r.quedaHoy))}</div>
+          <div class="ini-num2"><span class="nw">${E(M(rojo ? r.pasadoPor : r.quedaHoy))}</span></div>
           <div class="ini-dia">${E(t("inDeXPorDia").replace("{x}", M(r.porDia)))}</div></div>
           <svg class="ini-aro" viewBox="0 0 100 100" role="img" aria-label="${E(pct + "% " + t("inUsadoHoy"))}"><circle cx="50" cy="50" r="42" class="ini-aro-f"/><circle cx="50" cy="50" r="42" class="ini-aro-v" stroke-dasharray="${(pct * 2.6389).toFixed(1)} 263.89" transform="rotate(-90 50 50)"/>
           <text x="50" y="49" text-anchor="middle" class="ini-aro-p">${pct}%</text><text x="50" y="64" text-anchor="middle" class="ini-aro-t">${E(t("inUsadoHoy"))}</text></svg></div>
