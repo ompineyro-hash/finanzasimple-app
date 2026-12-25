@@ -268,3 +268,7 @@ No: conexión con bancos.
 ## Arreglos del Inicio (24/12/2026, sw.js v234) — EN EL REPO, SIN PUBLICAR
 - Edu avisó (audio 24/12): al entrar se veía un instante la pantalla vieja (encabezado del mes de Movimientos) y recién después saltaba al Inicio. Causa: `#app` se mostraba antes de cargar los datos y `modo-situacion` se ponía recién en `irAVista`. Arreglo: `#app` arranca con la clase `modo-situacion` en `index.html` y, al mostrarla, se ocultan todas las vistas hasta que `irAVista("vistaInicio")` pinte el Inicio.
 - Marcelo (celular, letra grande): "Faltan $ 719.583" se partía en dos renglones. `.ini-num2` ahora usa `min(36px*letra, 10vw)` y el importe va en `<span class="nw">` (nunca se corta en medio).
+
+## Centavos en Inicio (25/12/2026, sw.js v235) — EN EL REPO, SIN PUBLICAR
+- Marcelo (25/12): los centavos importan para algunas personas y monedas. Inicio ya no redondea los importes reales: "Faltan", "Tengo", "Me deben", "Debo" y "pasado por" usan `formatoMonto` (centavos solo si existen). Las estimaciones por día (te quedan hoy, por día, de sobra) siguen enteras, salvo que sean montos chicos (< 100: dólares, euros), donde llevan centavos (`calcularDia`: `cent`/`est`).
+- "Cuánto tengo realmente": en celular (≤ 540 px) Tengo / Me deben / Debo pasan a 3 filas (con centavos no entran en 3 columnas). El total grande usa `min(36px*letra, 8,6vw)` con `nowrap` para que el signo "−" no quede solo. Diferencia con la pantalla de referencia de Edu: avisarle.

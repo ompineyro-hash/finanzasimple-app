@@ -3336,19 +3336,23 @@ let inicioCargando = false;
 
 function calcularDia(p) {
   const entero = (n) => (n < 0 ? -Math.floor(-n) : Math.floor(n));
+  // Centavos reales (hacia cero): para importes exactos y para estimaciones de montos chicos (dólares, euros…)
+  const cent = (n) => (n < 0 ? -Math.floor(-n * 100 + 1e-6) : Math.floor(n * 100 + 1e-6)) / 100;
   if (p == null || p.saldoInicioDia == null || isNaN(Number(p.saldoInicioDia))) return { estado: "faltanDatos" };
   const dias = Math.max(1, Math.floor(Number(p.dias) || 1));
   const saldo = Number(p.saldoInicioDia), ing = Number(p.ingresosHoy) || 0;
   const pend = Number(p.pendientesHastaFin) || 0, gas = Number(p.gastosHoy) || 0;
   const disponible = saldo + ing - pend;
-  if (disponible <= 0) return { estado: "pendientesSuperan", falta: entero(-disponible), dias };
+  if (disponible <= 0) return { estado: "pendientesSuperan", falta: cent(-disponible), dias };
   const porDia = disponible / dias;
   const queda = porDia - gas;
   const desdeManana = dias > 1 ? (disponible - gas) / (dias - 1) : null;
+  // Estimaciones por día: enteras, salvo que sean montos chicos (menos de 100), donde los centavos pesan
+  const est = porDia < 100 ? cent : entero;
   const estado = queda < 0 ? "rojo" : (queda >= 0.4 * porDia ? "verde" : "amarillo");
   return {
-    estado, dias, porDia: entero(porDia), quedaHoy: entero(queda), pasadoPor: queda < 0 ? entero(-queda) : 0,
-    desdeManana: desdeManana == null ? null : entero(desdeManana), pctQueda: Math.max(0, Math.min(1, queda / porDia))
+    estado, dias, porDia: est(porDia), quedaHoy: est(queda), pasadoPor: queda < 0 ? cent(-queda) : 0,
+    desdeManana: desdeManana == null ? null : est(desdeManana), pctQueda: Math.max(0, Math.min(1, queda / porDia))
   };
 }
 
@@ -3432,7 +3436,7 @@ function renderInicio() {
       const rojo = r.estado === "rojo";
       const pct = r.porDia > 0 ? Math.min(100, Math.round(G / r.porDia * 100)) : 0;
       const rest = tengoCalculo.total - debo; // lo que queda después de lo gastado hoy y de lo pendiente hasta fin de mes
-      const sobra = inicioDatos.ritmo != null && dias > 1 ? Math.floor(rest - inicioDatos.ritmo * (dias - 1)) : null;
+      const sobra = inicioDatos.ritmo != null && dias > 1 ? (Math.abs(rest) < 100 ? Math.floor((rest - inicioDatos.ritmo * (dias - 1)) * 100 + 1e-6) / 100 : Math.floor(rest - inicioDatos.ritmo * (dias - 1))) : null;
       const cabeza = t(rojo ? "inHeadRojo" : r.estado === "amarillo" ? "inHeadOjo" : "inHeadBien");
       const cola = sobra != null ? t(sobra >= 0 ? "inTailSobra" : "inTailFalta").replace("{x}", M(Math.abs(sobra)))
         : (r.desdeManana == null ? t("inUltimoDia") : t("inTailManana").replace("{x}", M(r.desdeManana)));
@@ -3469,7 +3473,7 @@ function renderInicio() {
     const real = tengoCalculo.total + totCobrar - totDebo;
     h += `<div class="ini-card"><div class="ini-cab"><div class="ini-et2">${E(t("inTengoReal"))}</div><button type="button" class="ini-link" id="inVerDetalle">${E(t("inVerDetalle"))} ›</button></div>
       <div class="ini-grande ${real < 0 ? "sit-mal" : "sit-bien"}">${E(M(real))}</div>
-      <div class="ini-tiles"><div><span>${E(t("inTengo"))}</span><b>${E(M(Math.round(tengoCalculo.total)))}</b></div><div><span>${E(t("inMeDeben"))}</span><b>${E(M(Math.round(totCobrar)))}</b></div><div><span>${E(t("inDebo"))}</span><b class="sit-mal">${E(M(Math.round(totDebo)))}</b></div></div></div>`;
+      <div class="ini-tiles"><div><span>${E(t("inTengo"))}</span><b>${E(M(tengoCalculo.total))}</b></div><div><span>${E(t("inMeDeben"))}</span><b>${E(M(totCobrar))}</b></div><div><span>${E(t("inDebo"))}</span><b class="sit-mal">${E(M(totDebo))}</b></div></div></div>`;
   }
 
   // Se viene (próximos 15 días)
