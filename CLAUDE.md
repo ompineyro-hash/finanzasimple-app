@@ -272,3 +272,7 @@ No: conexión con bancos.
 ## Centavos en Inicio (25/12/2026, sw.js v235) — PUBLICADO 25/12 (decisión de Marcelo como dueño; Edu todavía debe revisar el cambio a 3 filas)
 - Marcelo (25/12): los centavos importan para algunas personas y monedas. Inicio ya no redondea los importes reales: "Faltan", "Tengo", "Me deben", "Debo" y "pasado por" usan `formatoMonto` (centavos solo si existen). Las estimaciones por día (te quedan hoy, por día, de sobra) siguen enteras, salvo que sean montos chicos (< 100: dólares, euros), donde llevan centavos (`calcularDia`: `cent`/`est`).
 - "Cuánto tengo realmente": en celular (≤ 540 px) Tengo / Me deben / Debo pasan a 3 filas (con centavos no entran en 3 columnas). El total grande usa `min(36px*letra, 8,6vw)` con `nowrap` para que el signo "−" no quede solo. Diferencia con la pantalla de referencia de Edu: avisarle.
+
+## Arreglo filas "Cuánto tengo realmente" (25/12/2026, sw.js v236) — EN EL REPO, SIN PUBLICAR
+- Marcelo (captura del celu, 25/12 20:49): con importes de 7 cifras + centavos ("$ 6.120.492,18") el importe de la fila Tengo se salía del recuadro. Ahora la fila admite `flex-wrap`, el importe va a 16px*letra con `margin-left:auto` y, si no entra junto al nombre, baja a otro renglón. Probado a 320–412 px y letra Normal/Grande/Muy grande.
+- Verificado con los números reales de Marcelo: Tengo 6.120.492,18 − Debo 6.840.076,08 = −719.583,90 = "Faltan" del Inicio.

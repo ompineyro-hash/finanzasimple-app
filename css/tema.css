@@ -1112,8 +1112,8 @@ html[data-tema="oscuro"] .ini-empieza{background:#12332A;}
 /* v235: con centavos los importes de "Cuánto tengo realmente" no entran en 3 columnas en el celular: pasan a filas */
 @media (max-width:540px){
   .ini-tiles{grid-template-columns:1fr;gap:6px;}
-  .ini-tiles>div{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;}
-  .ini-tiles b{white-space:nowrap;font-size:calc(17px * var(--letra,1));}
+  .ini-tiles>div{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;padding:10px 14px;}
+  .ini-tiles b{white-space:nowrap;margin-left:auto;font-size:calc(16px * var(--letra,1));}
 }
 .ini-grande{font-size:min(calc(36px * var(--letra,1)), 8.6vw);white-space:nowrap;}
 @media (min-width:700px){.ini-grande{font-size:calc(36px * var(--letra,1));}}
