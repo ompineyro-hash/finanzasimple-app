@@ -2695,6 +2695,9 @@ function actualizarTextosDinamicosIdioma() {
     renderPendientes();
     renderMovimientos();
     renderResumen();
+    // Pantallas que se arman por código: si es la que está a la vista, se vuelve a pintar con el idioma nuevo
+    if (vistaActiva === "vistaInicio" && typeof renderInicio === "function") renderInicio();
+    if (vistaActiva === "vistaSituacion" && typeof renderSituacion === "function") renderSituacion();
   }
   // Título del modal de movimiento, según si se está editando o no
   const modalTitulo = $("modalTitulo");
