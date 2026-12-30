@@ -3411,7 +3411,9 @@ function renderInicio() {
   const finISO = ultimo.getFullYear() + "-" + String(ultimo.getMonth() + 1).padStart(2, "0") + "-" + String(ultimo.getDate()).padStart(2, "0");
   const dias = ultimo.getDate() - hoy.getDate() + 1;
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const conSaldos = !!(tengoDisponible && tengoCalculo && !cuentas.every((c) => !Number(c.saldo_inicial)));
+  // "Con saldos" = hay cuentas y plata en alguna: por saldo inicial o por movimientos (antes solo miraba el saldo inicial).
+  const conSaldos = !!(tengoDisponible && tengoCalculo && cuentas.length > 0 &&
+    (cuentas.some((c) => Number(c.saldo_inicial)) || (tengoCalculo.filas || []).some((f) => Number(f.saldo))));
   const nom = nombreUsuario();
   const racha = inicioDatos ? inicioDatos.racha : 0;
   let h = `<div class="ini-saludo"><div><div class="ini-fecha">${E(cap(hoy.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" })))}</div>
