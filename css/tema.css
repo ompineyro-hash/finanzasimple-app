@@ -1117,3 +1117,10 @@ html[data-tema="oscuro"] .ini-empieza{background:#12332A;}
 }
 .ini-grande{font-size:min(calc(36px * var(--letra,1)), 8.6vw);white-space:nowrap;}
 @media (min-width:700px){.ini-grande{font-size:calc(36px * var(--letra,1));}}
+
+/* v238 Inicio: aviso de pagos vencidos sin marcar (coral) */
+.ini-aviso-venc{border-color:rgba(226,95,78,.6);background:rgba(226,95,78,.10);}
+.ini-aviso-venc b{color:#B3382B;}
+.ini-aviso-venc .ini-aviso-ico{background:rgba(226,95,78,.2);color:#B3382B;}
+.ini-aviso-venc .ini-link{margin-top:6px;padding-left:0;}
+html[data-tema="oscuro"] .ini-aviso-venc b,html[data-tema="oscuro"] .ini-aviso-venc .ini-aviso-ico{color:#FF8A78;}

@@ -825,6 +825,11 @@ const TRADUCCIONES = {
     inNadaOk: "Listo, anotado.",
     inSeViene: "Se viene",
     inSeVieneVacio: "No tenés pagos pendientes.",
+    inVencTit: "Ojo, tenés pagos vencidos:",
+    inVencUno: "1 pago con fecha pasada ({x}). Si ya lo pagaste, marcalo como pagado.",
+    inVencVarios: "{n} pagos con fecha pasada ({x}). Si ya los pagaste, marcalos como pagados.",
+    inVencBtn: "Revisar",
+    inSeVieneVacio2: "Nada vence en los próximos 15 días.",
     inVenceHoy: "Vence hoy",
     inVence: "Vence el {f}",
     inSemana: "Tu semana pasada",
@@ -1648,6 +1653,11 @@ const TRADUCCIONES = {
     inNadaOk: "Pronto, anotado.",
     inSeViene: "Vem aí",
     inSeVieneVacio: "Você não tem pagamentos pendentes.",
+    inVencTit: "Atenção, você tem pagamentos vencidos:",
+    inVencUno: "1 pagamento com data passada ({x}). Se você já pagou, marque como pago.",
+    inVencVarios: "{n} pagamentos com data passada ({x}). Se você já pagou, marque como pagos.",
+    inVencBtn: "Revisar",
+    inSeVieneVacio2: "Nada vence nos próximos 15 dias.",
     inVenceHoy: "Vence hoje",
     inVence: "Vence em {f}",
     inSemana: "Sua semana passada",
@@ -2471,6 +2481,11 @@ const TRADUCCIONES = {
     inNadaOk: "Done, noted.",
     inSeViene: "Coming up",
     inSeVieneVacio: "You have no pending payments.",
+    inVencTit: "Heads up, you have overdue payments:",
+    inVencUno: "1 payment past its date ({x}). If you already paid it, mark it as paid.",
+    inVencVarios: "{n} payments past their date ({x}). If you already paid them, mark them as paid.",
+    inVencBtn: "Review",
+    inSeVieneVacio2: "Nothing is due in the next 15 days.",
     inVenceHoy: "Due today",
     inVence: "Due {f}",
     inSemana: "Your last week",
@@ -3459,6 +3474,13 @@ function renderInicio() {
       <button type="button" class="ini-bt" id="inEscribir">${iniSvg("lapiz")}<span>${E(t("inEscribirCorto"))}</span></button></div>
       <button type="button" class="ini-nada" id="inNada">${E(t("inNada"))}</button></div>`;
 
+  // Pagos vencidos sin marcar (fecha de pago ya pasada y siguen pendientes)
+  const vencidos = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) < 0);
+  if (vencidos.length) {
+    const txtV = t(vencidos.length === 1 ? "inVencUno" : "inVencVarios").replace("{n}", vencidos.length).replace("{x}", M(sitSuma(vencidos)));
+    h += `<div class="ini-aviso ini-aviso-venc"><span class="ini-aviso-ico">${iniSvg("foco")}</span><div><b>${E(t("inVencTit"))}</b> ${E(txtV)}<br><button type="button" class="ini-link" id="inVerVencidos">${E(t("inVencBtn"))} ›</button></div></div>`;
+  }
+
   // Aviso del próximo vencimiento (hasta 7 días)
   const venc = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) >= 0).sort((a, b) => a.fecha_pago.localeCompare(b.fecha_pago));
   const fechaDe = (f) => { const [a, mo, di] = f.split("-").map(Number); return new Date(a, mo - 1, di); };
@@ -3482,7 +3504,7 @@ function renderInicio() {
   const prox15 = venc.filter((m) => diasHasta(m.fecha_pago) <= 15);
   const etiquetaDias = (f) => { const n = diasHasta(f); return n === 0 ? t("inHoyMin") : n === 1 ? t("inMananaMin") : n <= 7 ? t("inEnDias").replace("{n}", n) : fechaDe(f).toLocaleDateString(loc, { weekday: "short" }).replace(".", "") + " " + fechaDe(f).getDate() + "/" + (fechaDe(f).getMonth() + 1); };
   h += `<div class="ini-card"><div class="ini-cab"><div><div class="ini-et2">${E(t("inSeViene"))}</div>${prox15.length ? `<div class="ini-sub15">${E(t("inProx15").replace("{x}", M(sitSuma(prox15))))}</div>` : ""}</div><button type="button" class="ini-link" id="inVerTodo">${E(t("inVerTodo"))} ›</button></div>`;
-  if (!prox15.length) h += `<div class="ini-peque">${E(t("inSeVieneVacio"))}</div>`;
+  if (!prox15.length) h += `<div class="ini-peque">${E(t(vencidos.length ? "inSeVieneVacio2" : "inSeVieneVacio"))}</div>`;
   prox15.slice(0, 3).forEach((m) => {
     const sub = [m.detalle && m.detalle !== m.categoria ? m.detalle : "", m.cuenta].filter(Boolean).join(" · ");
     h += `<div class="ini-viene"><div class="mov-icono gasto" style="--cat-h:${tonoCategoria(m.categoria)};--cat-c:${colorDeCategoria(m.categoria, true)}" aria-hidden="true">${iconoCategoria(m.categoria) || svgIcono("tarjeta")}</div>
@@ -3514,6 +3536,7 @@ function renderInicio() {
   if ($("inCargarCuentas")) $("inCargarCuentas").onclick = irSit;
   if ($("inVerDetalle")) $("inVerDetalle").onclick = irSit;
   if ($("inVerTodo")) $("inVerTodo").onclick = irSit;
+  if ($("inVerVencidos")) $("inVerVencidos").onclick = irSit;
 }
 
 // Latido de respaldo: además de la conexión en vivo, cada 30 segundos
