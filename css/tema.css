@@ -1124,3 +1124,22 @@ html[data-tema="oscuro"] .ini-empieza{background:#12332A;}
 .ini-aviso-venc .ini-aviso-ico{background:rgba(226,95,78,.2);color:#B3382B;}
 .ini-aviso-venc .ini-link{margin-top:6px;padding-left:0;}
 html[data-tema="oscuro"] .ini-aviso-venc b,html[data-tema="oscuro"] .ini-aviso-venc .ini-aviso-ico{color:#FF8A78;}
+
+/* v240 PC (700 px o más): la zona que hace scroll ocupa todo el ancho a la derecha del menú
+   (así la rueda y la barra funcionan en todo ese espacio) y las tarjetas siguen centradas con el mismo ancho de antes.
+   Celular (< 700 px): sin cambios. */
+@media (min-width:700px){
+  .contenido,
+  .contenido:has(#vistaMovimientos:not([hidden])){
+    max-width:none;
+    --cw:640px;
+    padding-left:max(16px,calc((100% - var(--cw)) / 2 + 16px));
+    padding-right:max(16px,calc((100% - var(--cw)) / 2 + 16px));
+  }
+}
+@media (min-width:900px){
+  .contenido:has(#vistaMovimientos:not([hidden])){--cw:1100px;}
+}
+@media (min-width:1440px){
+  .contenido:has(#vistaMovimientos:not([hidden])){--cw:1480px;}
+}
