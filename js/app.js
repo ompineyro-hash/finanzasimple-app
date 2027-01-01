@@ -838,6 +838,9 @@ const TRADUCCIONES = {
     inSemanaIgual: "Gastaste {x}, casi igual que la semana anterior.",
     inSemanaSolo: "Gastaste {x}.",
     inSemanaNada: "La semana pasada no cargaste gastos.",
+    inFalloTit: "No pude cargar tus datos.",
+    inFalloTxt: "Revisá tu conexión a internet.",
+    inFalloBtn: "Reintentar",
     inCargando: "Cargando…",
     modalNuevoTitulo: "Nuevo movimiento",
     modalEditarTitulo: "Editar movimiento",
@@ -1666,6 +1669,9 @@ const TRADUCCIONES = {
     inSemanaIgual: "Você gastou {x}, quase igual à semana anterior.",
     inSemanaSolo: "Você gastou {x}.",
     inSemanaNada: "Na semana passada você não registrou gastos.",
+    inFalloTit: "Não consegui carregar seus dados.",
+    inFalloTxt: "Verifique sua conexão com a internet.",
+    inFalloBtn: "Tentar de novo",
     inCargando: "Carregando…",
     modalNuevoTitulo: "Novo lançamento",
     modalEditarTitulo: "Editar lançamento",
@@ -2494,6 +2500,9 @@ const TRADUCCIONES = {
     inSemanaIgual: "You spent {x}, about the same as the week before.",
     inSemanaSolo: "You spent {x}.",
     inSemanaNada: "Last week you didn't log any expenses.",
+    inFalloTit: "Couldn't load your data.",
+    inFalloTxt: "Check your internet connection.",
+    inFalloBtn: "Try again",
     inCargando: "Loading…",
     modalNuevoTitulo: "New movement",
     modalEditarTitulo: "Edit movement",
@@ -3417,6 +3426,11 @@ function iniSvg(k) { return `<svg class="ini-ico" viewBox="0 0 24 24" aria-hidde
 function renderInicio() {
   const cont = $("inicioContenido");
   if (!cont || !usuario) return;
+  if (tengoFallo && !inicioCargando) {
+    cont.innerHTML = `<div class="ini-card"><b>${escapeHTML(t("inFalloTit"))}</b><br>${escapeHTML(t("inFalloTxt"))}<br><button type="button" class="ini-link" id="inReintentar">${escapeHTML(t("inFalloBtn"))} ›</button></div>`;
+    $("inReintentar").onclick = () => { tengoFallo = false; renderInicio(); };
+    return;
+  }
   if (tengoDisponible === null || (tengoDisponible && (!tengoCalculo || !inicioDatos))) {
     cont.innerHTML = `<div class="ini-card">${escapeHTML(t("inCargando"))}</div>`;
     if (!inicioCargando) { inicioCargando = true; cargarTengo().finally(() => { inicioCargando = false; if (vistaActiva === "vistaInicio") renderInicio(); }); }
@@ -3732,7 +3746,7 @@ function irAVista(id) {
   vistaActiva = id;
   $(vistaActiva).hidden = false;
   if (id === "vistaConfig") pintarCuentaAjustes();
-  if (id === "vistaInicio") renderInicio();
+  if (id === "vistaInicio") { tengoFallo = false; renderInicio(); }
   if ($("btnOjo")) $("btnOjo").hidden = id === "vistaConfig";
   // En "Mi situación" y en Ajustes no corresponde el selector de mes ni el resumen del mes.
   $("app").classList.toggle("modo-situacion", id === "vistaSituacion" || id === "vistaConfig" || id === "vistaInicio");
@@ -5968,9 +5982,11 @@ let transferencias = [];
 let tengoDisponible = null; // null = sin comprobar, false = faltan las tablas/columnas en Supabase
 let tengoCalculo = null;    // { filas: [{cuenta, moneda, saldo, id}], total, sinCotiz: [moneda] }
 let tengoUsuario = null;
+let tengoFallo = false;     // true = la última carga falló (red); Inicio muestra "Reintentar" en vez de "Empezá por acá"
 
 async function cargarTengo() {
   if (!usuario) return;
+  tengoFallo = false;
   await cargarPrestamos();
   if (tengoUsuario !== usuario.id) { tengoUsuario = usuario.id; tengoDisponible = null; tengoCalculo = null; }
   try {
@@ -6011,7 +6027,7 @@ async function cargarTengo() {
     });
     tengoCalculo = { filas, total, sinCotiz, refUSD, cotUsada: cot };
     tengoDisponible = true;
-  } catch { tengoDisponible = false; tengoCalculo = null; }
+  } catch { tengoDisponible = null; tengoCalculo = null; tengoFallo = true; }
 }
 
 function tengoRefrescarVista() {
