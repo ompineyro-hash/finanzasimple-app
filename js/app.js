@@ -3206,7 +3206,7 @@ if ($("btnSalirPruebaVencida")) {
 const DIAS_DE_PRUEBA = 30;
 // Reinicio de la prueba (10/12/2026, antes 18/11): a todos los que se registraron antes de esta fecha
 // se les cuentan los 30 días desde acá. Debe coincidir con `trial_vigente()` en Supabase y con panel.html.
-const REINICIO_PRUEBA = new Date("2026-12-15T03:00:00Z").getTime();
+const REINICIO_PRUEBA = new Date("2027-01-07T03:00:00Z").getTime();
 
 // Plan pago vigente: activo y, si tiene fecha de vencimiento, que no haya pasado.
 // Sin fecha (plan_vence vacío) = sin vencimiento (cuentas activadas a mano).
