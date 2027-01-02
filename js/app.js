@@ -3747,6 +3747,8 @@ async function cargarCuentasYCategorias() {
   renderCuentasConfig();
   renderCategoriasConfig();
   renderSelects();
+  // Si el Inicio ya se había calculado sin cuentas, se recalcula.
+  if (vistaActiva === "vistaInicio" && !inicioCargando) { tengoCalculo = null; renderInicio(); }
 }
 
 async function cargarMesActual() {
@@ -6101,6 +6103,8 @@ async function cargarTengo() {
   if (!usuario) return;
   tengoFallo = false;
   await cargarPrestamos();
+  // Si las cuentas todavía no llegaron (celu lento: el Inicio pide el cálculo antes), se traen acá; si no, el Inicio creía que no había cuentas.
+  if (!cuentas.length) { try { cuentas = await listarCuentas(usuario.id); } catch (_) { /* sigue con lo que hay */ } }
   if (tengoUsuario !== usuario.id) { tengoUsuario = usuario.id; tengoDisponible = null; tengoCalculo = null; }
   try {
     const tr = await listarTransferencias(usuario.id);
