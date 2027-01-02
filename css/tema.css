@@ -1284,3 +1284,49 @@ html[data-tema="oscuro"]{--sup2:#1E2A27;--aviso-fondo:#2A1A17;--aviso-borde:#7A3
   .ini-grande{font-size:calc(44px * var(--letra,1));}
   .ini-tres b{font-size:calc(17px * var(--letra,1));}
 }
+
+/* v247 (pedido de Edu, 2/1/2027): sin resplandor en Agregar, logo en el menú de compu, barra de arriba ordenada,
+   contador junto al saludo, importe grande que nunca se sale del bloque */
+.navbar-agregar-signo,
+.navbar-agregar:hover .navbar-agregar-signo{box-shadow:none !important;animation:none !important;}
+.ini-grande{font-size:max(16px, min(calc(36px * var(--letra,1)), 8.6vw, calc((100vw - 84px) / (var(--n,9) * .66))));}
+@media (min-width:700px){
+  .ini-grande{font-size:max(16px, min(calc(36px * var(--letra,1)), calc(420px / (var(--n,9) * .66))));}
+  .app > .navbar::before{
+    content:"Ingasto";display:flex;align-items:center;min-height:36px;padding:0 6px 0 48px;margin:0 0 14px 6px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2324705C'/%3E%3Cpath d='M32 10 46 25H37V39H46L32 54 18 39H27V25H18Z' fill='%23F4E2CC' stroke='%23F4E2CC' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left center / 36px 36px;
+  }
+  .modo-situacion .topbar-fila{justify-content:flex-end;gap:8px;}
+  .ini-saludo{justify-content:flex-start;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+}
+.modo-situacion #btnOjo{margin-left:auto;}
+@media (min-width:700px){.modo-situacion #btnOjo{margin-left:0;}}
+.ini-sem-voz{display:block;margin-top:6px;padding:8px 0;text-align:left;white-space:normal;max-width:100%;}
+@media (min-width:700px){
+  .navbar .navbar-agregar{box-shadow:none !important;}
+  .ini-saludo>div:first-child{flex:0 0 auto;}
+}
+
+/* v247: en modo claro, la barra de arriba de Inicio/Situación/Análisis/Ajustes va sin franja verde (el diseño de Edu usa el fondo claro) */
+html:not([data-tema="oscuro"]) .modo-situacion .topbar{background:transparent;color:var(--texto);}
+html:not([data-tema="oscuro"]) .modo-situacion .topbar .icono-btn{color:var(--texto);}
+html:not([data-tema="oscuro"]) .modo-situacion .topbar .icono-btn:hover{background:rgba(15,26,23,.06);}
+
+/* v247b (Edu): el ojo tapa también los importes del Inicio; columnas parejas; barra de arriba con fondo; importe grande con tope */
+html[data-ocultar] #inicioContenido .monto,
+html[data-ocultar] #inicioContenido .ini-num2,
+html[data-ocultar] #inicioContenido .ini-grande,
+html[data-ocultar] #inicioContenido .ini-tres b,
+html[data-ocultar] #inicioContenido .ini-sub15 b,
+html[data-ocultar] #inicioContenido .ini-viene-d b,
+html[data-ocultar] #inicioContenido .ini-grande2,
+html[data-ocultar] #inicioContenido .ini-aro-p{filter:blur(9px);user-select:none;pointer-events:none;}
+.ini-grande{font-size:max(16px, min(var(--tope-grande,999px), calc(36px * var(--letra,1)), 8.6vw, calc((100vw - 84px) / (var(--n,9) * .66))));}
+@media (min-width:700px){
+  .ini-grande{font-size:max(16px, min(var(--tope-grande,999px), calc(36px * var(--letra,1)), calc(420px / (var(--n,9) * .66))));}
+}
+@media (min-width:1100px){
+  .ini-cols{align-items:stretch;}
+  .ini-col>:last-child{flex:1 1 auto;}
+}
+html:not([data-tema="oscuro"]) .modo-situacion .topbar{background:var(--papel);}

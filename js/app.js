@@ -758,6 +758,7 @@ const TRADUCCIONES = {
     navInicio: "Inicio",
     inHola: "Hola, {n}",
     inHolaSolo: "Hola",
+    inRacha1: "1 día seguido",
     inRacha: "{n} días seguidos",
     inEsteMesFaltan: "Este mes te faltan",
     inHeadVenc: "Revisá tus vencidos:",
@@ -776,6 +777,7 @@ const TRADUCCIONES = {
     inGastados: "gastados",
     inHoyTeQuedan: "Hoy te quedan",
     inHoyTePasaste: "Hoy te pasaste",
+    inNadaHoy: "Todavía no gastaste hoy",
     inDeXPorDia: "de {x} por día",
     inUsadoHoy: "usado hoy",
     inHeadBien: "Vas bien.",
@@ -852,6 +854,7 @@ const TRADUCCIONES = {
     inSemanaMas: "Gastaste {x}, más que la semana anterior.",
     inSemanaIgual: "Gastaste {x}, casi igual que la semana anterior.",
     inSemanaSolo: "Gastaste {x}.",
+    inSemanaEmpeza: "Empezá hoy: cargá tu primer gasto por voz",
     inSemanaNada: "La semana pasada no cargaste gastos.",
     inFalloTit: "No pude cargar tus datos.",
     inFalloTxt: "Revisá tu conexión a internet.",
@@ -1604,6 +1607,7 @@ const TRADUCCIONES = {
     navInicio: "Início",
     inHola: "Olá, {n}",
     inHolaSolo: "Olá",
+    inRacha1: "1 dia seguido",
     inRacha: "{n} dias seguidos",
     inEsteMesFaltan: "Este mês faltam",
     inHeadVenc: "Revise seus vencidos:",
@@ -1622,6 +1626,7 @@ const TRADUCCIONES = {
     inGastados: "gastos",
     inHoyTeQuedan: "Hoje você tem",
     inHoyTePasaste: "Hoje você passou",
+    inNadaHoy: "Você ainda não gastou hoje",
     inDeXPorDia: "de {x} por dia",
     inUsadoHoy: "usado hoje",
     inHeadBien: "Você está bem.",
@@ -1698,6 +1703,7 @@ const TRADUCCIONES = {
     inSemanaMas: "Você gastou {x}, mais que na semana anterior.",
     inSemanaIgual: "Você gastou {x}, quase igual à semana anterior.",
     inSemanaSolo: "Você gastou {x}.",
+    inSemanaEmpeza: "Comece hoje: registre seu primeiro gasto por voz",
     inSemanaNada: "Na semana passada você não registrou gastos.",
     inFalloTit: "Não consegui carregar seus dados.",
     inFalloTxt: "Verifique sua conexão com a internet.",
@@ -2450,6 +2456,7 @@ const TRADUCCIONES = {
     navInicio: "Home",
     inHola: "Hi, {n}",
     inHolaSolo: "Hi",
+    inRacha1: "1 day in a row",
     inRacha: "{n} days in a row",
     inEsteMesFaltan: "This month you're short",
     inHeadVenc: "Review your overdue payments:",
@@ -2468,6 +2475,7 @@ const TRADUCCIONES = {
     inGastados: "spent",
     inHoyTeQuedan: "Left today",
     inHoyTePasaste: "Over today by",
+    inNadaHoy: "You haven't spent anything yet today",
     inDeXPorDia: "of {x} per day",
     inUsadoHoy: "used today",
     inHeadBien: "You're doing fine.",
@@ -2544,6 +2552,7 @@ const TRADUCCIONES = {
     inSemanaMas: "You spent {x}, more than the week before.",
     inSemanaIgual: "You spent {x}, about the same as the week before.",
     inSemanaSolo: "You spent {x}.",
+    inSemanaEmpeza: "Start today: add your first expense by voice",
     inSemanaNada: "Last week you didn't log any expenses.",
     inFalloTit: "Couldn't load your data.",
     inFalloTxt: "Check your internet connection.",
@@ -2783,8 +2792,8 @@ function moneda() { return perfil?.moneda || "$"; }
 function decimalesDe(n) {
   return Math.round(Math.abs(Number(n)) * 100) % 100 === 0 ? 0 : 2;
 }
-function formatoMonto(n) {
-  const d = decimalesDe(n);
+function formatoMonto(n, forzar2) {
+  const d = forzar2 === true ? 2 : decimalesDe(n);
   // Negativo: el signo va antes del símbolo (−$ 1.500), no "$ -1.500".
   const neg = Number(n) < 0 && Math.abs(Number(n)) >= Math.pow(10, -d) / 2;
   return (neg ? "\u2212" : "") + moneda() + "\u00A0" + Math.abs(Number(n)).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -3482,7 +3491,17 @@ const INI_ICO = {
 };
 function iniSvg(k) { return `<svg class="ini-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${INI_ICO[k]}</svg>`; }
 
-let inicioAnimar = false; // true al entrar a Inicio: la primera pintura completa anima (círculo, línea y bloques)
+let inicioAnimar = true; // true al entrar a Inicio: la primera pintura completa anima (círculo, línea y bloques)
+
+// El importe de "Cuánto tengo realmente" nunca puede ser más grande que el número principal del bloque verde
+function ajustarGrandes() {
+  const cont = $("inicioContenido");
+  if (!cont) return;
+  const hero = cont.querySelector(".ini-num2");
+  const px = hero ? parseFloat(getComputedStyle(hero).fontSize) : 0;
+  if (px > 0) cont.style.setProperty("--tope-grande", px + "px"); else cont.style.removeProperty("--tope-grande");
+}
+window.addEventListener("resize", () => { if (typeof vistaActiva !== "undefined" && vistaActiva === "vistaInicio") ajustarGrandes(); });
 
 function renderInicio() {
   const cont = $("inicioContenido");
@@ -3500,7 +3519,10 @@ function renderInicio() {
     if (!inicioCargando) { inicioCargando = true; cargarTengo().finally(() => { inicioCargando = false; if (vistaActiva === "vistaInicio") renderInicio(); }); }
     return;
   }
-  const E = escapeHTML, M = formatoMonto;
+  const E = escapeHTML, M = (n) => formatoMonto(n);
+  // Montos dentro de una frase: se marcan para que el ojo los pueda tapar (\u0002 ... \u0003 pasan a <span class="monto">)
+  const MM = (n) => "\u0002" + formatoMonto(n) + "\u0003";
+  const Ez = (x) => E(x).replace(/\u0002/g, '<span class="monto">').replace(/\u0003/g, "</span>");
   const anim = inicioAnimar; inicioAnimar = false;
   cont.classList.toggle("animar", anim);
   const loc = LOCALES_POR_IDIOMA[idiomaActual] || "es-AR";
@@ -3518,7 +3540,7 @@ function renderInicio() {
   const vencidos = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) < 0);
   let h = `<div class="ini-saludo ini-rise"><div><div class="ini-fecha">${E(cap(hoy.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" })))}</div>
     <div class="ini-hola">${E(nom ? t("inHola").replace("{n}", nom) : t("inHolaSolo"))}</div></div>
-    ${racha >= 2 ? `<div class="ini-racha">${iniSvg("llama")}<span>${E(t("inRacha").replace("{n}", racha))}</span></div>` : ""}</div>`;
+    ${racha >= 1 ? `<div class="ini-racha">${iniSvg("llama")}<span>${E(t(racha === 1 ? "inRacha1" : "inRacha").replace("{n}", racha))}</span></div>` : ""}</div>`;
 
   const totDebo = sitSuma(sitDeudas()) + prSuma("debo");
   const totCobrar = sitSuma(sitCobros()) + prSuma("me_deben");
@@ -3532,25 +3554,25 @@ function renderInicio() {
     const r = calcularDia({ saldoInicioDia: tengoCalculo.total + G - I, ingresosHoy: I, pendientesHastaFin: debo, gastosHoy: G, dias });
     if (r.estado === "pendientesSuperan") {
       const cobra = totCobrar;
-      const extra = cobra > 0 ? (cobra >= r.falta ? t("inFaltanCobro").replace("{y}", M(cobra)) : t("inFaltanCobro2").replace("{y}", M(cobra)).replace("{z}", M(r.falta - cobra))) : "";
+      const extra = cobra > 0 ? (cobra >= r.falta ? t("inFaltanCobro").replace("{y}", MM(cobra)) : t("inFaltanCobro2").replace("{y}", MM(cobra)).replace("{z}", MM(r.falta - cobra))) : "";
       h += `<section class="ini-hero2 ini-rise"><div class="ini-et2">${E(t("inEsteMesFaltan"))}</div><div class="ini-num2" style="--n:${M(r.falta).length}"><span class="nw">${E(M(r.falta))}</span></div>
-        <div class="ini-msj">${punto("mal")}<span>${E(t("inFaltanTxt"))}${extra ? `<br>${E(extra)}` : ""}</span></div></section>`;
+        <div class="ini-msj">${punto("mal")}<span>${E(t("inFaltanTxt"))}${extra ? `<br>${Ez(extra)}` : ""}</span></div></section>`;
     } else {
       const rojo = r.estado === "rojo";
       const pct = r.porDia > 0 ? Math.min(100, Math.round(G / r.porDia * 100)) : 0;
       const rest = tengoCalculo.total - debo; // lo que queda después de lo gastado hoy y de lo pendiente hasta fin de mes
       const sobra = inicioDatos.ritmo != null && dias > 1 ? (Math.abs(rest) < 100 ? Math.floor((rest - inicioDatos.ritmo * (dias - 1)) * 100 + 1e-6) / 100 : Math.floor(rest - inicioDatos.ritmo * (dias - 1))) : null;
       const cabeza = t(rojo ? "inHeadRojo" : r.estado === "amarillo" ? "inHeadOjo" : "inHeadBien");
-      const cola = sobra != null ? t(sobra >= 0 ? "inTailSobra" : "inTailFalta").replace("{x}", M(Math.abs(sobra)))
-        : (r.desdeManana == null ? t("inUltimoDia") : t("inTailManana").replace("{x}", M(r.desdeManana)));
+      const cola = sobra != null ? t(sobra >= 0 ? "inTailSobra" : "inTailFalta").replace("{x}", MM(Math.abs(sobra)))
+        : (r.desdeManana == null ? t("inUltimoDia") : t("inTailManana").replace("{x}", MM(r.desdeManana)));
       const numTxt = M(rojo ? r.pasadoPor : r.quedaHoy);
       const frase = vencidos.length
         ? `${punto("mal")}<span><b>${E(t("inHeadVenc"))}</b> ${E(t("inTailVenc"))}</span>`
-        : `${punto(r.estado === "verde" ? "ok" : "mal")}<span><b>${E(cabeza)}</b> ${E(cola)}</span>`;
+        : `${punto(r.estado === "verde" ? "ok" : "mal")}<span><b>${E(cabeza)}</b> ${Ez(cola)}</span>`;
       h += `<section class="ini-hero2 ini-rise"><div class="ini-hero-fila"><div>
           <div class="ini-et2">${E(t(rojo ? "inHoyTePasaste" : "inHoyTeQuedan"))}</div>
           <div class="ini-num2" style="--n:${numTxt.length}"><span class="nw">${E(numTxt)}</span></div>
-          <div class="ini-dia">${E(t("inDeXPorDia").replace("{x}", "\u0001")).replace("\u0001", `<b>${E(M(r.porDia))}</b>`)}</div></div>
+          <div class="ini-dia">${G === 0 && !rojo ? E(t("inNadaHoy")) : E(t("inDeXPorDia").replace("{x}", "\u0001")).replace("\u0001", `<b class="monto">${E(M(r.porDia))}</b>`)}</div></div>
           <svg class="ini-aro" viewBox="0 0 96 96" role="img" aria-label="${E(pct + "% " + t("inUsadoHoy"))}"><circle cx="48" cy="48" r="40" class="ini-aro-f"/><circle cx="48" cy="48" r="40" class="ini-aro-v${rojo ? " ini-aro-mal" : ""}" stroke-dasharray="${(pct * 2.5133).toFixed(1)} 251.3" transform="rotate(-90 48 48)"/>
           <text x="48" y="46" text-anchor="middle" class="ini-aro-p">${pct}%</text><text x="48" y="61" text-anchor="middle" class="ini-aro-t">${E(t("inUsadoHoy"))}</text></svg></div>
         <div class="ini-msj">${frase}</div></section>`;
@@ -3566,8 +3588,8 @@ function renderInicio() {
 
   // Aviso de vencidos: el único bloque con borde
   if (vencidos.length) {
-    const n = vencidos.length, x = M(sitSuma(vencidos));
-    h += `<section class="ini-aviso ini-rise"><span class="ini-aviso-ico">${iniSvg("alerta")}</span><div><div><b>${E(t(n === 1 ? "inVencT1" : "inVencTn").replace("{n}", n))}</b> ${E(t(n === 1 ? "inVencR1" : "inVencRn").replace("{x}", x))}</div><button type="button" class="ini-link" id="inVerVencidos">${E(t("inVencBtn"))} ›</button></div></section>`;
+    const n = vencidos.length, x = MM(sitSuma(vencidos));
+    h += `<section class="ini-aviso ini-rise"><span class="ini-aviso-ico">${iniSvg("alerta")}</span><div><div><b>${E(t(n === 1 ? "inVencT1" : "inVencTn").replace("{n}", n))}</b> ${Ez(t(n === 1 ? "inVencR1" : "inVencRn").replace("{x}", x))}</div><button type="button" class="ini-link" id="inVerVencidos">${E(t("inVencBtn"))} ›</button></div></section>`;
   }
 
   const venc = sitDeudas().filter((m) => m.fecha_pago && diasHasta(m.fecha_pago) >= 0).sort((a, b) => a.fecha_pago.localeCompare(b.fecha_pago));
@@ -3578,11 +3600,14 @@ function renderInicio() {
     const real = tengoCalculo.total + totCobrar - totDebo;
     // Tres columnas si los importes entran; con importes largos (millones con centavos) o letra grande pasan a tres filas
     const letraK = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--letra")) || 1;
-    const largo = Math.max(M(tengoCalculo.total).length, M(totCobrar).length, M(totDebo).length);
+    // Centavos parejos: si alguno de los cuatro importes tiene centavos, todos los llevan
+    const c2 = [real, tengoCalculo.total, totCobrar, totDebo].some((v) => decimalesDe(v) > 0);
+    const F = (n) => formatoMonto(n, c2);
+    const largo = Math.max(F(tengoCalculo.total).length, F(totCobrar).length, F(totDebo).length);
     const filas = largo * letraK > 11;
     h += `<section class="ini-card ini-rise"><div class="ini-cab"><h2 class="ini-et2">${E(t("inTengoReal"))}</h2><button type="button" class="ini-link" id="inVerDetalle">${E(t("inVerDetalle"))} ›</button></div>
-      <div class="ini-grande${real < 0 ? " neg" : ""}">${E(M(real))}</div>
-      <div class="ini-tres${filas ? " ini-filas" : ""}"><div><span>${E(t("inTengo"))}</span><b>${E(M(tengoCalculo.total))}</b></div><div><span>${E(t("inMeDeben"))}</span><b>${E(M(totCobrar))}</b></div><div><span>${E(t("inDebo"))}</span><b class="neg">${E(M(totDebo))}</b></div></div></section>`;
+      <div class="ini-grande monto${real < 0 ? " neg" : ""}" style="--n:${F(real).length}">${E(F(real))}</div>
+      <div class="ini-tres${filas ? " ini-filas" : ""}"><div><span>${E(t("inTengo"))}</span><b class="monto">${E(F(tengoCalculo.total))}</b></div><div><span>${E(t("inMeDeben"))}</span><b class="monto">${E(F(totCobrar))}</b></div><div><span>${E(t("inDebo"))}</span><b class="neg monto">${E(F(totDebo))}</b></div></div></section>`;
   }
 
   // Cómo venís este mes: lo gastado día a día contra el mes anterior
@@ -3597,7 +3622,7 @@ function renderInicio() {
     const xHoy = X(mes.dia), yHoy = Y(mes.cur[mes.dia]);
     const hastaPrev = mes.prev[Math.min(mes.dia, mes.diasPrev)];
     let etq = "", etqMal = false;
-    if (hastaPrev > 0) {
+    if (hastaPrev > 0 && mes.cur[mes.dia] > 0) { // sin gastos este mes todavía no se compara (daría "100% menos", que confunde)
       const p = Math.round(Math.abs(mes.cur[mes.dia] - hastaPrev) / hastaPrev * 100);
       if (mes.cur[mes.dia] < hastaPrev && p >= 1) etq = t("inMesMenos").replace("{p}", p);
       else if (mes.cur[mes.dia] > hastaPrev && p >= 1) { etq = t("inMesMas").replace("{p}", p); etqMal = true; }
@@ -3620,19 +3645,20 @@ function renderInicio() {
   const etiquetaDias = (f) => { const n = diasHasta(f); return n === 0 ? t("inHoyMin") : n === 1 ? t("inMananaMin") : n <= 7 ? t("inEnDias").replace("{n}", n) : fechaDe(f).toLocaleDateString(loc, { weekday: "short" }).replace(".", "") + " " + fechaDe(f).getDate() + "/" + (fechaDe(f).getMonth() + 1); };
   h += `<section class="ini-card ini-rise"><div class="ini-cab"><div><h2 class="ini-et2">${E(t("inSeViene"))}</h2>${prox15.length ? `<div class="ini-sub15">${E(t("inProx15").replace("{x}", "\u0001")).replace("\u0001", `<b>${E(M(sitSuma(prox15)))}</b>`)}</div>` : ""}</div><button type="button" class="ini-link" id="inVerTodo">${E(t("inVerTodo"))} ›</button></div>`;
   if (!prox15.length) h += `<div class="ini-peque">${E(t(vencidos.length ? "inSeVieneVacio2" : "inSeVieneVacio"))}</div>`;
+  const c3 = prox15.slice(0, 3).some((m) => decimalesDe(montoBase(m)) > 0); // centavos parejos entre las filas
   prox15.slice(0, 3).forEach((m) => {
     const sub = [m.detalle && m.detalle !== m.categoria ? m.detalle : "", m.cuenta].filter(Boolean).join(" · ");
     h += `<div class="ini-viene"><div class="mov-icono gasto" style="--cat-h:${tonoCategoria(m.categoria)};--cat-c:${colorDeCategoria(m.categoria, true)}" aria-hidden="true">${iconoCategoria(m.categoria) || svgIcono("tarjeta")}</div>
       <div class="ini-viene-t"><b>${E(m.categoria || m.detalle || "")}</b><span>${E(sub)}</span></div>
-      <div class="ini-viene-d"><b>${E(M(montoBase(m)))}</b><span class="${diasHasta(m.fecha_pago) <= 2 ? "ini-pronto" : ""}">${E(etiquetaDias(m.fecha_pago))}</span></div></div>`;
+      <div class="ini-viene-d"><b>${E(formatoMonto(montoBase(m), c3))}</b><span class="${diasHasta(m.fecha_pago) <= 2 ? "ini-pronto" : ""}">${E(etiquetaDias(m.fecha_pago))}</span></div></div>`;
   });
   h += `</section>`;
 
   // Tu semana
   const s1 = inicioDatos.semana, s2 = inicioDatos.semanaAnt, mx2 = Math.max(s1, s2, 1);
-  const dif = s2 ? (s1 < s2 ? t("inMenosCorto").replace("{x}", M(s2 - s1)) : s1 > s2 ? t("inMasCorto").replace("{x}", M(s1 - s2)) : t("inIgualQue")) : "";
-  h += `<section class="ini-card ini-rise"><div class="ini-sem-cab"><h2 class="ini-et2">${E(t("inTuSemana"))}</h2>${dif ? `<span class="ini-sem-dif${s1 > s2 ? " mal" : ""}">${E(dif)}</span>` : ""}</div>`;
-  if (!s1 && !s2) h += `<div class="ini-peque">${E(t("inSemanaNada"))}</div>`;
+  const dif = s2 ? (s1 < s2 ? t("inMenosCorto").replace("{x}", MM(s2 - s1)) : s1 > s2 ? t("inMasCorto").replace("{x}", MM(s1 - s2)) : t("inIgualQue")) : "";
+  h += `<section class="ini-card ini-rise"><div class="ini-sem-cab"><h2 class="ini-et2">${E(t("inTuSemana"))}</h2>${dif ? `<span class="ini-sem-dif${s1 > s2 ? " mal" : ""}">${Ez(dif)}</span>` : ""}</div>`;
+  if (!s1 && !s2) h += `<div class="ini-peque">${E(t("inSemanaNada"))}</div><button type="button" class="ini-link ini-sem-voz" id="inSemVoz">${E(t("inSemanaEmpeza"))} ›</button>`;
   else {
     h += `<div class="ini-grande2">${E(M(s1))} <span>${E(t("inGastados"))}</span></div>
       <div class="ini-barras"><div class="ini-barra2"><span>${E(t("inEstaSem"))}</span><div><i style="width:${Math.round(s1 / mx2 * 100)}%"></i></div></div>
@@ -3641,6 +3667,7 @@ function renderInicio() {
   }
   h += `</section>`;
   cont.innerHTML = h;
+  ajustarGrandes();
   // Compu ancha: dos columnas (izquierda: resumen, carga, semana; derecha: aviso, cuánto tengo, mes, se viene).
   // En celular los envoltorios no cuentan (display:contents) y el orden original se mantiene con "order".
   {
@@ -3662,6 +3689,7 @@ function renderInicio() {
   $("inVoz").onclick = () => nuevo(() => $("btnCargarVoz").click());
   $("inQR").onclick = () => nuevo(() => $("rapQR").click());
   $("inEscribir").onclick = () => nuevo();
+  if ($("inSemVoz")) $("inSemVoz").onclick = () => nuevo(() => $("btnCargarVoz").click());
   $("inNada").onclick = () => mostrarToast(t("inNadaOk"));
   if ($("inCargarCuentas")) $("inCargarCuentas").onclick = irSit;
   if ($("inVerDetalle")) $("inVerDetalle").onclick = irSit;
