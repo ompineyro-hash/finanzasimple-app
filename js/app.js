@@ -3476,7 +3476,7 @@ function renderInicio() {
         : (r.desdeManana == null ? t("inUltimoDia") : t("inTailManana").replace("{x}", M(r.desdeManana)));
       h += `<div class="ini-hero2 ini-${r.estado}"><div class="ini-hero-fila"><div>
           <div class="ini-et2">${E(t(rojo ? "inHoyTePasaste" : "inHoyTeQuedan"))}</div>
-          <div class="ini-num2"><span class="nw">${E(M(rojo ? r.pasadoPor : r.quedaHoy))}</span></div>
+          <div class="ini-num2" style="--n:${M(rojo ? r.pasadoPor : r.quedaHoy).length}"><span class="nw">${E(M(rojo ? r.pasadoPor : r.quedaHoy))}</span></div>
           <div class="ini-dia">${E(t("inDeXPorDia").replace("{x}", M(r.porDia)))}</div></div>
           <svg class="ini-aro" viewBox="0 0 100 100" role="img" aria-label="${E(pct + "% " + t("inUsadoHoy"))}"><circle cx="50" cy="50" r="42" class="ini-aro-f"/><circle cx="50" cy="50" r="42" class="ini-aro-v" stroke-dasharray="${(pct * 2.6389).toFixed(1)} 263.89" transform="rotate(-90 50 50)"/>
           <text x="50" y="49" text-anchor="middle" class="ini-aro-p">${pct}%</text><text x="50" y="64" text-anchor="middle" class="ini-aro-t">${E(t("inUsadoHoy"))}</text></svg></div>
